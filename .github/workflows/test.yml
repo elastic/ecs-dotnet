@@ -48,15 +48,15 @@ jobs:
         key: ${{ runner.os }}-elastic-managed-${{ env.ELASTIC_STACK_VERSION }}
         
     - name: Build the solution
-      run: build.bat build -s true
+      run: build.bat build -s
       shell: cmd
       
     - name: Run tests
-      run: build.bat test -s true
+      run: build.bat test -s
       shell: cmd
        
     - name: Run integration tests
-      run: build.bat integrate -s true
+      run: build.bat integrate -s
       shell: cmd
       
   test-linux:
@@ -68,13 +68,13 @@ jobs:
       uses: ./.github/workflows/bootstrap
 
     - name: Build the solution
-      run: ./build.sh build -s true
+      run: ./build.sh build -s
 
     - name: Run tests
-      run: ./build.sh test -s true
+      run: ./build.sh test -s
 
     - name: Run integration tests
-      run: ./build.sh integrate -s true
+      run: ./build.sh integrate -s
     
     - name: Run release -c false 
       run: ./build.sh release -c false --token ${{ secrets.GITHUB_TOKEN }}

@@ -25,13 +25,13 @@ jobs:
       uses: ./.github/workflows/bootstrap
       
     - name: Generate local nuget packages
-      run: ./build.sh generatepackages -s true
+      run: ./build.sh generate-packages -s
 
     - name: Validate *.npkg files that were created
-      run: ./build.sh validatepackages -s true
+      run: ./build.sh validate-packages -s
 
     - name: Inspect public API change
-      run: ./build.sh generateapichanges -s true
+      run: ./build.sh generate-api-changes -s
 
     - name: generate build provenance
       uses: actions/attest-build-provenance@v4

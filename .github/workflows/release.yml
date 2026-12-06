@@ -24,19 +24,19 @@ jobs:
       uses: ./.github/workflows/bootstrap
         
     - name: Generate local nuget packages
-      run: ./build.sh generatepackages -s true
+      run: ./build.sh generate-packages -s
 
     - name: Validate *.npkg files that were created
-      run: ./build.sh validatepackages -s true
+      run: ./build.sh validate-packages -s
 
     - name: Inspect public API change
-      run: ./build.sh generateapichanges -s true
+      run: ./build.sh generate-api-changes -s
 
     - name: Generate release notes
-      run: ./build.sh generatereleasenotes -s true --token ${{ secrets.GITHUB_TOKEN }}
+      run: ./build.sh generate-release-notes -s --token ${{ secrets.GITHUB_TOKEN }}
 
     - name: Create or update release for tag on github
-      run: ./build.sh createreleaseongithub -s true --token ${{ secrets.GITHUB_TOKEN }}
+      run: ./build.sh create-release-on-github -s --token ${{ secrets.GITHUB_TOKEN }}
 
     - name: generate build provenance
       uses: actions/attest-build-provenance@v4
