@@ -204,33 +204,15 @@ namespace NLog.Targets
 			var indexOffsetHours = IndexOffsetHours?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var indexOffset = string.IsNullOrEmpty(indexOffsetHours) ? default(TimeSpan?) : TimeSpan.FromHours(int.Parse(indexOffsetHours));
 
-			var connectionPool = CreateNodePool();
-			var config = new TransportConfigurationDescriptor(
-				connectionPool,
-				productRegistration: ElasticsearchProductRegistration.Default,
-				invoker: RequestInvoker
-			);
-			// Cloud sets authentication as required parameter in the constructor
-			if (NodePoolType != ElasticPoolType.Cloud)
-				config = SetAuthenticationOnTransport(config);
-
-			if (EnableDebugMode)
-				config = config.EnableDebugMode();
-
-			var proxyUrl = ProxyUrl?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			if (!string.IsNullOrEmpty(proxyUrl))
+			TransportConfigurationDescriptor config;
+			try
 			{
-				var proxyUserName = ProxyUsername?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-				var proxyPassword = ProxyPassword?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-				if (!string.IsNullOrEmpty(proxyUserName) || !string.IsNullOrEmpty(proxyPassword))
-					config = config.Proxy(new Uri(proxyUrl), proxyUserName, proxyPassword);
-				else
-					config = config.Proxy(new Uri(proxyUrl));
+				config = CreateTransportSettings().CreateConfiguration();
 			}
-
-			var certificateFingerprint = CertificateFingerprint?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			if (!string.IsNullOrEmpty(certificateFingerprint))
-				config = config.CertificateFingerprint(certificateFingerprint);
+			catch (InvalidOperationException e)
+			{
+				throw new NLogConfigurationException($"ElasticSearch {e.Message}", e);
+			}
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
 			_ownedConfiguration = config;
@@ -327,61 +309,37 @@ namespace NLog.Targets
 			}
 		}
 
-		private NodePool CreateNodePool()
+		private ElasticTransportSettings CreateTransportSettings()
 		{
-			var nodeUris = NodeUris?.Render(LogEventInfo.CreateNullEvent()).Split(new[] { ',' }).Select(uri => uri.Trim()).Where(uri => !string.IsNullOrEmpty(uri)).Select(uri => new Uri(uri)).ToArray() ?? Array.Empty<Uri>();
-			if (nodeUris.Length == 0 && NodePoolType != ElasticPoolType.Cloud)
-				return new SingleNodePool(new Uri("http://localhost:9200"));
-			if (NodePoolType == ElasticPoolType.SingleNode || NodePoolType == ElasticPoolType.Unknown && nodeUris.Length == 1)
-				return new SingleNodePool(nodeUris[0]);
+			string Render(Layout? layout) => layout?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 
-			switch (NodePoolType)
+			var nodeUris = Render(NodeUris).Split(new[] { ',' }).Select(uri => uri.Trim()).Where(uri => !string.IsNullOrEmpty(uri)).Select(uri => new Uri(uri)).ToArray();
+			var proxyUrl = Render(ProxyUrl);
+			return new ElasticTransportSettings
 			{
-				case ElasticPoolType.Unknown:
-				case ElasticPoolType.Sniffing:
-					return new SniffingNodePool(nodeUris);
-				case ElasticPoolType.Static:
-					return new StaticNodePool(nodeUris);
-				case ElasticPoolType.Sticky:
-					return new StickyNodePool(nodeUris);
-				case ElasticPoolType.Cloud:
-					var cloudId = CloudId?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					if (string.IsNullOrEmpty(cloudId))
-						throw new NLogConfigurationException($"ElasticSearch Cloud {nameof(CloudNodePool)} requires '{nameof(CloudId)}' to be provided as well");
-
-					var apiKey = ApiKey?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					if (!string.IsNullOrEmpty(apiKey))
-					{
-						var apiKeyCredentials = new ApiKey(apiKey);
-						return new CloudNodePool(cloudId, apiKeyCredentials);
-					}
-
-					var username = Username?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					var password = Password?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
-					{
-						var basicAuthCredentials = new BasicAuthentication(username, password);
-						return new CloudNodePool(cloudId, basicAuthCredentials);
-					}
-
-					throw new NLogConfigurationException($"ElasticSearch Cloud requires either '{nameof(ApiKey)}' or"
-						+ $"'{nameof(Username)}' and '{nameof(Password)}");
-				//case ElasticPoolType.StickySniffing:
-				default:
-					throw new NLogConfigurationException($"Unrecognised ElasticSearch connection pool type '{NodePoolType}' specified in the configuration.");
-			}
-		}
-
-		private TransportConfigurationDescriptor SetAuthenticationOnTransport(TransportConfigurationDescriptor config)
-		{
-			var apiKey = ApiKey?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var username = Username?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var password = Password?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
-				config = config.Authentication(new BasicAuthentication(username, password));
-			else if (!string.IsNullOrEmpty(apiKey))
-				config = config.Authentication(new ApiKey(apiKey));
-			return config;
+				Nodes = nodeUris,
+				NodePool = NodePoolType switch
+				{
+					ElasticPoolType.Unknown => ElasticNodePoolKind.Auto,
+					ElasticPoolType.SingleNode => ElasticNodePoolKind.Single,
+					ElasticPoolType.Sniffing => ElasticNodePoolKind.Sniffing,
+					ElasticPoolType.Static => ElasticNodePoolKind.Static,
+					ElasticPoolType.Sticky => ElasticNodePoolKind.Sticky,
+					ElasticPoolType.StickySniffing => ElasticNodePoolKind.StickySniffing,
+					ElasticPoolType.Cloud => ElasticNodePoolKind.Cloud,
+					_ => throw new NLogConfigurationException($"Unrecognised ElasticSearch connection pool type '{NodePoolType}' specified in the configuration.")
+				},
+				CloudId = Render(CloudId),
+				ApiKey = Render(ApiKey),
+				Username = Render(Username),
+				Password = Render(Password),
+				RequestInvoker = RequestInvoker,
+				EnableDebugMode = EnableDebugMode,
+				Proxy = string.IsNullOrEmpty(proxyUrl) ? null : new Uri(proxyUrl),
+				ProxyUsername = Render(ProxyUsername),
+				ProxyPassword = Render(ProxyPassword),
+				CertificateFingerprint = Render(CertificateFingerprint)
+			};
 		}
 	}
 

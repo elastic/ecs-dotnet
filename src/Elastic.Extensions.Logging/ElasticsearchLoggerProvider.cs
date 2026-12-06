@@ -97,51 +97,6 @@ namespace Elastic.Extensions.Logging
 				channelSetup.ConfigureChannel(channelOptions);
 		}
 
-		private static NodePool CreateNodePool(ElasticsearchLoggerOptions loggerOptions)
-		{
-			var shipTo = loggerOptions.ShipTo;
-			var connectionPool = loggerOptions.ShipTo.NodePoolType;
-			var nodeUris = loggerOptions.ShipTo.NodeUris?.ToArray() ?? Array.Empty<Uri>();
-			if (nodeUris.Length == 0 && connectionPool != NodePoolType.Cloud)
-				return new SingleNodePool(new Uri("http://localhost:9200"));
-			if (connectionPool == NodePoolType.SingleNode || connectionPool == NodePoolType.Unknown && nodeUris.Length == 1)
-				return new SingleNodePool(nodeUris[0]);
-
-			switch (connectionPool)
-			{
-				// TODO: Add option to randomize pool
-				case NodePoolType.Unknown:
-				case NodePoolType.Sniffing:
-					return new SniffingNodePool(nodeUris);
-				case NodePoolType.Static:
-					return new StaticNodePool(nodeUris);
-				case NodePoolType.Sticky:
-					return new StickyNodePool(nodeUris);
-				// case NodePoolType.StickySniffing:
-				case NodePoolType.Cloud:
-					if (shipTo.CloudId.IsNullOrEmpty())
-						throw new Exception($"Cloud {nameof(CloudNodePool)} requires '{nameof(ShipToOptions.CloudId)}' to be provided as well");
-
-					if (!shipTo.ApiKey.IsNullOrEmpty())
-					{
-						var apiKeyCredentials = new ApiKey(shipTo.ApiKey);
-						return new CloudNodePool(shipTo.CloudId, apiKeyCredentials);
-					}
-					if (!shipTo.Username.IsNullOrEmpty() && !shipTo.Password.IsNullOrEmpty())
-					{
-						var basicAuthCredentials = new BasicAuthentication(shipTo.Username, shipTo.Password);
-						return new CloudNodePool(shipTo.CloudId, basicAuthCredentials);
-					}
-					throw new Exception(
-						$"Cloud requires either '{nameof(ShipToOptions.ApiKey)}' or"
-						+ $"'{nameof(ShipToOptions.Username)}' and '{nameof(ShipToOptions.Password)}"
-					);
-				default:
-					throw new ArgumentException($"Unrecognised connection pool type '{connectionPool}' specified in the configuration.",
-						nameof(connectionPool));
-			}
-		}
-
 		/// <summary>
 		/// Returns the transport to ship with. <paramref name="owned"/> is the configuration of a transport created here, which the
 		/// caller has to dispose, and null when the transport was supplied through <see cref="ElasticsearchLoggerOptions.Transport"/>:
@@ -155,30 +110,10 @@ namespace Elastic.Extensions.Logging
 			if (loggerOptions.Transport != null)
 				return loggerOptions.Transport;
 
-			var connectionPool = CreateNodePool(loggerOptions);
-			var config = new TransportConfigurationDescriptor(connectionPool, productRegistration: ElasticsearchProductRegistration.Default);
-			// Cloud sets authentication as required parameter in the constructor
-			if (loggerOptions.ShipTo.NodePoolType != NodePoolType.Cloud)
-				config = SetAuthenticationOnTransport(loggerOptions, config);
-
-			if (!string.IsNullOrEmpty(loggerOptions.CertificateFingerprint))
-				config = config.CertificateFingerprint(loggerOptions.CertificateFingerprint!);
-
+			var config = loggerOptions.ToTransportSettings().CreateConfiguration();
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
 			owned = config;
 			return transport;
-		}
-
-		private static TransportConfigurationDescriptor SetAuthenticationOnTransport(ElasticsearchLoggerOptions loggerOptions, TransportConfigurationDescriptor config)
-		{
-			var apiKey = loggerOptions.ShipTo.ApiKey;
-			var username = loggerOptions.ShipTo.Username;
-			var password = loggerOptions.ShipTo.Password;
-			if (!username.IsNullOrEmpty() && !password.IsNullOrEmpty())
-				config = config.Authentication(new BasicAuthentication(username, password));
-			else if (!apiKey.IsNullOrEmpty())
-				config = config.Authentication(new ApiKey(apiKey));
-			return config;
 		}
 
 		private void ReloadShipper(ElasticsearchLoggerOptions loggerOptions)

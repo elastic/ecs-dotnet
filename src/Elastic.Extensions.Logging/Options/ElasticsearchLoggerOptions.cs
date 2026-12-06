@@ -2,6 +2,7 @@ using System;
 using Elastic.CommonSchema;
 using Elastic.Extensions.Logging.Common;
 using Elastic.Ingest.Elasticsearch;
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Transport;
 
 namespace Elastic.Extensions.Logging.Options
@@ -98,5 +99,59 @@ namespace Elastic.Extensions.Logging.Options
 
 		/// <inheritdoc cref="ILogEventCreationOptions{TEcsDocument}.MapCustom"/>
 		public Action<LogEvent>? MapCustom { get; set; }
+
+		/// <summary>
+		/// Maps <see cref="ShipTo"/> to the settings shared by the shippers. Throws an <see cref="InvalidOperationException"/> when keys that are
+		/// aliases of each other are both set.
+		/// </summary>
+		public ElasticTransportSettings ToTransportSettings()
+		{
+			var loggerOptions = this;
+			var shipTo = loggerOptions.ShipTo;
+			if (shipTo.NodeUris is { Length: > 0 } && shipTo.Nodes is { Length: > 0 })
+				throw new InvalidOperationException($"Both '{nameof(ShipToOptions.NodeUris)}' and '{nameof(ShipToOptions.Nodes)}' are set: they are the same key, use one of them");
+
+			var kind = shipTo.NodePoolType switch
+			{
+				NodePoolType.Unknown => ElasticNodePoolKind.Auto,
+				NodePoolType.SingleNode => ElasticNodePoolKind.Single,
+				NodePoolType.Sniffing => ElasticNodePoolKind.Sniffing,
+				NodePoolType.Static => ElasticNodePoolKind.Static,
+				NodePoolType.Sticky => ElasticNodePoolKind.Sticky,
+				NodePoolType.StickySniffing => ElasticNodePoolKind.StickySniffing,
+				NodePoolType.Cloud => ElasticNodePoolKind.Cloud,
+				_ => throw new ArgumentException($"Unrecognised connection pool type '{shipTo.NodePoolType}' specified in the configuration.", nameof(loggerOptions))
+			};
+
+			return new ElasticTransportSettings
+			{
+				Uri = shipTo.Uri,
+				Nodes = shipTo.NodeUris is { Length: > 0 } ? shipTo.NodeUris : shipTo.Nodes,
+				NodePool = kind,
+				Sniffing = shipTo.Sniffing,
+				CloudId = shipTo.CloudId,
+				ApiKey = shipTo.ApiKey,
+				Username = shipTo.Username,
+				Password = shipTo.Password,
+				RequestTimeout = shipTo.RequestTimeout,
+				PingTimeout = shipTo.PingTimeout,
+				DeadTimeout = shipTo.DeadTimeout,
+				MaxDeadTimeout = shipTo.MaxDeadTimeout,
+				MaxRetryTimeout = shipTo.MaxRetryTimeout,
+				DnsRefreshTimeout = shipTo.DnsRefreshTimeout,
+				SniffLifeSpan = shipTo.SniffLifeSpan,
+				MaximumRetries = shipTo.MaximumRetries,
+				ConnectionLimit = shipTo.ConnectionLimit,
+				EnableHttpCompression = shipTo.EnableHttpCompression,
+				DisablePing = shipTo.DisablePing,
+				DisableMetaHeader = shipTo.DisableMetaHeader,
+				SniffOnStartup = shipTo.SniffOnStartup,
+				SniffOnConnectionFault = shipTo.SniffOnConnectionFault,
+				CertificateFingerprint = shipTo.CertificateFingerprint.IsNullOrEmpty() ? loggerOptions.CertificateFingerprint : shipTo.CertificateFingerprint,
+				Proxy = shipTo.Proxy,
+				ProxyUsername = shipTo.ProxyUsername,
+				ProxyPassword = shipTo.ProxyPassword
+			};
+		}
 	}
 }
