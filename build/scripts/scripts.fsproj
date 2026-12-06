@@ -6,10 +6,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Argu" Version="6.2.5" />
-    <PackageReference Include="Bullseye" Version="6.0.0" />
-    <PackageReference Include="Proc" Version="0.13.0" />
-    <PackageReference Include="Fake.Tools.Git" Version="5.15.0" />
+    <PackageReference Include="Argu" />
+    <PackageReference Include="Bullseye" />
+    <PackageReference Include="Proc" />
+    <PackageReference Include="Fake.Tools.Git" />
   </ItemGroup>
 
   <ItemGroup>
