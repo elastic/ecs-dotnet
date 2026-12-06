@@ -95,6 +95,11 @@ let private validatePackages (arguments: ParseResults<Arguments>) =
     let args =
         [ "-v"; currentVersionInformational.Value; "-k"; Paths.SignKey; "-t"; output ] @ ciOnWindowsArgs
 
+    // nupkg-validator targets net10.0 and loads every lib/<tfm> assembly of the package, so on a net10.0 runtime it cannot
+    // read the net11.0 one. Let it run on the newest runtime that is installed.
+    Environment.SetEnvironmentVariable("DOTNET_ROLL_FORWARD", "LatestMajor")
+    Environment.SetEnvironmentVariable("DOTNET_ROLL_FORWARD_TO_PRERELEASE", "1")
+
     nugetPackages |> Seq.iter (fun p -> exec "dotnet" ([ "nupkg-validator"; p ] @ args) |> ignore)
 
 let private generateApiChanges (arguments: ParseResults<Arguments>) =

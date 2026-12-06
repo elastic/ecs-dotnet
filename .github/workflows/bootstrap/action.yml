@@ -16,8 +16,8 @@ runs:
       with:
         global-json-file: global.json
         dotnet-version: |
-          6.x
           8.x
+          10.x
 
     # Setup git config
     - uses: elastic/oblt-actions/git/setup@v1

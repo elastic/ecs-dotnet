@@ -9,9 +9,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using static System.StringSplitOptions;
-#if !NETFRAMEWORK
 using System.Runtime.InteropServices;
-#endif
 
 namespace Elastic.CommonSchema;
 
@@ -159,14 +157,10 @@ public partial class EcsDocument
 		var host = new Host
 		{
 			Hostname = hostName,
-#if !NETFRAMEWORK
 			Architecture = RuntimeInformation.OSArchitecture.ToString(),
-#endif
 			Os = new Os
 			{
-#if !NETFRAMEWORK
 				Full = RuntimeInformation.OSDescription,
-#endif
 				Platform = Environment.OSVersion.Platform.ToString(), Version = Environment.OSVersion.Version.ToString()
 			}
 		};
