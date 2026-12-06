@@ -28,11 +28,7 @@ type Target =
     /// Undocumented, dependent target
     | ValidatePackages
     /// Undocumented, dependent target
-    | GenerateReleaseNotes
-    /// Undocumented, dependent target
     | GenerateApiChanges
-    /// Undocumented, dependent target
-    | CreateReleaseOnGithub
 
 // https://github.com/dotnet/sdk/issues/53783: on a fresh CI runner the restore of a tool manifest can fail once and succeed the
 // second time, so each target that runs a tool restores with a retry first.
@@ -46,10 +42,7 @@ let main argv =
     let app = RunnaApp<Target>("./build.sh", None)
     let cleanCheckout =
         app.Option<bool>("--clean-checkout", short = "-c", desc = "Skip the clean checkout check that guards the release/publish targets: -c false", defaultValue = true)
-    let token = app.Option<string>("--token", desc = "Token to be used to authenticate with github", defaultValue = "")
     let commit = app.Option<string>("--commit", desc = "Commit hash to be used to fetch the logging spec", defaultValue = "main")
-
-    let tokenArgs () = if String.IsNullOrEmpty token.Value then [] else [ "--token"; token.Value ]
 
     app.Default Build
 
@@ -151,41 +144,14 @@ let main argv =
                         let current = $"directory|{path}"
                         sh $"dotnet assembly-differ {previous} {current} -a true --target {package} -f github-comment --output {outputFile}" }
 
-        | GenerateReleaseNotes ->
-            step [] {
-                let! restored = succeeds $"dotnet tool restore"
-                if not restored then sh $"dotnet tool restore"
-                let! minver = lines $"dotnet minver -p canary.0 -m 0.1"
-                let currentVersion = minver |> List.find (fun l -> not (l.StartsWith "MinVer:"))
-                let output = Paths.RootRelative (Path.Combine(Paths.Output.FullName, $"release-notes-{currentVersion}.md"))
-                let repository = Paths.Repository.Split("/") |> Array.toList
-                let auth = tokenArgs ()
-                let labels = [ "--label"; "enhancement"; "New Features"; "--label"; "bug"; "Bug Fixes"; "--label"; "documentation"; "Docs Improvements" ]
-                sh $"dotnet release-notes {repository} --version {currentVersion} {labels} {auth} --output {output}" }
-
-        | CreateReleaseOnGithub ->
-            step [] {
-                let! restored = succeeds $"dotnet tool restore"
-                if not restored then sh $"dotnet tool restore"
-                let! minver = lines $"dotnet minver -p canary.0 -m 0.1"
-                let currentVersion = minver |> List.find (fun l -> not (l.StartsWith "MinVer:"))
-                let releaseNotes = Paths.RootRelative (Path.Combine(Paths.Output.FullName, $"release-notes-{currentVersion}.md"))
-                let breaking =
-                    Paths.Output.GetFiles("breaking-changes-*.md")
-                    |> Seq.collect (fun f -> [ "--body"; Paths.RootRelative f.FullName ])
-                    |> Seq.toList
-                let repository = Paths.Repository.Split("/") |> Array.toList
-                let auth = tokenArgs ()
-                sh $"dotnet release-notes {repository} create-release --version {currentVersion} --body {releaseNotes} {breaking} {auth}" }
-
         | Release ->
             command {
                 requires []
-                composes [GeneratePackages; ValidatePackages; GenerateReleaseNotes; GenerateApiChanges] }
+                composes [GeneratePackages; ValidatePackages; GenerateApiChanges] }
 
         | Publish ->
             command {
                 requires [Release]
-                composes [CreateReleaseOnGithub] }
+                composes [] }
 
     app.RunAsync(argv).GetAwaiter().GetResult()
