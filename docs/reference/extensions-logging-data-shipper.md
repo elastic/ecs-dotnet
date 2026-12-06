@@ -161,6 +161,27 @@ If `CloudId` is provided, the `ConnectionPoolType` defaults to `Cloud`:
 ```
 
 
+## Share the transport of the application [_share_the_transport]
+
+An application that already talks to Elasticsearch through `Elastic.Transport.Extensions.DependencyInjection` can ship its logs through the same transport. This package takes no dependency on that one: it takes whatever `ITransport` is registered.
+
+```csharp
+builder.Services.AddElasticTransport(builder.Configuration.GetSection("Elasticsearch"));   // DisableLogging: true, see below
+
+builder.Logging.AddElasticsearchWithRegisteredTransport();            // the registered ITransport
+builder.Logging.AddElasticsearchWithRegisteredTransport("logs");      // or the one registered under a key
+```
+
+The transport belongs to the application: the logger never disposes it. A transport the logger builds from `ShipTo` is disposed with the logger, and when the options change.
+
+Set `DisableLogging` on the shared transport. With logging on, a failing request is written to `ILogger`, which this provider ships through the same transport, which fails again. The same goes for Serilog, where the transport is passed to the sink:
+
+```csharp
+.WriteTo.Elasticsearch(new ElasticsearchSinkOptions(serviceProvider.GetRequiredService<ITransport>()))
+```
+
+`Elastic.Transport.Extensions.Http` (`AddElasticTransportHttpClient`) is a fit for an application's own Elasticsearch client, and not for the logging pipeline: its handlers log, and a resilience handler retries on top of the retries and node failover of the transport, so an outage multiplies the requests and the log lines.
+
 ## Output - Elastic Common Schema (ECS) [_output_elastic_common_schema_ecs]
 
 Log messages sent to Elasticsearch follow the [Elastic Common Schema (ECS)][Elastic Common Schema (ECS)](ecs://reference/index.md)).
