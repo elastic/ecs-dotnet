@@ -41,13 +41,7 @@ namespace Elastic.Extensions.Logging
 		private static readonly LogEventWriter LogEventWriterInstance = new()
 		{
 			WriteToStreamAsync = static async (stream, logEvent, ctx) => await logEvent.SerializeAsync(stream, ctx).ConfigureAwait(false),
-			WriteToArrayBuffer = static (arrayBufferWriter, logEvent) =>
-			{
-				var serialized = logEvent.SerializeToUtf8Bytes(); // TODO - Performance optimisation to avoid array allocation
-				var span = arrayBufferWriter.GetSpan(serialized.Length);
-				serialized.AsSpan().CopyTo(span);
-				arrayBufferWriter.Advance(serialized.Length);
-			}
+			WriteToArrayBuffer = static (arrayBufferWriter, logEvent) => logEvent.Serialize(arrayBufferWriter)
 		};
 
 		/// <inheritdoc cref="IChannelDiagnosticsListener"/>
