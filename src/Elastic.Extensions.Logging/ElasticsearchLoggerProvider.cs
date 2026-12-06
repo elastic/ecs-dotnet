@@ -36,7 +36,7 @@ namespace Elastic.Extensions.Logging
 		private readonly IOptionsMonitor<ElasticsearchLoggerOptions> _options;
 		private readonly IDisposable? _optionsReloadToken;
 		private IExternalScopeProvider? _scopeProvider;
-		private IBufferedChannel<LogEvent> _shipper;
+		private Shipper _shipper;
 
 		private static readonly LogEventWriter LogEventWriterInstance = new()
 		{
@@ -65,9 +65,9 @@ namespace Elastic.Extensions.Logging
 
 			_channelConfigurations = channelConfigurations.ToArray();
 
-			_shipper = CreatIngestChannel(options.CurrentValue);
+			_shipper = CreateShipper(options.CurrentValue);
 			_optionsReloadToken = _options.OnChange(o => ReloadShipper(o));
-			DiagnosticsListener = _shipper.DiagnosticsListener;
+			DiagnosticsListener = _shipper.Channel.DiagnosticsListener;
 		}
 
 		// ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global
@@ -142,10 +142,16 @@ namespace Elastic.Extensions.Logging
 			}
 		}
 
-		private static ITransport CreateTransport(ElasticsearchLoggerOptions loggerOptions)
+		/// <summary>
+		/// Returns the transport to ship with. <paramref name="owned"/> is the configuration of a transport created here, which the
+		/// caller has to dispose, and null when the transport was supplied through <see cref="ElasticsearchLoggerOptions.Transport"/>:
+		/// that one belongs to the application.
+		/// </summary>
+		private static ITransport CreateTransport(ElasticsearchLoggerOptions loggerOptions, out IDisposable? owned)
 		{
 			// TODO: Check if Uri has changed before recreating
 			// TODO: Injectable factory? Or some way of testing.
+			owned = null;
 			if (loggerOptions.Transport != null)
 				return loggerOptions.Transport;
 
@@ -159,6 +165,7 @@ namespace Elastic.Extensions.Logging
 				config = config.CertificateFingerprint(loggerOptions.CertificateFingerprint!);
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
+			owned = config;
 			return transport;
 		}
 
@@ -176,14 +183,27 @@ namespace Elastic.Extensions.Logging
 
 		private void ReloadShipper(ElasticsearchLoggerOptions loggerOptions)
 		{
-			var newShipper = CreatIngestChannel(loggerOptions);
+			var newShipper = CreateShipper(loggerOptions);
 			var oldShipper = Interlocked.Exchange(ref _shipper, newShipper);
 			oldShipper?.Dispose();
 		}
 
-		private IBufferedChannel<LogEvent> CreatIngestChannel(ElasticsearchLoggerOptions loggerOptions)
+		private Shipper CreateShipper(ElasticsearchLoggerOptions loggerOptions)
 		{
-			var transport = CreateTransport(loggerOptions);
+			var transport = CreateTransport(loggerOptions, out var owned);
+			try
+			{
+				return new Shipper(CreateIngestChannel(loggerOptions, transport), owned);
+			}
+			catch
+			{
+				owned?.Dispose();
+				throw;
+			}
+		}
+
+		private IBufferedChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport)
+		{
 			if (loggerOptions.Index != null)
 			{
 				var indexChannelOptions = new IndexChannelOptions<LogEvent>(transport)
@@ -215,7 +235,21 @@ namespace Elastic.Extensions.Logging
 		}
 
 		/// <inheritdoc cref="IChannelProvider.GetChannel"/>
-		public IBufferedChannel<LogEvent> GetChannel() => _shipper;
+		public IBufferedChannel<LogEvent> GetChannel() => _shipper.Channel;
+
+		/// <summary> A channel and the configuration of the transport it ships through, when this provider created that transport </summary>
+		private sealed class Shipper(IBufferedChannel<LogEvent> channel, IDisposable? ownedConfiguration) : IDisposable
+		{
+			public IBufferedChannel<LogEvent> Channel { get; } = channel;
+
+			public void Dispose()
+			{
+				// the channel first: it can still be exporting through the transport
+				try
+				{ Channel.Dispose(); }
+				finally { ownedConfiguration?.Dispose(); }
+			}
+		}
 
 		private sealed class LogEventWriter : IElasticsearchEventWriter<LogEvent>
 		{

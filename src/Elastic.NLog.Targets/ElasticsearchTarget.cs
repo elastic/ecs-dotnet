@@ -29,6 +29,8 @@ namespace NLog.Targets
 		public override Layout Layout { get => _layout; set => _layout = value as EcsLayout ?? _layout; }
 		private EcsLayout _layout = new EcsLayout();
 		private IBufferedChannel<NLogEcsDocument>? _channel;
+		// the configuration of the transport this target created, disposed when the target closes
+		private IDisposable? _ownedConfiguration;
 
 		/// <summary>
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
@@ -231,6 +233,7 @@ namespace NLog.Targets
 				config = config.CertificateFingerprint(certificateFingerprint);
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
+			_ownedConfiguration = config;
 			if (!string.IsNullOrEmpty(indexFormat))
 				_channel = CreateIndexChannel(transport, indexFormat, indexOffset, IndexOperation);
 			else
@@ -290,7 +293,16 @@ namespace NLog.Targets
 		/// <inheritdoc />
 		protected override void CloseTarget()
 		{
-			_channel?.Dispose();
+			try
+			{
+				// the channel first: it can still be exporting through the transport
+				_channel?.Dispose();
+			}
+			finally
+			{
+				_ownedConfiguration?.Dispose();
+				_ownedConfiguration = null;
+			}
 			base.CloseTarget();
 		}
 
