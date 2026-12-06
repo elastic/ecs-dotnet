@@ -104,13 +104,11 @@ public class WriteToBufferBenchmarks
 		_event.Labels = new Labels { ["Name"] = "world", ["Count"] = "42" };
 	}
 
-	[IterationSetup]
-	public void Reset() => _buffer.ResetWrittenCount();
-
 	/// <summary> How the provider writes it today </summary>
 	[Benchmark(Baseline = true)]
 	public int SerializeToBytesAndCopy()
 	{
+		_buffer.ResetWrittenCount();
 		var serialized = _event.SerializeToUtf8Bytes();
 		var span = _buffer.GetSpan(serialized.Length);
 		serialized.AsSpan().CopyTo(span);
@@ -121,8 +119,8 @@ public class WriteToBufferBenchmarks
 	[Benchmark]
 	public int SerializeIntoTheBuffer()
 	{
-		using var writer = new Utf8JsonWriter(_buffer, new JsonWriterOptions { Encoder = EcsJsonConfiguration.SerializerOptions.Encoder, Indented = false });
-		JsonSerializer.Serialize(writer, _event, _event.GetType(), EcsJsonConfiguration.SerializerOptions);
+		_buffer.ResetWrittenCount();
+		_event.Serialize(_buffer);
 		return _buffer.WrittenCount;
 	}
 }
