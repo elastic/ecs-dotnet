@@ -10,10 +10,11 @@ then `mise run <task>`. `mise tasks ls` lists them. Each task runs one target of
 | `mise run test` | Build, then run the unit tests (everything except `*IntegrationTests`) |
 | `mise run integrate` | Build, then run the integration tests, which start an Elasticsearch themselves |
 | `mise run update-spec` | Fetch the ECS logging spec into `tests/Elastic.CommonSchema.Tests/Specs` |
+| `mise run format` | Format the C# code with curb (CI fails a pull request that `mise run format-check` would change) |
 | `mise run pack` | Pack the NuGet packages and validate them |
 | `mise run release` | Pack and validate the packages and report the public API changes. Does not publish |
 | `mise run lint-workflows` | Lint the GitHub workflows with actionlint and zizmor |
-| `mise run ci` | What CI runs on a push: build, unit tests, packages |
+| `mise run ci` | What CI runs on a push: formatting check, build, unit tests, packages |
 | `mise run clean` | Delete build output |
 
 Add `-s` to run a target without the targets it depends on (`mise run test -s`). After changing a target of the build

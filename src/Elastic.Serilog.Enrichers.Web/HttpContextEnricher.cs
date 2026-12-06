@@ -30,8 +30,6 @@ public class HttpContextEnricher : ILogEventEnricher
 	private IHttpAdapter Adapter => new HttpAdapter(HttpContext.Current);
 #endif
 
-
-
 	/// <summary> The property name added to enriched log events.</summary>
 	public const string PropertyName = SpecialKeys.HttpContext;
 
@@ -41,7 +39,8 @@ public class HttpContextEnricher : ILogEventEnricher
 		if (!Adapter.HasContext)
 			return;
 
-		var r = new HttpContextEnrichments {
+		var r = new HttpContextEnrichments
+		{
 			Http = Adapter.Http,
 			Server = Adapter.Server,
 			Url = Adapter.Url,

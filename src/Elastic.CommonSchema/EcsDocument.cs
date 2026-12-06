@@ -7,9 +7,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using static System.StringSplitOptions;
-using System.Runtime.InteropServices;
 
 namespace Elastic.CommonSchema;
 
@@ -89,9 +89,12 @@ public partial class EcsDocument
 			Service = GetService(initialCache)
 		};
 
-		if (options?.IncludeHost is null or true) doc.Host = GetHost(initialCache);
-		if (options?.IncludeProcess is null or true) doc.Process = GetProcess(initialCache);
-		if (options?.IncludeUser is null or true) doc.User = GetUser();
+		if (options?.IncludeHost is null or true)
+			doc.Host = GetHost(initialCache);
+		if (options?.IncludeProcess is null or true)
+			doc.Process = GetProcess(initialCache);
+		if (options?.IncludeUser is null or true)
+			doc.User = GetUser();
 		if (options?.IncludeActivityData is null or true)
 			SetActivityData(doc);
 
@@ -106,7 +109,8 @@ public partial class EcsDocument
 
 	private static IDictionary<string, string> ParseOTelResourceAttributes(string? resourceAttributes)
 	{
-		if (string.IsNullOrEmpty(resourceAttributes)) return new Dictionary<string, string>();
+		if (string.IsNullOrEmpty(resourceAttributes))
+			return new Dictionary<string, string>();
 
 		// Needed to satisfy all TFM's sadly.
 		// ReSharper disable once RedundantSuppressNullableWarningExpression
@@ -144,7 +148,8 @@ public partial class EcsDocument
 
 	private static Host GetHost(EcsDocumentCreationCache cache)
 	{
-		if (cache.Host is not null) return cache.Host;
+		if (cache.Host is not null)
+			return cache.Host;
 
 		var hostName = Environment.MachineName;
 		var apmHostName = Environment.GetEnvironmentVariable("ELASTIC_APM_HOST_NAME");
@@ -161,7 +166,8 @@ public partial class EcsDocument
 			Os = new Os
 			{
 				Full = RuntimeInformation.OSDescription,
-				Platform = Environment.OSVersion.Platform.ToString(), Version = Environment.OSVersion.Version.ToString()
+				Platform = Environment.OSVersion.Platform.ToString(),
+				Version = Environment.OSVersion.Version.ToString()
 			}
 		};
 		if (resourceAttributes.TryGetValue("host.type", out var hostType))
@@ -191,8 +197,10 @@ public partial class EcsDocument
 			};
 		}
 
-		if (cache.Process is not null) return ReturnFromCache();
-		if (ProcessLookupFailed) return null;
+		if (cache.Process is not null)
+			return ReturnFromCache();
+		if (ProcessLookupFailed)
+			return null;
 
 		try
 		{
@@ -211,11 +219,12 @@ public partial class EcsDocument
 	private static readonly string UserDomainName = Environment.UserDomainName;
 
 	//Can not cache current thread's identity as it's used for role based security, different threads can have different identities
-	private static User GetUser() => new () { Id = Thread.CurrentPrincipal?.Identity?.Name, Name = UserName, Domain = UserDomainName };
+	private static User GetUser() => new() { Id = Thread.CurrentPrincipal?.Identity?.Name, Name = UserName, Domain = UserDomainName };
 
 	private static Error? GetError(Exception? exception)
 	{
-		if (exception == null) return null;
+		if (exception == null)
+			return null;
 
 		// see: https://github.com/elastic/apm-agent-dotnet/pull/847
 		// see: https://github.com/elastic/apm-agent-dotnet/issues/6
@@ -245,8 +254,10 @@ public partial class EcsDocument
 		}
 		else
 		{
-			if (activity.RootId != null) doc.TraceId ??= activity.RootId;
-			if (activity.Id != null) doc.SpanId ??= activity.Id;
+			if (activity.RootId != null)
+				doc.TraceId ??= activity.RootId;
+			if (activity.Id != null)
+				doc.SpanId ??= activity.Id;
 		}
 
 		// TODO Should we copy more data over?

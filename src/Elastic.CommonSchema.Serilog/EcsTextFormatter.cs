@@ -38,10 +38,10 @@ namespace Elastic.CommonSchema.Serilog
 	public class EcsTextFormatter : EcsTextFormatter<EcsDocument>
 	{
 		/// <inheritdoc cref="EcsTextFormatter{TEcsDocument}"/>
-		public EcsTextFormatter() {}
+		public EcsTextFormatter() { }
 		/// <inheritdoc cref="EcsTextFormatter{TEcsDocument}"/>
-		public EcsTextFormatter(EcsTextFormatterConfiguration<EcsDocument> configuration) : base(configuration) {}
+		public EcsTextFormatter(EcsTextFormatterConfiguration<EcsDocument> configuration) : base(configuration) { }
 		/// <inheritdoc cref="EcsTextFormatter{TEcsDocument}"/>
-		public EcsTextFormatter(EcsTextFormatterConfiguration configuration) : base(configuration) {}
+		public EcsTextFormatter(EcsTextFormatterConfiguration configuration) : base(configuration) { }
 	}
 }

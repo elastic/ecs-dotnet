@@ -7,8 +7,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json.Serialization;
-using Serilog.Events;
 using Elastic.CommonSchema.Serialization;
+using Serilog.Events;
 using static Elastic.CommonSchema.Serilog.SpecialProperties;
 
 namespace Elastic.CommonSchema.Serilog
@@ -50,17 +50,22 @@ namespace Elastic.CommonSchema.Serilog
 				ecsEvent.Process = GetProcessFromProperties(logEvent);
 
 			// prefer tracing information set by Elastic APM
-			if (TryGetTrace(logEvent, out var traceId)) ecsEvent.TraceId = traceId;
-			if (TryGetTransaction(logEvent, out var transactionId)) ecsEvent.TransactionId = transactionId;
-			if (TryGetSpan(logEvent, out var spanId)) ecsEvent.SpanId = spanId;
+			if (TryGetTrace(logEvent, out var traceId))
+				ecsEvent.TraceId = traceId;
+			if (TryGetTransaction(logEvent, out var transactionId))
+				ecsEvent.TransactionId = transactionId;
+			if (TryGetSpan(logEvent, out var spanId))
+				ecsEvent.SpanId = spanId;
 
 			// prefer service information set by Elastic APM
 			var service = GetService(logEvent);
-			if (service != null) ecsEvent.Service = service;
+			if (service != null)
+				ecsEvent.Service = service;
 
 			// prefer our own user information, especially in web contexts this is richer
 			var user = GetUser(logEvent, configuration);
-			if (user != null) ecsEvent.User = user;
+			if (user != null)
+				ecsEvent.User = user;
 
 			ecsEvent.Message = logEvent.RenderMessage(configuration.MessageFormatProvider);
 			ecsEvent.Log = GetLog(logEvent);
@@ -95,19 +100,19 @@ namespace Elastic.CommonSchema.Serilog
 			};
 		}
 
-		private static bool TryGetTrace(LogEvent logEvent, [NotNullWhen(true)]out string? traceId)
+		private static bool TryGetTrace(LogEvent logEvent, [NotNullWhen(true)] out string? traceId)
 		{
 			traceId = logEvent.TryGetScalarString("ElasticApmTraceId", out var id) ? id : null;
 			return !string.IsNullOrWhiteSpace(traceId);
 		}
 
-		private static bool TryGetTransaction(LogEvent logEvent, [NotNullWhen(true)]out string? transactionId)
+		private static bool TryGetTransaction(LogEvent logEvent, [NotNullWhen(true)] out string? transactionId)
 		{
 			transactionId = logEvent.TryGetScalarString("ElasticApmTransactionId", out var id) ? id : null;
 			return !string.IsNullOrWhiteSpace(transactionId);
 		}
 
-		private static bool TryGetSpan(LogEvent logEvent, [NotNullWhen(true)]out string? spanId)
+		private static bool TryGetSpan(LogEvent logEvent, [NotNullWhen(true)] out string? spanId)
 		{
 			spanId = logEvent.TryGetScalarString("ElasticApmSpanId", out var id) ? id : null;
 			return !string.IsNullOrWhiteSpace(spanId);
@@ -202,11 +207,12 @@ namespace Elastic.CommonSchema.Serilog
 					return dv.Elements.ToDictionary(keySelector: kvp => kvp.Key?.Value?.ToString() ?? string.Empty,
 						elementSelector: (kvp) => PropertyValueToObject(kvp.Value));
 				case StructureValue ov:
-				{
-					var dict = ov.Properties.ToDictionary(p => p.Name, p => PropertyValueToObject(p.Value));
-					if (ov.TypeTag != null) dict.Add("$type", ov.TypeTag);
-					return dict;
-				}
+					{
+						var dict = ov.Properties.ToDictionary(p => p.Name, p => PropertyValueToObject(p.Value));
+						if (ov.TypeTag != null)
+							dict.Add("$type", ov.TypeTag);
+						return dict;
+					}
 				default:
 					return propertyValue;
 			}
@@ -235,7 +241,7 @@ namespace Elastic.CommonSchema.Serilog
 			e.TryGetScalarString(SpecialKeys.ProcessName, out var processName);
 			e.TryGetScalarString(SpecialKeys.ProcessId, out var processId);
 			e.TryGetScalarString(SpecialKeys.ThreadId, out var threadId);
-			if (processName == null && processId == null && threadId== null)
+			if (processName == null && processId == null && threadId == null)
 				return null;
 
 			var pid = int.TryParse(processId ?? "", out var p) ? p : (int?)null;
@@ -269,7 +275,7 @@ namespace Elastic.CommonSchema.Serilog
 					? ts.TotalMilliseconds
 					: elapsedMsObj.Value is double d
 						? d
-						: elapsedMsObj.Value is long  l ? l : ToDouble()
+						: elapsedMsObj.Value is long l ? l : ToDouble()
 				: null;
 
 			var evnt = new Event
@@ -327,7 +333,8 @@ namespace Elastic.CommonSchema.Serilog
 
 			void Assign(string key, Action<Agent, string> assign)
 			{
-				if (!e.TryGetScalarString(key, out var v)) return;
+				if (!e.TryGetScalarString(key, out var v))
+					return;
 
 				agent ??= new Agent();
 				assign(agent, v);
@@ -344,7 +351,7 @@ namespace Elastic.CommonSchema.Serilog
 		private static Http? GetHttp(LogEvent e, IEcsTextFormatterConfiguration configuration)
 		{
 			if (e.TryGetScalarPropertyValue(SpecialKeys.HttpContext, out var httpContext)
-			    && httpContext.Value is HttpContextEnrichments enriched)
+				&& httpContext.Value is HttpContextEnrichments enriched)
 				return enriched.Http;
 
 			var http = configuration.MapHttpAdapter?.Http;
@@ -378,7 +385,7 @@ namespace Elastic.CommonSchema.Serilog
 		private static Url? GetUrl(LogEvent e, IEcsTextFormatterConfiguration configuration)
 		{
 			if (e.TryGetScalarPropertyValue(SpecialKeys.HttpContext, out var httpContext)
-			    && httpContext.Value is HttpContextEnrichments enriched)
+				&& httpContext.Value is HttpContextEnrichments enriched)
 				return enriched.Url;
 
 			var url = configuration.MapHttpAdapter?.Url;
@@ -407,7 +414,7 @@ namespace Elastic.CommonSchema.Serilog
 		private static UserAgent? GetUserAgent(LogEvent e, IEcsTextFormatterConfiguration configuration)
 		{
 			if (e.TryGetScalarPropertyValue(SpecialKeys.HttpContext, out var httpContext)
-			    && httpContext.Value is HttpContextEnrichments enriched)
+				&& httpContext.Value is HttpContextEnrichments enriched)
 				return enriched.UserAgent;
 
 			return configuration.MapHttpAdapter?.UserAgent;
@@ -416,7 +423,7 @@ namespace Elastic.CommonSchema.Serilog
 		private static User? GetUser(LogEvent e, IEcsTextFormatterConfiguration configuration)
 		{
 			if (e.TryGetScalarPropertyValue(SpecialKeys.HttpContext, out var httpContext)
-			    && httpContext.Value is HttpContextEnrichments enriched)
+				&& httpContext.Value is HttpContextEnrichments enriched)
 				return enriched.User;
 
 			return configuration.MapHttpAdapter?.User;
@@ -425,7 +432,7 @@ namespace Elastic.CommonSchema.Serilog
 		private static Client? GetClient(LogEvent e, IEcsTextFormatterConfiguration configuration)
 		{
 			if (e.TryGetScalarPropertyValue(SpecialKeys.HttpContext, out var httpContext)
-			    && httpContext.Value is HttpContextEnrichments enriched)
+				&& httpContext.Value is HttpContextEnrichments enriched)
 				return enriched.Client;
 
 			return configuration.MapHttpAdapter?.Client;

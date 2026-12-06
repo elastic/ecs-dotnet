@@ -13,7 +13,8 @@ public static class LogEventBuilderExtensions
 	{
 		void AddScopeValue<TLocalState>(TLocalState scope, LogEvent log)
 		{
-			if (scope is null) return;
+			if (scope is null)
+				return;
 
 			log.Labels ??= new Labels();
 			log.Scopes ??= new List<string>();
@@ -25,7 +26,8 @@ public static class LogEventBuilderExtensions
 				: FormatValue(scope, options, 0, scope.GetType().Name);
 			log.Scopes.Add(scopeName);
 
-			if (scopeValues == null) return;
+			if (scopeValues == null)
+				return;
 
 			foreach (var kvp in scopeValues)
 				AssignStateOrScopeLabels(logEvent, kvp, options);
@@ -37,7 +39,8 @@ public static class LogEventBuilderExtensions
 	/// <summary> </summary>
 	public static void AddStateValues<TState>(this LogEvent logEvent, TState state, ILogEventCreationOptions options)
 	{
-		if (state is not IEnumerable<KeyValuePair<string, object>> stateValues) return;
+		if (state is not IEnumerable<KeyValuePair<string, object>> stateValues)
+			return;
 
 		foreach (var kvp in stateValues)
 			AssignStateOrScopeLabels(logEvent, kvp, options);
@@ -103,7 +106,8 @@ public static class LogEventBuilderExtensions
 				logEvent.Url ??= new Url();
 				logEvent.Url.Query = qs;
 				return true;
-			default: return false;
+			default:
+				return false;
 		}
 	}
 
@@ -117,7 +121,8 @@ public static class LogEventBuilderExtensions
 				return b.ToString("X2");
 			case byte[] bytes:
 				var builder = new StringBuilder("0x");
-				foreach (var b in bytes) builder.Append(b.ToString("X2"));
+				foreach (var b in bytes)
+					builder.Append(b.ToString("X2"));
 
 				return builder.ToString();
 			case DateTime dateTime:
@@ -152,7 +157,8 @@ public static class LogEventBuilderExtensions
 		var index = 0;
 		foreach (var item in enumerable)
 		{
-			if (index > 0) stringBuilder.Append(options.ListSeparator);
+			if (index > 0)
+				stringBuilder.Append(options.ListSeparator);
 
 			var value = FormatValue(item, options, depth);
 			stringBuilder.Append(value);
@@ -170,7 +176,8 @@ public static class LogEventBuilderExtensions
 		var index = 0;
 		foreach (var kvp in dictionary)
 		{
-			if (index > 0) stringBuilder.Append(" ");
+			if (index > 0)
+				stringBuilder.Append(" ");
 
 			WriteName(stringBuilder, kvp.Key);
 			stringBuilder.Append('=');

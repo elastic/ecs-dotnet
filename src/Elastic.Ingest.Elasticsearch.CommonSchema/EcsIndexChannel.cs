@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -27,11 +27,13 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <param name="ilmPolicy">Registers a component template that ensures the template is managed by this ilm policy</param>
 		public override bool BootstrapElasticsearch(BootstrapMethod bootstrapMethod, string? ilmPolicy = null)
 		{
-			if (bootstrapMethod == BootstrapMethod.None) return true;
+			if (bootstrapMethod == BootstrapMethod.None)
+				return true;
 
 			var name = $"{TemplateName}-{EcsDocument.Version}";
 			var match = TemplateWildcard;
-			if (IndexTemplateExists(name)) return false;
+			if (IndexTemplateExists(name))
+				return false;
 
 			foreach (var kv in IndexComponents.Components)
 			{
@@ -64,11 +66,13 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <param name="ctx"></param>
 		public override async Task<bool> BootstrapElasticsearchAsync(BootstrapMethod bootstrapMethod, string? ilmPolicy = null, CancellationToken ctx = default)
 		{
-			if (bootstrapMethod == BootstrapMethod.None) return true;
+			if (bootstrapMethod == BootstrapMethod.None)
+				return true;
 
 			var name = TemplateName;
 			var match = TemplateWildcard;
-			if (await IndexTemplateExistsAsync(name, ctx).ConfigureAwait(false)) return false;
+			if (await IndexTemplateExistsAsync(name, ctx).ConfigureAwait(false))
+				return false;
 
 			foreach (var kv in IndexComponents.Components)
 			{

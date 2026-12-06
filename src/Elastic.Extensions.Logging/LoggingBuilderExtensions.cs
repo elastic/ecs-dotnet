@@ -89,8 +89,7 @@ namespace Elastic.Extensions.Logging
 			builder.Services.TryAddEnumerable(ServiceDescriptor
 				.Singleton<IConfigureOptions<ElasticsearchLoggerOptions>, ElasticsearchLoggerOptionsSetup>());
 			builder.Services.TryAddEnumerable(ServiceDescriptor
-				.Singleton<IOptionsChangeTokenSource<ElasticsearchLoggerOptions>, LoggerProviderOptionsChangeTokenSource
-					<ElasticsearchLoggerOptions, ElasticsearchLoggerProvider>>());
+				.Singleton<IOptionsChangeTokenSource<ElasticsearchLoggerOptions>, LoggerProviderOptionsChangeTokenSource<ElasticsearchLoggerOptions, ElasticsearchLoggerProvider>>());
 			return builder;
 		}
 
@@ -101,7 +100,8 @@ namespace Elastic.Extensions.Logging
 		/// </summary>
 		public static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure)
 		{
-			if (configure == null) throw new ArgumentNullException(nameof(configure));
+			if (configure == null)
+				throw new ArgumentNullException(nameof(configure));
 
 			builder.AddElasticsearch();
 			builder.Services.Configure(configure);
@@ -118,8 +118,10 @@ namespace Elastic.Extensions.Logging
 			Action<ElasticsearchChannelOptionsBase<LogEvent>> configureChannel
 		)
 		{
-			if (configure == null) throw new ArgumentNullException(nameof(configure));
-			if (configureChannel == null) throw new ArgumentNullException(nameof(configureChannel));
+			if (configure == null)
+				throw new ArgumentNullException(nameof(configure));
+			if (configureChannel == null)
+				throw new ArgumentNullException(nameof(configureChannel));
 
 			builder.AddElasticsearch();
 			builder.Services.Configure(configure);
