@@ -32,7 +32,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 
 			var name = $"{TemplateName}-{EcsDocument.Version}";
 			var match = TemplateWildcard;
-			if (IndexTemplateExists(name))
+			// the asynchronous bootstrap registers the template without the ECS version in its name: either one is the template
+			if (IndexTemplateExists(name) || IndexTemplateExists(TemplateName))
 				return false;
 
 			foreach (var kv in IndexComponents.Components)
@@ -71,7 +72,9 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 
 			var name = TemplateName;
 			var match = TemplateWildcard;
-			if (await IndexTemplateExistsAsync(name, ctx).ConfigureAwait(false))
+			// the synchronous bootstrap registers the template with the ECS version in its name: either one is the template
+			if (await IndexTemplateExistsAsync(name, ctx).ConfigureAwait(false)
+				|| await IndexTemplateExistsAsync($"{name}-{EcsDocument.Version}", ctx).ConfigureAwait(false))
 				return false;
 
 			foreach (var kv in IndexComponents.Components)
