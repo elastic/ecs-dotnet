@@ -142,7 +142,8 @@ namespace Elastic.Extensions.Logging
 			var transport = CreateTransport(loggerOptions, out var owned);
 			try
 			{
-				return new Shipper(CreateIngestChannel(loggerOptions, transport), owned);
+				var channel = CreateIngestChannel(loggerOptions, transport, out var bootstrap);
+				return new Shipper(channel, owned, bootstrap);
 			}
 			catch
 			{
@@ -151,8 +152,9 @@ namespace Elastic.Extensions.Logging
 			}
 		}
 
-		private IBufferedChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport)
+		private IBufferedChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport, out Func<CancellationToken, Task>? bootstrap)
 		{
+			bootstrap = null;
 			if (loggerOptions.Index != null)
 			{
 				var indexChannelOptions = new IndexChannelOptions<LogEvent>(transport)
@@ -178,7 +180,12 @@ namespace Elastic.Extensions.Logging
 
 				SetupChannelOptions(_channelConfigurations, indexChannelOptions);
 				var channel = new EcsDataStreamChannel<LogEvent>(indexChannelOptions);
-				channel.BootstrapElasticsearch(loggerOptions.BootstrapMethod, loggerOptions.IlmPolicy);
+				// registering the templates is a request to Elasticsearch: it runs in the background, not on the thread that builds the provider
+				if (loggerOptions.BootstrapMethod != BootstrapMethod.None)
+				{
+					var (method, ilmPolicy) = (loggerOptions.BootstrapMethod, loggerOptions.IlmPolicy);
+					bootstrap = ctx => channel.BootstrapElasticsearchAsync(method, ilmPolicy, ctx);
+				}
 				return channel;
 			}
 		}
@@ -187,16 +194,41 @@ namespace Elastic.Extensions.Logging
 		public IBufferedChannel<LogEvent> GetChannel() => _shipper.Channel;
 
 		/// <summary> A channel and the configuration of the transport it ships through, when this provider created that transport </summary>
-		private sealed class Shipper(IBufferedChannel<LogEvent> channel, IDisposable? ownedConfiguration) : IDisposable
+		private sealed class Shipper : IDisposable
 		{
-			public IBufferedChannel<LogEvent> Channel { get; } = channel;
+			private readonly CancellationTokenSource _bootstrapCancellation = new();
+			private readonly IDisposable? _ownedConfiguration;
+
+			public Shipper(IBufferedChannel<LogEvent> channel, IDisposable? ownedConfiguration, Func<CancellationToken, Task>? bootstrap)
+			{
+				Channel = channel;
+				_ownedConfiguration = ownedConfiguration;
+				if (bootstrap != null)
+					_ = Task.Run(() => BootstrapAsync(bootstrap));
+			}
+
+			public IBufferedChannel<LogEvent> Channel { get; }
+
+			private async Task BootstrapAsync(Func<CancellationToken, Task> bootstrap)
+			{
+				try
+				{ await bootstrap(_bootstrapCancellation.Token).ConfigureAwait(false); }
+				catch (OperationCanceledException) when (_bootstrapCancellation.IsCancellationRequested)
+				{ }
+				catch (Exception e)
+				{
+					// The provider cannot log its own failure through itself, and nobody is waiting for the result.
+					System.Diagnostics.Debug.WriteLine($"Bootstrapping the Elasticsearch templates failed: {e}");
+				}
+			}
 
 			public void Dispose()
 			{
+				_bootstrapCancellation.Cancel();
 				// the channel first: it can still be exporting through the transport
 				try
 				{ Channel.Dispose(); }
-				finally { ownedConfiguration?.Dispose(); }
+				finally { _ownedConfiguration?.Dispose(); }
 			}
 		}
 
