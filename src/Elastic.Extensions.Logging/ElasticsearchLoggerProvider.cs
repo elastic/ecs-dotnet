@@ -120,7 +120,21 @@ namespace Elastic.Extensions.Logging
 		{
 			var newShipper = CreateShipper(loggerOptions);
 			var oldShipper = Interlocked.Exchange(ref _shipper, newShipper);
-			oldShipper?.Dispose();
+			if (oldShipper != null)
+			{
+				// Disposing a channel waits for its export to finish, which takes seconds when the endpoint hangs. That must not
+				// hold up the thread that raised the options change.
+				_ = Task.Run(() =>
+				{
+					try
+					{ oldShipper.Dispose(); }
+					catch (Exception e) when (e is not OutOfMemoryException)
+					{
+						// nobody is waiting for this: the old shipper is already out of use
+						System.Diagnostics.Debug.WriteLine($"Disposing the replaced Elasticsearch shipper failed: {e}");
+					}
+				});
+			}
 		}
 
 		private Shipper CreateShipper(ElasticsearchLoggerOptions loggerOptions)
