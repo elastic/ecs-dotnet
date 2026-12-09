@@ -1,0 +1,45 @@
+assembly Elastic.Apm.NLog
+using NLog: LogEventInfo
+using NLog.Config: ThreadAgnosticAttribute
+using NLog.LayoutRenderers: LayoutRenderer, LayoutRendererAttribute
+using System.Text: StringBuilder
+
+namespace Elastic.Apm.NLog
+  [ThreadAgnostic]
+  [LayoutRenderer("ElasticApmServiceName")]
+  class ApmServiceNameLayoutRenderer : LayoutRenderer
+    ApmServiceNameLayoutRenderer()
+    const string Name = "ElasticApmServiceName"
+    protected override void Append(StringBuilder builder, LogEventInfo logEvent)
+
+  [ThreadAgnostic]
+  [LayoutRenderer("ElasticApmServiceNodeName")]
+  class ApmServiceNodeNameLayoutRenderer : LayoutRenderer
+    ApmServiceNodeNameLayoutRenderer()
+    const string Name = "ElasticApmServiceNodeName"
+    protected override void Append(StringBuilder builder, LogEventInfo logEvent)
+
+  [ThreadAgnostic]
+  [LayoutRenderer("ElasticApmServiceVersion")]
+  class ApmServiceVersionLayoutRenderer : LayoutRenderer
+    ApmServiceVersionLayoutRenderer()
+    const string Name = "ElasticApmServiceVersion"
+    protected override void Append(StringBuilder builder, LogEventInfo logEvent)
+
+  [LayoutRenderer("ElasticApmSpanId")]
+  class ApmSpanIdLayoutRenderer : LayoutRenderer
+    ApmSpanIdLayoutRenderer()
+    const string Name = "ElasticApmSpanId"
+    protected override void Append(StringBuilder builder, LogEventInfo logEvent)
+
+  [LayoutRenderer("ElasticApmTraceId")]
+  class ApmTraceIdLayoutRenderer : LayoutRenderer
+    ApmTraceIdLayoutRenderer()
+    const string Name = "ElasticApmTraceId"
+    protected override void Append(StringBuilder builder, LogEventInfo logEvent)
+
+  [LayoutRenderer("ElasticApmTransactionId")]
+  class ApmTransactionIdLayoutRenderer : LayoutRenderer
+    ApmTransactionIdLayoutRenderer()
+    const string Name = "ElasticApmTransactionId"
+    protected override void Append(StringBuilder builder, LogEventInfo logEvent)

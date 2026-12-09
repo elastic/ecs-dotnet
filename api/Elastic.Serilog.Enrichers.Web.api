@@ -1,0 +1,29 @@
+assembly Elastic.Serilog.Enrichers.Web
+using Elastic.CommonSchema: Client, Http, Server, Url, User, UserAgent
+using interface Elastic.CommonSchema.Serilog.Adapters: IHttpAdapter
+using Microsoft.AspNetCore.Http: IHttpContextAccessor
+using Serilog: LoggerConfiguration
+using Serilog.Configuration: LoggerEnrichmentConfiguration
+using Serilog.Core: ILogEventPropertyFactory
+using interface Serilog.Core: ILogEventEnricher
+using Serilog.Events: LogEvent
+
+namespace Elastic.Serilog.Enrichers.Web
+  static class EnricherExtensions
+    static LoggerConfiguration WithEcsHttpContext(this LoggerEnrichmentConfiguration enrichmentConfiguration, IHttpContextAccessor httpContextAccessor)
+
+  class HttpContextEnricher : ILogEventEnricher
+    HttpContextEnricher(IHttpContextAccessor httpContextAccessor)
+    const string PropertyName = "HttpContext"
+    void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
+
+namespace Elastic.Serilog.Enrichers.Web.Adapters
+  class HttpAdapter : IHttpAdapter
+    HttpAdapter(IHttpContextAccessor? httpContextAccessor)
+    Client? Client { get; }
+    bool HasContext { get; }
+    Http? Http { get; }
+    Server? Server { get; }
+    Url? Url { get; }
+    User? User { get; }
+    UserAgent? UserAgent { get; }
