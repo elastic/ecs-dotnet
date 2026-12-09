@@ -1,6 +1,7 @@
 using Elastic.Channels;
 using Elastic.Channels.Diagnostics;
 using Elastic.Transport;
+using Elastic.Transport.Products.Elasticsearch;
 using FluentAssertions;
 using Serilog;
 using Serilog.Sinks.InMemory;
@@ -18,7 +19,13 @@ namespace Elastic.Serilog.Sinks.Tests
 		public SerilogFailureOutputTests()
 		{
 			_waitHandle = new CountdownEvent(1);
-			SinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(new TransportConfiguration()))
+			// every request fails, whatever answers on localhost:9200
+			var failing = new TransportConfigurationDescriptor(
+				new SingleNodePool(new Uri("http://localhost:9200")),
+				invoker: new InMemoryRequestInvoker([], statusCode: 503),
+				productRegistration: ElasticsearchProductRegistration.Default
+			);
+			SinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(failing))
 			{
 				DataStream = new DataStreamName("logs", "serilog", "tests"),
 				ConfigureChannel = c =>

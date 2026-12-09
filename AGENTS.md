@@ -43,8 +43,6 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 - **Package versions** live in `Directory.Packages.props`. A project says `<PackageReference Include="X" />` and no version.
 - **A refactor keeps behaviour identical**, diagnostics and output included. Compare test counts per target framework
   before and after, and break the code on purpose to see the tests fail.
-- **Some tests need no cluster on `localhost:9200`**: `SerilogFailureOutputTests` expects an export to fail and fails when
-  an Elasticsearch answers there.
 - **Every pull request carries a release label** (`pr-labels` checks it). `release-drafter` keeps a draft release from the
   labels of merged pull requests: `breaking` is a major release, `feature` and `enhancement` a minor one, anything else a
   patch. `.claude/skills/breaking-changes` says what is breaking. `scripts/sync-labels.sh` makes the repository's labels
