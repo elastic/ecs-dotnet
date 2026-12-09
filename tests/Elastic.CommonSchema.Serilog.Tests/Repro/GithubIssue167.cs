@@ -5,12 +5,11 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using Elastic.CommonSchema.Serialization;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.TestCorrelator;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests.Repro
 {
@@ -61,17 +60,17 @@ namespace Elastic.CommonSchema.Serilog.Tests.Repro
 		private LoggerConfiguration LoggerConfiguration { get; }
 		private ContosoEcsTextFormatter Formatter { get; }
 
-		public GithubIssue167(ITestOutputHelper output)
+		public GithubIssue167()
 		{
 			Formatter = new ContosoEcsTextFormatter();
 			LoggerConfiguration = new LoggerConfiguration()
 				.MinimumLevel.Verbose()
 				.WriteTo.Console(Formatter)
-				.WriteTo.TestOutput(output, formatter: Formatter, LogEventLevel.Verbose)
+				.WriteTo.Console(Formatter, LogEventLevel.Verbose)
 				.WriteTo.TestCorrelator();
 		}
 
-		[Fact]
+		[Test]
 		public void CanFormatBaseImplementationOfEcsDocument()
 		{
 			using var context = TestCorrelator.CreateContext();

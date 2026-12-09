@@ -5,19 +5,20 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using log4net;
 using log4net.Core;
-using Xunit;
+using TUnit.Core;
+using GlobalContext = log4net.GlobalContext;
 
 namespace Elastic.CommonSchema.Log4net.Tests;
 
-[CollectionDefinition("EcsProperties", DisableParallelization = true)]
+[NotInParallel("EcsProperties")]
 public class EcsFieldsAsPropertiesTests : LogTestsBase
 {
 	private const string FixedTraceId = "my-trace-id";
 
-	[Fact]
+	[Test]
 	public void EcsFieldInLogProperties()
 	{
 		void LogAndAssert(ILog log, Func<List<string>> getLogEvents)
@@ -78,7 +79,7 @@ public class EcsFieldsAsPropertiesTests : LogTestsBase
 
 	}
 
-	[Fact]
+	[Test]
 	public void EcsFieldsInThreadContextStack() => TestLogger((log, getLogEvents) =>
 	{
 		using var _ = ThreadContext.Stacks[LogTemplateProperties.TraceId].Push(FixedTraceId);
@@ -92,7 +93,7 @@ public class EcsFieldsAsPropertiesTests : LogTestsBase
 		info.TraceId.Should().Be(FixedTraceId);
 	});
 
-	[Fact]
+	[Test]
 	public void EcsFieldsInLogicalTheadContextStack() => TestLogger((log, getLogEvents) =>
 	{
 		using var _ = LogicalThreadContext.Stacks[LogTemplateProperties.TraceId].Push(FixedTraceId);

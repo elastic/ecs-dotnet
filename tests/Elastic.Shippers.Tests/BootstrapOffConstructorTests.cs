@@ -10,12 +10,12 @@ using Elastic.Ingest.Elasticsearch;
 using Elastic.Serilog.Sinks;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Options;
 using NLog;
 using NLog.Config;
 using Serilog.Core;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
@@ -27,7 +27,7 @@ public class BootstrapOffConstructorTests
 {
 	private static readonly TimeSpan Quick = TimeSpan.FromSeconds(1.5);
 
-	[Fact]
+	[Test]
 	public async Task SerilogSinkDoesNotWaitForTheBootstrap()
 	{
 		var cluster = new GatedCluster();
@@ -40,7 +40,7 @@ public class BootstrapOffConstructorTests
 		await cluster.WaitForPut();
 	}
 
-	[Fact]
+	[Test]
 	public async Task LoggerProviderDoesNotWaitForTheBootstrap()
 	{
 		var cluster = new GatedCluster();
@@ -54,7 +54,7 @@ public class BootstrapOffConstructorTests
 		await cluster.WaitForPut();
 	}
 
-	[Fact]
+	[Test]
 	public async Task NLogTargetDoesNotWaitForTheBootstrap()
 	{
 		var cluster = new GatedCluster();
@@ -73,7 +73,7 @@ public class BootstrapOffConstructorTests
 		logFactory.Shutdown();
 	}
 
-	[Fact]
+	[Test]
 	public async Task SerilogSinkReportsAFailedBootstrapToTheFailureListener()
 	{
 		var cluster = new GatedCluster(failWith: 500);

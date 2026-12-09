@@ -10,8 +10,8 @@ using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Ingest.Elasticsearch.Indices;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
@@ -29,9 +29,9 @@ public class BootstrapTemplateTests
 
 	public enum Kind { DataStream, Index }
 
-	[Theory]
-	[InlineData(Kind.DataStream)]
-	[InlineData(Kind.Index)]
+	[Test]
+	[Arguments(Kind.DataStream)]
+	[Arguments(Kind.Index)]
 	public void SynchronousBootstrapRespectsATemplateOfTheAsynchronousOne(Kind kind)
 	{
 		var cluster = new TemplateCluster(Plain(kind));
@@ -42,9 +42,9 @@ public class BootstrapTemplateTests
 		cluster.Puts.Should().BeEmpty();
 	}
 
-	[Theory]
-	[InlineData(Kind.DataStream)]
-	[InlineData(Kind.Index)]
+	[Test]
+	[Arguments(Kind.DataStream)]
+	[Arguments(Kind.Index)]
 	public async Task AsynchronousBootstrapRespectsATemplateOfTheSynchronousOne(Kind kind)
 	{
 		var cluster = new TemplateCluster(Versioned(kind));
@@ -55,9 +55,9 @@ public class BootstrapTemplateTests
 		cluster.Puts.Should().BeEmpty();
 	}
 
-	[Theory]
-	[InlineData(Kind.DataStream)]
-	[InlineData(Kind.Index)]
+	[Test]
+	[Arguments(Kind.DataStream)]
+	[Arguments(Kind.Index)]
 	public async Task BothRegisterTheTemplatesOfAnEmptyCluster(Kind kind)
 	{
 		var sync = new TemplateCluster();

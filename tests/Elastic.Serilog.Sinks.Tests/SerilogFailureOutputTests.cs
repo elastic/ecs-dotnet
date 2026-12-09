@@ -2,10 +2,10 @@ using Elastic.Channels;
 using Elastic.Channels.Diagnostics;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
 using Serilog.Sinks.InMemory;
-using Xunit;
+using TUnit.Core;
 using DataStreamName = Elastic.Ingest.Elasticsearch.DataStreams.DataStreamName;
 
 namespace Elastic.Serilog.Sinks.Tests
@@ -15,6 +15,9 @@ namespace Elastic.Serilog.Sinks.Tests
 		private readonly CountdownEvent _waitHandle;
 		private IChannelDiagnosticsListener? _listener;
 		private ElasticsearchSinkOptions SinkOptions { get; }
+
+		[After(Test)]
+		public void DisposeWaitHandle() => _waitHandle.Dispose();
 
 		public SerilogFailureOutputTests()
 		{
@@ -41,7 +44,7 @@ namespace Elastic.Serilog.Sinks.Tests
 			};
 		}
 
-		[Fact] public void AssertLogs()
+		[Test] public void AssertLogs()
 		{
 			var loggerConfig = new LoggerConfiguration()
 				.MinimumLevel.Information()

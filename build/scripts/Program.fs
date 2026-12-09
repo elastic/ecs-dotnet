@@ -34,6 +34,14 @@ type Target =
 // second time, so each target that runs a tool restores with a retry first.
 let private runningOnCI = not (String.IsNullOrEmpty(Environment.GetEnvironmentVariable "CI"))
 
+// The test projects (TUnit on Microsoft.Testing.Platform) under tests/: the unit tests, or the integration tests that start an
+// Elasticsearch themselves.
+let private testProjects (integration: bool) =
+    Directory.GetFiles(Path.Combine(Paths.Root.FullName, "tests"), "*Tests.csproj", SearchOption.AllDirectories)
+    |> Array.filter (fun p -> Path.GetFileNameWithoutExtension(p).EndsWith "IntegrationTests" = integration)
+    |> Array.sort
+    |> Array.toList
+
 [<EntryPoint>]
 let main argv =
     // make sure we run from the root of the repository, wherever the build was started
@@ -57,13 +65,14 @@ let main argv =
 
         | Test ->
             target [Build] {
-                let settings = if runningOnCI then ["-s"; ".ci.runsettings"] else []
-                sh $"dotnet test --filter FullyQualifiedName!~IntegrationTests {settings} -c Release -m:1 --logger:GitHubActions" }
+                for project in testProjects false do
+                    // the full path of the project file: with a relative path a multi-targeted project is looked up twice
+                    sh $"dotnet test --project {project} -c Release --no-build --report-github" }
 
         | Integrate ->
             target [Build] {
-                let settings = if runningOnCI then ["-s"; ".ci.runsettings"] else []
-                sh $"dotnet test --filter FullyQualifiedName~IntegrationTests {settings} -c Release -m:1 --logger:GitHubActions" }
+                for project in testProjects true do
+                    sh $"dotnet test --project {project} -c Release --no-build --report-github" }
 
         | UpdateSpec ->
             target [] {
@@ -73,7 +82,7 @@ let main argv =
                     use client = new HttpClient()
                     use response = client.GetAsync(url).GetAwaiter().GetResult()
                     response.EnsureSuccessStatusCode() |> ignore
-                    let specs = Path.Combine(Paths.Root.FullName, "tests", "Elastic.CommonSchema.Tests", "Specs")
+                    let specs = Path.Combine(Paths.Root.FullName, "tests", "Elastic.CommonSchema.Specs")
                     File.WriteAllBytes(Path.Combine(specs, "spec.json"), response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult())
                     File.WriteAllText(Path.Combine(specs, "spec_version.txt"), commit.Value)
                 with ex -> printfn "Could not update logging spec: %O" ex }

@@ -9,7 +9,7 @@ then `mise run <task>`. `mise tasks ls` lists them. Each task runs one target of
 | `mise run build` | Clean, then build the solution (Release) |
 | `mise run test` | Build, then run the unit tests (everything except `*IntegrationTests`) |
 | `mise run integrate` | Build, then run the integration tests, which start an Elasticsearch themselves |
-| `mise run update-spec` | Fetch the ECS logging spec into `tests/Elastic.CommonSchema.Tests/Specs` |
+| `mise run update-spec` | Fetch the ECS logging spec into `tests/Elastic.CommonSchema.Specs` |
 | `mise run format` | Format the C# code with curb (CI fails a pull request that `mise run format-check` would change) |
 | `mise run pack` | Pack the NuGet packages and validate them |
 | `mise run release` | Pack and validate the packages and report the public API changes. Does not publish |
@@ -19,8 +19,7 @@ then `mise run <task>`. `mise tasks ls` lists them. Each task runs one target of
 
 Add `-s` to run a target without the targets it depends on (`mise run test -s`). After changing a target of the build
 project, run `mise run wrappers` to regenerate `.runna/`. To run one test project:
-`dotnet test --project tests/<project>/<project>.csproj -c Release` once the tests are on Microsoft.Testing.Platform, and
-`dotnet test tests/<project> -c Release` until then.
+`dotnet test --project tests/<project>/<project>.csproj -c Release`.
 
 ## Layout
 
@@ -31,7 +30,7 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 - `src/Elastic.Ingest.Elasticsearch.CommonSchema`, `src/Elastic.{Serilog.Sinks,NLog.Targets}`: the channels and the
   sinks that ship ECS documents to Elasticsearch through `Elastic.Ingest.Elasticsearch` and `Elastic.Transport`.
 - `src/Elastic.Apm.*`, `src/Elastic.Serilog.Enrichers.Web`: enrichers that add APM and web request fields.
-- `tests/`: unit tests. `tests-integration/`: tests against a real Elasticsearch. `tools/Elastic.CommonSchema.Benchmarks`: BenchmarkDotNet.
+- `tests/`: TUnit tests on Microsoft.Testing.Platform. The `*IntegrationTests` projects run against a real Elasticsearch they start themselves (`mise run integrate`); the rest are unit tests (`mise run test`). `tools/Elastic.CommonSchema.Benchmarks`: BenchmarkDotNet.
 - `docs/`: the docs-builder site.
 
 ## Rules that bite
