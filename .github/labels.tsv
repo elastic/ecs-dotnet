@@ -1,0 +1,11 @@
+breaking	b60205	A consumer must change something (major release)
+feature	0e8a16	A new capability (minor release)
+enhancement	a2eeef	An improvement to something that exists (minor release)
+bug	d73a4a	Something did not work as documented (patch release)
+documentation	0075ca	Documentation only
+performance	5319e7	Faster or lighter, same behaviour
+chore	ededed	Maintenance without a change in behaviour
+dependencies	0366d6	Dependency updates
+ci	fbca04	Workflows and automation
+Infra	c5def5	Build and repository infrastructure
+changelog:skip	ffffff	Leave out of the release notes

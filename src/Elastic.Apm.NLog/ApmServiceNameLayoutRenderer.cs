@@ -24,7 +24,8 @@ public class ApmServiceNameLayoutRenderer : LayoutRenderer
 	/// <inheritdoc cref="LayoutRenderer.Append"/>
 	protected override void Append(StringBuilder builder, LogEventInfo logEvent)
 	{
-		if (!Agent.IsConfigured) return;
+		if (!Agent.IsConfigured)
+			return;
 		builder.Append(Agent.Config.ServiceName);
 	}
 }

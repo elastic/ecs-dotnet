@@ -280,7 +280,8 @@ namespace NLog.Targets
 				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
 			};
 
-			if (_hasIndexEventId) indexChannelOptions.BulkOperationIdLookup = (logEvent) => (logEvent.Event?.Id)!;
+			if (_hasIndexEventId)
+				indexChannelOptions.BulkOperationIdLookup = (logEvent) => (logEvent.Event?.Id)!;
 
 			SetupChannelOptions(indexChannelOptions);
 			return new EcsIndexChannel<NLogEcsDocument>(indexChannelOptions);

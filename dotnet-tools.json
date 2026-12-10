@@ -16,17 +16,17 @@
       ],
       "rollForward": false
     },
-    "release-notes": {
-      "version": "0.10.0",
-      "commands": [
-        "release-notes"
-      ],
-      "rollForward": false
-    },
     "nupkg-validator": {
       "version": "0.10.1",
       "commands": [
         "nupkg-validator"
+      ],
+      "rollForward": false
+    },
+    "curb-cli": {
+      "version": "0.16.1",
+      "commands": [
+        "curb"
       ],
       "rollForward": false
     }

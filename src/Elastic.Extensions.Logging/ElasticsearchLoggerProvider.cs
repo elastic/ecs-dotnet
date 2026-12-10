@@ -41,7 +41,6 @@ namespace Elastic.Extensions.Logging
 		private static readonly LogEventWriter LogEventWriterInstance = new()
 		{
 			WriteToStreamAsync = static async (stream, logEvent, ctx) => await logEvent.SerializeAsync(stream, ctx).ConfigureAwait(false),
-#if NETSTANDARD2_1_OR_GREATER || NET8_0_OR_GREATER
 			WriteToArrayBuffer = static (arrayBufferWriter, logEvent) =>
 			{
 				var serialized = logEvent.SerializeToUtf8Bytes(); // TODO - Performance optimisation to avoid array allocation
@@ -49,7 +48,6 @@ namespace Elastic.Extensions.Logging
 				serialized.AsSpan().CopyTo(span);
 				arrayBufferWriter.Advance(serialized.Length);
 			}
-#endif
 		};
 
 		/// <inheritdoc cref="IChannelDiagnosticsListener"/>
@@ -148,7 +146,8 @@ namespace Elastic.Extensions.Logging
 		{
 			// TODO: Check if Uri has changed before recreating
 			// TODO: Injectable factory? Or some way of testing.
-			if (loggerOptions.Transport != null) return loggerOptions.Transport;
+			if (loggerOptions.Transport != null)
+				return loggerOptions.Transport;
 
 			var connectionPool = CreateNodePool(loggerOptions);
 			var config = new TransportConfigurationDescriptor(connectionPool, productRegistration: ElasticsearchProductRegistration.Default);
@@ -220,9 +219,7 @@ namespace Elastic.Extensions.Logging
 
 		private sealed class LogEventWriter : IElasticsearchEventWriter<LogEvent>
 		{
-#if NETSTANDARD2_1_OR_GREATER || NET8_0_OR_GREATER
 			public Action<System.Buffers.ArrayBufferWriter<byte>, LogEvent>? WriteToArrayBuffer { get; set; }
-#endif
 
 			public Func<Stream, LogEvent, CancellationToken, Task>? WriteToStreamAsync { get; set; }
 		}

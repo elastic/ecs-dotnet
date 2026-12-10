@@ -15,8 +15,8 @@ on:
     - '*.asciidoc'
     - 'docs/**'
 
-permissions:
-  contents: read
+# nothing by default: each job asks for what it needs
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,11 +29,21 @@ jobs:
 
   test-windows:
     runs-on: windows-latest
+    permissions:
+      contents: read # builds and runs pull request code: no write token
     
     steps:
     - uses: actions/checkout@v7
-    - name: Bootstrap Action Workspace
-      uses: ./.github/workflows/bootstrap
+      with:
+        fetch-depth: 0 # MinVer reads the tags
+        persist-credentials: false
+
+    - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      with:
+        install_args: dotnet
+        cache: false
+      env:
+        MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
             
     - uses: actions/cache@v6
       with:
@@ -48,39 +58,55 @@ jobs:
         key: ${{ runner.os }}-elastic-managed-${{ env.ELASTIC_STACK_VERSION }}
         
     - name: Build the solution
-      run: build.bat build -s true
+      run: build.bat build -s
       shell: cmd
       
     - name: Run tests
-      run: build.bat test -s true
+      run: build.bat test -s
       shell: cmd
        
     - name: Run integration tests
-      run: build.bat integrate -s true
+      run: build.bat integrate -s
       shell: cmd
       
   test-linux:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # builds and runs pull request code: no write token
 
     steps:
     - uses: actions/checkout@v7
-    - name: Bootstrap Action Workspace
-      uses: ./.github/workflows/bootstrap
+      with:
+        fetch-depth: 0 # MinVer reads the tags
+        persist-credentials: false
+
+    - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      with:
+        install_args: dotnet
+        cache: false
+      env:
+        MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
+
+    - name: Check the formatting
+      if: github.event_name == 'pull_request'
+      run: mise run format-check
 
     - name: Build the solution
-      run: ./build.sh build -s true
+      run: ./build.sh build -s
 
     - name: Run tests
-      run: ./build.sh test -s true
+      run: ./build.sh test -s
 
     - name: Run integration tests
-      run: ./build.sh integrate -s true
+      run: ./build.sh integrate -s
     
     - name: Run release -c false 
-      run: ./build.sh release -c false --token ${{ secrets.GITHUB_TOKEN }}
+      run: ./build.sh release -c false
 
   aot-validate:
     runs-on: ${{ matrix.os.runner }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -96,6 +122,8 @@ jobs:
             binary: ecs-aot-smoketest.exe
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v6
         with:
