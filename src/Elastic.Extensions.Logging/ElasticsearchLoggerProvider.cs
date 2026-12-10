@@ -146,7 +146,8 @@ namespace Elastic.Extensions.Logging
 		{
 			// TODO: Check if Uri has changed before recreating
 			// TODO: Injectable factory? Or some way of testing.
-			if (loggerOptions.Transport != null) return loggerOptions.Transport;
+			if (loggerOptions.Transport != null)
+				return loggerOptions.Transport;
 
 			var connectionPool = CreateNodePool(loggerOptions);
 			var config = new TransportConfigurationDescriptor(connectionPool, productRegistration: ElasticsearchProductRegistration.Default);

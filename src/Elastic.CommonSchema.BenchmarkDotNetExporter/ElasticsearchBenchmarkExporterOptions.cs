@@ -104,14 +104,16 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 
 		private static Uri[] Parse(string urls)
 		{
-			if (string.IsNullOrWhiteSpace(urls)) throw new ArgumentException("no urls provided, empty string or null", nameof(urls));
+			if (string.IsNullOrWhiteSpace(urls))
+				throw new ArgumentException("no urls provided, empty string or null", nameof(urls));
 
 			var uris = urls.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
 				.Select(u => u.Trim())
 				.Select(u => Uri.TryCreate(u, UriKind.Absolute, out var url) ? url : null)
 				.Where(u => u != null)
 				.ToList();
-			if (uris.Count == 0) throw new ArgumentException($"'{urls}' can not be parsed to a list of Uri", nameof(urls));
+			if (uris.Count == 0)
+				throw new ArgumentException($"'{urls}' can not be parsed to a list of Uri", nameof(urls));
 
 			return uris.ToArray();
 		}
@@ -153,5 +155,4 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			return settings;
 		}
 	}
-
 }

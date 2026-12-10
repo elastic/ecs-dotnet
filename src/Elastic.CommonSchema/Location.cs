@@ -49,7 +49,8 @@ public record Location
 			throw new ArgumentNullException(nameof(latLon));
 
 		var parts = latLon.Split(',');
-		if (parts.Length != 2) throw new ArgumentException("Invalid format: string must be in the form of lat,lon");
+		if (parts.Length != 2)
+			throw new ArgumentException("Invalid format: string must be in the form of lat,lon");
 		if (!double.TryParse(parts[0], NumberStyles.Any, CultureInfo.InvariantCulture, out var lat))
 			throw new ArgumentException("Invalid latitude value");
 		if (!double.TryParse(parts[1], NumberStyles.Any, CultureInfo.InvariantCulture, out var lon))

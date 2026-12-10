@@ -215,3 +215,10 @@ insert_final_newline=true
 
 [*.sh]
 end_of_line = lf
+
+# Written by tools/Elastic.CommonSchema.Generator, or vendored: curb leaves them alone
+[*.Generated.cs]
+generated_code = true
+
+[src/Elastic.Serilog.Enrichers.Web/Lib/*.cs]
+generated_code = true

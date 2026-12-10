@@ -16,7 +16,7 @@ public static class LoggingBuilderExtensions
 		Action<EcsConsoleFormatterOptions>? configure = null
 	)
 	{
-		builder.AddConsole(c=>
+		builder.AddConsole(c =>
 		{
 			c.FormatterName = "ecs";
 			c.LogToStandardErrorThreshold = stdErrorThreshold;

@@ -9,6 +9,6 @@ namespace Elastic.CommonSchema;
 
 [JsonConverter(typeof(LogEntityJsonConverter))]
 public partial class Log { }
+
 [JsonConverter(typeof(EcsEntityJsonConverter))]
 public partial class Ecs { }
-

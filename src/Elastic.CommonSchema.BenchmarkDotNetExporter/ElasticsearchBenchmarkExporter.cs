@@ -27,7 +27,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 		// ReSharper disable once UnusedMember.Global
 		/// <summary> Exports benchmark results to Elasticsearch </summary>
 		public ElasticsearchBenchmarkExporter(string cloudId, string apiKey)
-			: this(new ElasticsearchBenchmarkExporterOptions(cloudId) { ApiKey = apiKey}) { }
+			: this(new ElasticsearchBenchmarkExporterOptions(cloudId) { ApiKey = apiKey }) { }
 
 		/// <summary> Exports benchmark results to Elasticsearch </summary>
 		public ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions options)
@@ -88,7 +88,8 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
 			if (channel.DiagnosticsListener != null)
 				Options.ChannelDiagnosticsCallback?.Invoke(channel.DiagnosticsListener);
-			if (!channel.BootstrapElasticsearch(Options.BootstrapMethod)) return;
+			if (!channel.BootstrapElasticsearch(Options.BootstrapMethod))
+				return;
 
 			var benchmarks = CreateBenchmarkDocuments(summary);
 			var writeResult = benchmarks.Select(b => channel.TryWrite(b)).All(b => b);
@@ -167,8 +168,8 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 						Description = r.BenchmarkCase.Descriptor.WorkloadMethodDisplayInfo,
 						Action = r.BenchmarkCase.Descriptor.WorkloadMethod.Name,
 						Module = r.BenchmarkCase.Descriptor.Type.Namespace,
-						Category = new [] { summary.Title },
-						Type = new [] { FullNameProvider.GetTypeName(r.BenchmarkCase.Descriptor.Type) },
+						Category = new[] { summary.Title },
+						Type = new[] { FullNameProvider.GetTypeName(r.BenchmarkCase.Descriptor.Type) },
 						Duration = summary.TotalTime.Ticks * 100,
 						Original = r.BenchmarkCase.DisplayInfo,
 						JobConfig = jobConfig,

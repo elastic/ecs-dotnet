@@ -115,7 +115,7 @@ namespace Elastic.Serilog.Sinks
 	public class ElasticsearchSink : ElasticsearchSink<LogEventEcsDocument>
 	{
 		/// <inheritdoc cref="ElasticsearchSink"/>>
-		public ElasticsearchSink(ElasticsearchSinkOptions options) : base(options) {}
+		public ElasticsearchSink(ElasticsearchSinkOptions options) : base(options) { }
 	}
 
 	/// <inheritdoc cref="ElasticsearchSink"/>>
@@ -141,7 +141,7 @@ namespace Elastic.Serilog.Sinks
 				SerializerContext = EcsJsonContext.Default,
 			};
 			options.ConfigureChannel?.Invoke(channelOptions);
-			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new [] { new SelfLogCallbackListener<TEcsDocument>(options)});
+			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new[] { new SelfLogCallbackListener<TEcsDocument>(options) });
 			if (_channel.DiagnosticsListener != null)
 				options.ChannelDiagnosticsCallback?.Invoke(_channel.DiagnosticsListener);
 			_channel.BootstrapElasticsearch(options.BootstrapMethod, options.IlmPolicy);
@@ -215,7 +215,8 @@ namespace Elastic.Serilog.Sinks
 			};
 			ExportResponseCallback = (response, _) =>
 			{
-				if (response == null) return;
+				if (response == null)
+					return;
 
 				if (response.TryGetElasticsearchServerError(out var error))
 					SelfLog.WriteLine("{0}", error);
