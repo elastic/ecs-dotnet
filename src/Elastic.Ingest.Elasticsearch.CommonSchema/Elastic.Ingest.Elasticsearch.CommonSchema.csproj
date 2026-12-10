@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Elastic.Ingest.Elasticsearch" Version="0.17.1" />
+    <PackageReference Include="Elastic.Ingest.Elasticsearch" />
   </ItemGroup>
 
 </Project>

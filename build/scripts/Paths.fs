@@ -5,8 +5,8 @@ open System.IO
 
 let ToolName = "ecs-dotnet"
 let Repository = sprintf "elastic/%s" ToolName
-let MainTFM = "net10.0"
-let Netstandard21TFM = "net8.0"
+let MainTFM = "net8.0"
+let FallbackTFM = "net10.0"
 let SignKey = "069ca2728db333c1"
 
 let ValidateAssemblyName = false

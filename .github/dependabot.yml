@@ -3,6 +3,8 @@ updates:
 
   # GitHub actions
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 7
     directories:
       - "/"
       - "/.github/workflows/*"

@@ -43,34 +43,22 @@ Examples:
 
 The solution uses a number of awesome Open Source software tools to ease development:
 
-## Bullseye
+## mise and Runna
 
-[Bullseye](https://github.com/adamralph/bullseye) is used as the build automation system for the solution. To get started after cloning the solution, it's best to run the build script in the root directory.
-
-for Windows 
+[mise](https://mise.jdx.dev) installs the toolchain and is the entry point: `mise install` once (it reads the .NET SDK from `global.json`), then `mise run <task>`; `mise tasks ls` lists them. Each task runs one target of the build project in `build/scripts`, which is written on [Runna](https://github.com/nullean/runna). `./build.sh <target>` (`build.bat <target>` on Windows) is the same thing, and `./build.sh --help` lists the targets.
 
 ```
-.\build.bat
-```
-
-for OSX/Linux
-
-```
-./build.sh
+mise run build
 ```
 
 This will
 
 - Pull down all the dependencies for the build process as well as the solution
-- Run the default build target for the solution
+- Build the solution in Release
+
+Add `-s` to run a target without the targets it depends on (`mise run test -s`). After changing a target of the build project, run `mise run wrappers` to regenerate `.runna/`.
 
 You can also compile the solution within Visual Studio if you prefer, but the build script is going to be _much_ faster.
-
-For the full list of options available you are able to run:
-
-```
-.\build.bat help
-```
 
 ## Tests
 
@@ -78,8 +66,8 @@ The `tests` folder contains unit and integration tests.
 
 ### Compile and run unit tests
 
-```bat
-.\build.bat
+```
+mise run test
 ```
 
-...with no target will run the `build` target, compiling the solution and running unit tests.
+...builds the solution and runs the unit tests. `mise run integrate` runs the integration tests, which start an Elasticsearch themselves.
