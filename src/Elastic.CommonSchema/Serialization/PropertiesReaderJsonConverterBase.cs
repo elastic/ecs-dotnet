@@ -93,9 +93,11 @@ public partial class LogEntityJsonConverter
 		{
 			"origin" => ReadProp<ParserIntermediary.LogOriginInvalid>(ref reader, "origin", ecsEvent, (b, v) =>
 			{
-				if (v == null) return;
+				if (v == null)
+					return;
 				b.OriginFunction = v.Function;
-				if (v.File == null) return;
+				if (v.File == null)
+					return;
 				b.OriginFileLine = v.File.Line;
 				b.OriginFileName = v.File.Name;
 			}, options),

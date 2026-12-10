@@ -87,6 +87,10 @@ jobs:
       env:
         MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
 
+    - name: Check the formatting
+      if: github.event_name == 'pull_request'
+      run: mise run format-check
+
     - name: Build the solution
       run: ./build.sh build -s
 

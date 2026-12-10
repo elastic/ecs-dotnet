@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-      <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
-      <Title>Elastic Common Schema (ECS) NLog Layout</Title>
-      <Description>NLog Layout that formats log events in accordance with Elastic Common Schema (ECS).</Description>
-      <IsPackable>True</IsPackable>
-      <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    </PropertyGroup>
-    <ItemGroup>
-      <ProjectReference Include="..\Elastic.CommonSchema\Elastic.CommonSchema.csproj" />
-    </ItemGroup>
-    <ItemGroup>
-      <PackageReference Include="NLog" />
-    </ItemGroup>
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <Title>Elastic Common Schema (ECS) NLog Layout</Title>
+    <Description>NLog Layout that formats log events in accordance with Elastic Common Schema (ECS).</Description>
+    <IsPackable>True</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Elastic.CommonSchema\Elastic.CommonSchema.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLog" />
+  </ItemGroup>
 </Project>

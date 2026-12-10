@@ -1,4 +1,4 @@
-﻿using Elastic.CommonSchema;
+using Elastic.CommonSchema;
 using Elastic.Extensions.Logging.Common;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -40,7 +40,8 @@ public sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
 		logEvent.Event = new Event { Action = eventId.Name, Code = eventId.Id.ToString(), Severity = logLevel.ToEcsSeverity() };
 		logEvent.Agent = DefaultAgent;
 
-		if (_options.Tags is { Length: > 0 }) logEvent.Tags = _options.Tags;
+		if (_options.Tags is { Length: > 0 })
+			logEvent.Tags = _options.Tags;
 
 		if (_options.IncludeScopes)
 			logEvent.AddScopeValues(scopeProvider, _options);
