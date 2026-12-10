@@ -46,8 +46,8 @@ public class DataStreamIngestionTests : IntegrationTestBase
 		dataStream.DataStreams.Should().BeNullOrEmpty();
 
 		channel.TryWrite(new TimeSeriesDocument { Timestamp = DateTimeOffset.Now, Message = "hello-world" });
-		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)))
-			throw new Exception($"No flush occurred in 10 seconds: {channel}", channel.DiagnosticsListener?.ObservedException);
+		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
+			throw new Exception($"No flush occurred in 30 seconds: {channel}", channel.DiagnosticsListener?.ObservedException);
 
 		var refreshResult = await Client.Indices.RefreshAsync(targetDataStream.ToString());
 		refreshResult.IsValidResponse.Should().BeTrue("{0}", refreshResult.DebugInformation);
@@ -103,8 +103,8 @@ public class DataStreamIngestionTests : IntegrationTestBase
 			Metadata = new MetadataDictionary { { "MyEnum", MyEnum.Two } }
 		});
 
-		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)))
-			throw new Exception($"No flush occurred in 10 seconds: {channel}", channel.DiagnosticsListener?.ObservedException);
+		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
+			throw new Exception($"No flush occurred in 30 seconds: {channel}", channel.DiagnosticsListener?.ObservedException);
 
 		var refreshResult = await Client.Indices.RefreshAsync(targetDataStream.ToString());
 		refreshResult.IsValidResponse.Should().BeTrue("{0}", refreshResult.DebugInformation);

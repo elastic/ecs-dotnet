@@ -36,6 +36,8 @@ public class IndexIngestionTests : IntegrationTestBase
 			BufferOptions = new BufferOptions
 			{
 				WaitHandle = slim, ExportMaxConcurrency = 1,
+				// the default lifetime (10s) is also the test's wait: flush a single document promptly
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
 			},
 			SerializerContext = EcsJsonContext.Default,
 		};
@@ -50,8 +52,8 @@ public class IndexIngestionTests : IntegrationTestBase
 		index.Indices.Should().BeNullOrEmpty();
 
 		channel.TryWrite(new CatalogDocument { Created = date, Title = "Hello World!", Id = "hello-world" });
-		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)))
-			throw new Exception($"No flush occurred in 10 seconds: {channel.DiagnosticsListener}", channel.DiagnosticsListener?.ObservedException);
+		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
+			throw new Exception($"No flush occurred in 30 seconds: {channel.DiagnosticsListener}", channel.DiagnosticsListener?.ObservedException);
 
 		var refreshResult = await Client.Indices.RefreshAsync(indexName);
 		refreshResult.IsValidResponse.Should().BeTrue("{0}", refreshResult.DebugInformation);
@@ -90,6 +92,8 @@ public class IndexIngestionTests : IntegrationTestBase
 			BufferOptions = new BufferOptions
 			{
 				WaitHandle = slim, ExportMaxConcurrency = 1,
+				// the default lifetime (10s) is also the test's wait: flush a single document promptly
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
 			},
 			SerializerContext = EcsJsonContext.Default,
 			EventWriter = new CustomEventWriter<CatalogDocument>()
@@ -113,8 +117,8 @@ public class IndexIngestionTests : IntegrationTestBase
 			Metadata = new MetadataDictionary { { "MyEnum", MyEnum.Two } }
 		});
 
-		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(10)))
-			throw new Exception($"No flush occurred in 10 seconds: {channel.DiagnosticsListener}", channel.DiagnosticsListener?.ObservedException);
+		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
+			throw new Exception($"No flush occurred in 30 seconds: {channel.DiagnosticsListener}", channel.DiagnosticsListener?.ObservedException);
 
 		var refreshResult = await Client.Indices.RefreshAsync(indexName);
 		refreshResult.IsValidResponse.Should().BeTrue("{0}", refreshResult.DebugInformation);
