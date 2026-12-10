@@ -3,11 +3,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Argu" Version="6.2.5" />
     <PackageVersion Include="AutoBogus" Version="2.9.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="Bogus" Version="29.0.2" />
-    <PackageVersion Include="Bullseye" Version="6.0.0" />
     <PackageVersion Include="Cogito.Json.Schema.Validation" Version="1.0.1" />
     <PackageVersion Include="ConfigureAwaitChecker.Analyzer" Version="5.0.0.1" />
     <PackageVersion Include="CsQuery.Core" Version="2.0.1" />
@@ -17,7 +15,6 @@
     <PackageVersion Include="Elastic.Elasticsearch.Ephemeral" Version="0.10.0" />
     <PackageVersion Include="Elastic.Elasticsearch.Xunit" Version="0.11.0" />
     <PackageVersion Include="Elastic.Ingest.Elasticsearch" Version="0.17.1" />
-    <PackageVersion Include="Fake.Tools.Git" Version="5.15.0" />
     <PackageVersion Include="FluentAssertions" Version="7.2.0" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.1" />
     <PackageVersion Include="JsonDiffPatch" Version="2.0.49" />
@@ -43,8 +40,8 @@
     <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.1" />
     <PackageVersion Include="Nullean.VsTest.Pretty.TestLogger" Version="0.10.0" />
     <PackageVersion Include="Octokit" Version="7.1.0" />
-    <PackageVersion Include="Proc" Version="0.13.0" />
     <PackageVersion Include="RazorLight" Version="2.3.0" />
+    <PackageVersion Include="Runna.Fs" Version="0.2.1" />
     <PackageVersion Include="Serilog" Version="4.3.1" />
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
