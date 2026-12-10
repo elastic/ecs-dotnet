@@ -1,0 +1,35 @@
+# Drafts the next release from the labels of merged pull requests. Publishing the draft is what releases: the tag is
+# created then, and release.yml pushes the packages (see .claude/skills/releasing).
+#
+# The highest label of the pull requests since the last release sets the version: `breaking` is a major release,
+# `feature` and `enhancement` a minor one, anything else a patch. 
+name-template: '$RESOLVED_VERSION'
+tag-template: '$RESOLVED_VERSION'
+change-template: '- $TITLE by @$AUTHOR in #$NUMBER'
+template: |
+  $CHANGES
+
+  **Full Changelog**: https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_VERSION
+categories:
+  - title: '💥 Breaking Changes'
+    labels: [breaking]
+  - title: '✨ Features'
+    labels: [feature, enhancement]
+  - title: '🐛 Bug Fixes'
+    labels: [bug]
+  - title: '🚀 Performance'
+    labels: [performance]
+  - title: '📝 Documentation'
+    labels: [documentation]
+  - title: '🧰 Maintenance'
+    labels: [chore, dependencies, Infra]
+  - title: '⚙️ Automation'
+    labels: [ci]
+exclude-labels:
+  - 'changelog:skip'
+version-resolver:
+  major:
+    labels: [breaking]
+  minor:
+    labels: [feature, enhancement]
+  default: patch

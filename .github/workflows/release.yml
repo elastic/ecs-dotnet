@@ -6,8 +6,8 @@ on:
   #push:
   #  tags: [ '[0-9]+.[0-9]+.[0-9]+.*' ]
 
-permissions:
-  contents: read
+# nothing by default: the job asks for what it needs
+permissions: {}
 
 jobs:
   release:
@@ -20,8 +20,16 @@ jobs:
       issues: write
     steps:
     - uses: actions/checkout@v7
-    - name: Bootstrap Action Workspace
-      uses: ./.github/workflows/bootstrap
+      with:
+        fetch-depth: 0 # MinVer reads the tags
+        persist-credentials: false
+
+    - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      with:
+        install_args: dotnet
+        cache: false # this job builds what it pushes: no cache written by a pull request may reach a package
+      env:
+        MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
         
     - name: Generate local nuget packages
       run: ./build.sh generate-packages -s
@@ -32,11 +40,21 @@ jobs:
     - name: Inspect public API change
       run: ./build.sh generate-api-changes -s
 
-    - name: Generate release notes
-      run: ./build.sh generate-release-notes -s --token ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Create or update release for tag on github
-      run: ./build.sh create-release-on-github -s --token ${{ secrets.GITHUB_TOKEN }}
+    # The release notes are the draft's, written by release-drafter from the labels. This adds what changed in the public
+    # API of each package, once: a run that is repeated replaces the report instead of adding a second one.
+    - name: Add the public API changes to the release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.event.release.tag_name }}
+      run: |
+        set -euo pipefail
+        marker='<!-- public-api-changes -->'
+        gh release view "$TAG" --json body -q .body > build/output/notes.md
+        # drop the report of an earlier run, then add this one
+        awk -v m="$marker" '$0 == m { exit } { print }' build/output/notes.md > build/output/notes.base.md
+        { printf '%s\n\n%s\n' "$(cat build/output/notes.base.md)" "$marker"; cat build/output/breaking-changes-*.md; } > build/output/notes.next.md
+        gh release edit "$TAG" --notes-file build/output/notes.next.md
 
     - name: generate build provenance
       uses: actions/attest-build-provenance@v4
