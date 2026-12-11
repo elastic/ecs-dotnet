@@ -6,7 +6,7 @@
     <PackageVersion Include="AutoBogus" Version="2.9.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
-    <PackageVersion Include="Bogus" Version="29.0.2" />
+    <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="Cogito.Json.Schema.Validation" Version="1.0.1" />
     <PackageVersion Include="CsCheck" Version="5.0.2" />
     <PackageVersion Include="ConfigureAwaitChecker.Analyzer" Version="5.0.0.1" />
