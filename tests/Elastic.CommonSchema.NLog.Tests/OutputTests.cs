@@ -4,25 +4,23 @@
 
 using System;
 using System.Linq;
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.NLog.Tests
 {
 	public class OutputTests : LogTestsBase
 	{
-		public OutputTests(ITestOutputHelper output) : base(output) { }
+		public OutputTests() : base() { }
 
-		[Fact]
+		[Test]
 		public void LogMultiple() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("My log message!");
 			logger.Info("Test output to NLog!");
 			void sketchy() => throw new Exception("I threw up.");
-			var exception = Record.Exception(sketchy);
+			var exception = FluentActions.Invoking(sketchy).Should().Throw<Exception>().Which;
 			logger.Error(exception, "Here is an error.");
-			Assert.NotNull(exception);
 
 			var logEvents = getLogEvents();
 			logEvents.Should().HaveCount(3);

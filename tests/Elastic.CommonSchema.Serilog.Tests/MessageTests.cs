@@ -4,16 +4,15 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests
 {
 	public class MessageTests : LogTestsBase
 	{
-		public MessageTests(ITestOutputHelper output) : base(output) =>
+		public MessageTests() : base() =>
 			LoggerConfiguration = LoggerConfiguration
 				.Enrich.WithThreadId()
 				.Enrich.WithThreadName()
@@ -22,7 +21,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 				.Enrich.WithProcessName()
 				.Enrich.WithEnvironmentUserName();
 
-		[Fact]
+		[Test]
 		public void SeesMessage() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("My log message!");
@@ -36,7 +35,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Message.Should().Be("My log message!");
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {ValueX} {SomeY}", "X", 2.2);
@@ -59,7 +58,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithDictProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {ValueX} {SomeY} {DictValue}", "X", 2.2, new Dictionary<string, string>() { { "fieldOne", "value1" }, { "fieldTwo", "value2" } });
@@ -87,7 +86,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			dict["fieldTwo"].Should().Be("value2");
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithObjectProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {@MyObj}", new { TestProp = "testing", Child = new { ChildProp = 3.3 } });
@@ -110,9 +109,9 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			child!["ChildProp"].Should().Be(3.3);
 		});
 
-		[Theory]
-		[InlineData("Elapsed")]
-		[InlineData("ElapsedMilliseconds")]
+		[Test]
+		[Arguments("Elapsed")]
+		[Arguments("ElapsedMilliseconds")]
 		public void SeesMessageWithElapsedProp(string property) => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information($"Info {{{property}}}", 2.2);
@@ -127,9 +126,9 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Theory]
-		[InlineData("Elapsed")]
-		[InlineData("ElapsedMilliseconds")]
+		[Test]
+		[Arguments("Elapsed")]
+		[Arguments("ElapsedMilliseconds")]
 		public void SeesMessageWithElapsedLongProp(string property) => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information($"Info {{{property}}}", (long)2);
@@ -144,9 +143,9 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Theory]
-		[InlineData("Method")]
-		[InlineData("RequestMethod")]
+		[Test]
+		[Arguments("Method")]
+		[Arguments("RequestMethod")]
 		public void SeesMessageWithMethodProp(string property) => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information($"Request {{{property}}}", "GET");
@@ -161,9 +160,9 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Theory]
-		[InlineData("Path")]
-		[InlineData("RequestPath")]
+		[Test]
+		[Arguments("Path")]
+		[Arguments("RequestPath")]
 		public void SeesMessageWithPathProp(string property) => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information($"Request {{{property}}}", "/");
@@ -178,7 +177,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithStatusCodeProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Request {StatusCode}", 200);
@@ -193,7 +192,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithSchemeProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Request {Scheme}", "https");
@@ -208,10 +207,10 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Theory]
-		[InlineData("QueryString", "", null)]
-		[InlineData("QueryString", "?", "")]
-		[InlineData("QueryString", "?p=1&q=2", "p=1&q=2")]
+		[Test]
+		[Arguments("QueryString", "", null)]
+		[Arguments("QueryString", "?", "")]
+		[Arguments("QueryString", "?p=1&q=2", "p=1&q=2")]
 		public void SeesMessageWithQueryStringProp(string property, string value, object expectedValue) => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information($"Request {{{property}}}", value);
@@ -229,7 +228,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithRequestIdProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Request {RequestId}", "34985y39y6tg95");

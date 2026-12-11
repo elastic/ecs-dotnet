@@ -9,18 +9,19 @@ then `mise run <task>`. `mise tasks ls` lists them. Each task runs one target of
 | `mise run build` | Clean, then build the solution (Release) |
 | `mise run test` | Build, then run the unit tests (everything except `*IntegrationTests`) |
 | `mise run integrate` | Build, then run the integration tests, which start an Elasticsearch themselves |
-| `mise run update-spec` | Fetch the ECS logging spec into `tests/Elastic.CommonSchema.Tests/Specs` |
+| `mise run api` | Build Release and write the public API of each package to `api/`; run it after an intended API change |
+| `mise run verify-api` | Build Release and fail when `api/` does not match the public API (part of `mise run ci`) |
+| `mise run update-spec` | Fetch the ECS logging spec into `tests/Elastic.CommonSchema.Specs` |
 | `mise run format` | Format the C# code with curb (CI fails a pull request that `mise run format-check` would change) |
 | `mise run pack` | Pack the NuGet packages and validate them |
-| `mise run release` | Pack and validate the packages and report the public API changes. Does not publish |
+| `mise run release` | Pack and validate the packages and report the public API changes against the last release. Does not publish |
 | `mise run lint-workflows` | Lint the GitHub workflows with actionlint and zizmor |
-| `mise run ci` | What CI runs on a push: formatting check, build, unit tests, packages |
+| `mise run ci` | What CI runs on a push: formatting check, build, public API check, unit tests, packages |
 | `mise run clean` | Delete build output |
 
 Add `-s` to run a target without the targets it depends on (`mise run test -s`). After changing a target of the build
 project, run `mise run wrappers` to regenerate `.runna/`. To run one test project:
-`dotnet test --project tests/<project>/<project>.csproj -c Release` once the tests are on Microsoft.Testing.Platform, and
-`dotnet test tests/<project> -c Release` until then.
+`dotnet test --project tests/<project>/<project>.csproj -c Release`.
 
 ## Layout
 
@@ -31,7 +32,7 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 - `src/Elastic.Ingest.Elasticsearch.CommonSchema`, `src/Elastic.{Serilog.Sinks,NLog.Targets}`: the channels and the
   sinks that ship ECS documents to Elasticsearch through `Elastic.Ingest.Elasticsearch` and `Elastic.Transport`.
 - `src/Elastic.Apm.*`, `src/Elastic.Serilog.Enrichers.Web`: enrichers that add APM and web request fields.
-- `tests/`: unit tests. `tests-integration/`: tests against a real Elasticsearch. `tools/Elastic.CommonSchema.Benchmarks`: BenchmarkDotNet.
+- `tests/`: TUnit tests on Microsoft.Testing.Platform. The `*IntegrationTests` projects run against a real Elasticsearch they start themselves (`mise run integrate`); the rest are unit tests (`mise run test`). `tools/Elastic.CommonSchema.Benchmarks`: BenchmarkDotNet.
 - `docs/`: the docs-builder site.
 
 ## Rules that bite
@@ -41,10 +42,11 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 - **Target frameworks**: the libraries target `net8.0`, `net10.0` and `net11.0`; the tests, examples and tools run on
   `net10.0`. `global.json` pins the .NET 11 SDK, which builds all of them. Code in a library must compile on every target.
 - **Package versions** live in `Directory.Packages.props`. A project says `<PackageReference Include="X" />` and no version.
+- **The public API is committed** in `api/*.api`, one file per package (per target framework when they differ). A change to a public
+  type or member shows up as a change to those files in the pull request: run `mise run api` and commit the result, and label the
+  pull request `breaking` when `.claude/skills/breaking-changes` says it is.
 - **A refactor keeps behaviour identical**, diagnostics and output included. Compare test counts per target framework
   before and after, and break the code on purpose to see the tests fail.
-- **Some tests need no cluster on `localhost:9200`**: `SerilogFailureOutputTests` expects an export to fail and fails when
-  an Elasticsearch answers there.
 - **Every pull request carries a release label** (`pr-labels` checks it). `release-drafter` keeps a draft release from the
   labels of merged pull requests: `breaking` is a major release, `feature` and `enhancement` a minor one, anything else a
   patch. `.claude/skills/breaking-changes` says what is breaking. `scripts/sync-labels.sh` makes the repository's labels

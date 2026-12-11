@@ -9,9 +9,9 @@ using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Options;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
@@ -21,7 +21,7 @@ public class ReloadTests
 	/// A reload replaces the shipper and disposes the old one. Disposing waits for the export that is in flight, so it must not
 	/// run on the thread that raised the change.
 	/// </summary>
-	[Fact]
+	[Test]
 	public async Task ReloadDoesNotWaitForTheOldShipperToDispose()
 	{
 		var hung = new HungInvoker();

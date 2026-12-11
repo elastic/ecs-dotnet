@@ -1,0 +1,67 @@
+assembly Elastic.Ingest.Elasticsearch.CommonSchema
+using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
+using Elastic.CommonSchema: EcsDocument
+using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
+using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamChannel<>, DataStreamChannelOptions<>
+using Elastic.Ingest.Elasticsearch.Indices: IndexChannel<>, IndexChannelOptions<>
+using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
+using Elastic.Transport: IRequestInvoker, NodePool, TransportConfigurationDescriptor
+using System: Uri
+using struct System: TimeSpan
+using System.Collections.Generic: ICollection<>
+using struct System.Threading: CancellationToken
+using System.Threading.Tasks: Task<>
+
+namespace Elastic.Ingest.Elasticsearch.CommonSchema
+  class EcsDataStreamChannel<TEcsDocument> : DataStreamChannel<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsDataStreamChannel(DataStreamChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
+    EcsDataStreamChannel(DataStreamChannelOptions<TEcsDocument> options)
+    override bool BootstrapElasticsearch(BootstrapMethod bootstrapMethod, string? ilmPolicy = null)
+    override Task<bool> BootstrapElasticsearchAsync(BootstrapMethod bootstrapMethod, string? ilmPolicy = null, CancellationToken ctx = default)
+
+  class EcsIndexChannel<TEcsDocument> : IndexChannel<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsIndexChannel(IndexChannelOptions<TEcsDocument> options)
+    override bool BootstrapElasticsearch(BootstrapMethod bootstrapMethod, string? ilmPolicy = null)
+    override Task<bool> BootstrapElasticsearchAsync(BootstrapMethod bootstrapMethod, string? ilmPolicy = null, CancellationToken ctx = default)
+
+  enum ElasticNodePoolKind
+    Auto = 0
+    Single = 1
+    Sniffing = 2
+    Static = 3
+    Sticky = 4
+    StickySniffing = 5
+    Cloud = 6
+
+  sealed class ElasticTransportSettings
+    ElasticTransportSettings()
+    string? ApiKey { get; set; }
+    string? CertificateFingerprint { get; set; }
+    string? CloudId { get; set; }
+    int? ConnectionLimit { get; set; }
+    TimeSpan? DeadTimeout { get; set; }
+    bool? DisableMetaHeader { get; set; }
+    bool? DisablePing { get; set; }
+    TimeSpan? DnsRefreshTimeout { get; set; }
+    bool EnableDebugMode { get; set; }
+    bool? EnableHttpCompression { get; set; }
+    TimeSpan? MaxDeadTimeout { get; set; }
+    TimeSpan? MaxRetryTimeout { get; set; }
+    int? MaximumRetries { get; set; }
+    ElasticNodePoolKind NodePool { get; set; }
+    Uri[]? Nodes { get; set; }
+    string? Password { get; set; }
+    TimeSpan? PingTimeout { get; set; }
+    Uri? Proxy { get; set; }
+    string? ProxyPassword { get; set; }
+    string? ProxyUsername { get; set; }
+    IRequestInvoker? RequestInvoker { get; set; }
+    TimeSpan? RequestTimeout { get; set; }
+    TimeSpan? SniffLifeSpan { get; set; }
+    bool? SniffOnConnectionFault { get; set; }
+    bool? SniffOnStartup { get; set; }
+    bool? Sniffing { get; set; }
+    Uri? Uri { get; set; }
+    string? Username { get; set; }
+    TransportConfigurationDescriptor CreateConfiguration()
+    NodePool CreateNodePool()

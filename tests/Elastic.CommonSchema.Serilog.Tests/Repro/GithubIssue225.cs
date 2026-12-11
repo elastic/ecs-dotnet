@@ -1,16 +1,15 @@
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog.Context;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests.Repro
 {
 	public class GithubIssue225 : LogTestsBase
 	{
-		public GithubIssue225(ITestOutputHelper output) : base(output) { }
+		public GithubIssue225() : base() { }
 
-		[Fact]
+		[Test]
 		public void Reproduce() => TestLogger((logger, getLogEvents) =>
 		{
 			using (LogContext.PushProperty("ShipmentId", "my-shipment-id"))

@@ -1,0 +1,104 @@
+assembly Elastic.CommonSchema.Serilog
+using Elastic.CommonSchema: Client, EcsDocument, EcsDocumentCreationCache, Http, Server, Url, User, UserAgent
+using interface Elastic.CommonSchema: IEcsDocumentCreationOptions
+using Serilog.Events: LogEvent
+using interface Serilog.Formatting: ITextFormatter
+using System: Func<,,>, IFormatProvider
+using System.Collections.Generic: ISet<>
+using System.IO: TextWriter
+using System.Text.Json.Serialization: JsonConverterAttribute, JsonIgnoreAttribute
+
+namespace Elastic.CommonSchema.Serilog
+  class EcsTextFormatter : EcsTextFormatter<EcsDocument>
+    EcsTextFormatter()
+    EcsTextFormatter(EcsTextFormatterConfiguration configuration)
+    EcsTextFormatter(EcsTextFormatterConfiguration<EcsDocument> configuration)
+
+  class EcsTextFormatterConfiguration : EcsTextFormatterConfiguration<EcsDocument>
+    EcsTextFormatterConfiguration()
+
+  class EcsTextFormatterConfiguration<TEcsDocument> : IEcsTextFormatterConfiguration<TEcsDocument>, IEcsTextFormatterConfiguration, IEcsDocumentCreationOptions where TEcsDocument : EcsDocument, new()
+    EcsTextFormatterConfiguration()
+    bool IncludeActivityData { get; set; }
+    bool IncludeHost { get; set; }
+    bool IncludeProcess { get; set; }
+    bool IncludeUser { get; set; }
+    ISet<string>? LogEventPropertiesToFilter { get; set; }
+    Func<TEcsDocument, LogEvent, TEcsDocument>? MapCustom { get; set; }
+    IHttpAdapter? MapHttpAdapter { get; set; }
+    IFormatProvider? MessageFormatProvider { get; set; }
+
+  class EcsTextFormatter<TEcsDocument> : ITextFormatter where TEcsDocument : EcsDocument, new()
+    EcsTextFormatter()
+    EcsTextFormatter(EcsTextFormatterConfiguration<TEcsDocument>? configuration)
+    protected EcsTextFormatterConfiguration<TEcsDocument> Configuration { get; }
+    virtual void Format(LogEvent logEvent, TextWriter output)
+
+  interface IEcsTextFormatterConfiguration : IEcsDocumentCreationOptions
+    ISet<string>? LogEventPropertiesToFilter { get; set; }
+    IHttpAdapter? MapHttpAdapter { get; set; }
+    IFormatProvider? MessageFormatProvider { get; set; }
+
+  interface IEcsTextFormatterConfiguration<TEcsDocument> : IEcsTextFormatterConfiguration, IEcsDocumentCreationOptions where TEcsDocument : EcsDocument, new()
+    Func<TEcsDocument, LogEvent, TEcsDocument>? MapCustom { get; set; }
+
+  static class LogEventConverter
+    static TEcsDocument ConvertToEcs<TEcsDocument>(LogEvent logEvent, IEcsTextFormatterConfiguration<TEcsDocument> configuration, EcsDocumentCreationCache? initialCache = null) where TEcsDocument : EcsDocument, new()
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.EcsDocumentJsonConverterFactory))]
+  class LogEventEcsDocument : EcsDocument
+    LogEventEcsDocument()
+    [JsonIgnore]
+    LogEvent LogEvent { get; set; }
+
+  static class SpecialProperties
+    class HttpContextEnrichments
+      HttpContextEnrichments()
+      Client? Client { get; set; }
+      Http? Http { get; set; }
+      Server? Server { get; set; }
+      Url? Url { get; set; }
+      User? User { get; set; }
+      UserAgent? UserAgent { get; set; }
+    static class SpecialKeys
+      const string ActionCategory = "ActionCategory"
+      const string ActionId = "ActionId"
+      const string ActionKind = "ActionKind"
+      const string ActionName = "ActionName"
+      const string ActionSeverity = "ActionSeverity"
+      const string ApplicationId = "ApplicationId"
+      const string ApplicationName = "ApplicationName"
+      const string ApplicationType = "ApplicationType"
+      const string ApplicationVersion = "ApplicationVersion"
+      const string ContentType = "ContentType"
+      const string DefaultLogger = "Elastic.CommonSchema.Serilog"
+      const string Elapsed = "Elapsed"
+      const string ElapsedMilliseconds = "ElapsedMilliseconds"
+      const string EnvironmentUserName = "EnvironmentUserName"
+      const string EventId = "EventId"
+      const string Host = "Host"
+      const string HostingRequestFinishedLog = "HostingRequestFinishedLog"
+      const string HttpContext = "HttpContext"
+      const string MachineName = "MachineName"
+      const string Method = "Method"
+      const string Path = "Path"
+      const string ProcessId = "ProcessId"
+      const string ProcessName = "ProcessName"
+      const string QueryString = "QueryString"
+      const string RequestId = "RequestId"
+      const string RequestMethod = "RequestMethod"
+      const string RequestPath = "RequestPath"
+      const string Scheme = "Scheme"
+      const string SourceContext = "SourceContext"
+      const string StatusCode = "StatusCode"
+      const string ThreadId = "ThreadId"
+
+namespace Elastic.CommonSchema.Serilog.Adapters
+  interface IHttpAdapter
+    Client? Client { get; }
+    bool HasContext { get; }
+    Http? Http { get; }
+    Server? Server { get; }
+    Url? Url { get; }
+    User? User { get; }
+    UserAgent? UserAgent { get; }

@@ -1,13 +1,13 @@
 using System.Threading.Channels;
 using Elastic.Ingest.Elasticsearch;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.Serilog.Sinks.Tests;
 
 public class AppSettingsConfigTests : JsonConfigTestBase
 {
-	[Fact]
+	[Test]
 	public void SimpleConfiguration()
 	{
 		var json =
@@ -24,7 +24,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 			.And.Contain(n => n.Uri.ToString() == "http://elastichost:9200/");
 	}
 
-	[Fact]
+	[Test]
 	public void ComplexElasticsearchOptions()
 	{
 		var json =
@@ -88,7 +88,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		transportConfig.Authentication.Should().NotBeNull();
 	}
 
-	[Fact]
+	[Test]
 	public void ComplexCloudOptions()
 	{
 		var json =

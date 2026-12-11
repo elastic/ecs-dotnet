@@ -3,17 +3,16 @@
 // See the LICENSE file in the project root for more information
 
 using System.Linq;
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests
 {
 	public class EcsFieldsInTemplateTests : LogTestsBase
 	{
-		public EcsFieldsInTemplateTests(ITestOutputHelper output) : base(output) { }
+		public EcsFieldsInTemplateTests() : base() { }
 
-		[Fact]
+		[Test]
 		public void EcsFieldsDoNotEndUpAsLabelsOrMetadata() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {TraceId} {FaasColdstart}", "trace-123", true);
@@ -28,7 +27,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Faas.Coldstart.Should().BeTrue();
 		});
 
-		[Fact]
+		[Test]
 		public void CanSpecifyEntityDirectly() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {@Event} {@As}",
@@ -49,7 +48,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().BeNull();
 		});
 
-		[Fact]
+		[Test]
 		public void EntityFieldsShouldBeTypedOrTheyGoInMetaData() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {@Event} {@As}",
@@ -71,7 +70,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		});
 
 
-		[Fact]
+		[Test]
 		public void EcsFieldsRequireType() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {TraceId} {FaasColdstart}", 1, "NotABoolean");
@@ -89,7 +88,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.Metadata.Should().ContainKey("TraceId");
 		});
 
-		[Fact]
+		[Test]
 		public void SupportsStringification() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {$TraceId} {FaasColdstart}", 1, "NotABoolean");
@@ -104,7 +103,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			info.TraceId.Should().Be("1");
 		});
 
-		[Fact]
+		[Test]
 		public void SupportsStructureCapturing() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {TraceId} {@FaasColdstart}", new { x = 1 }, new { y = 2 });
