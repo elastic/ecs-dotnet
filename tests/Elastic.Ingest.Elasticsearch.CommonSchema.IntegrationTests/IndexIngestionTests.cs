@@ -28,14 +28,17 @@ public class IndexIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var indexPrefix = $"catalog-data-{suffix}-";
 		var slim = new CountdownEvent(1);
-		var options = EcsIndexChannel<CatalogDocument>.CreateOptions(
-			Client.Transport, indexPrefix + "{0:yyyy.MM.dd}", id: c => c.Id, timestamp: c => c.Created, ilmPolicy: "7-days-default"
-		);
-		options.BufferOptions = new BufferOptions
+		var options = new EcsIndexChannelOptions<CatalogDocument>(Client.Transport, indexPrefix + "{0:yyyy.MM.dd}")
 		{
-			WaitHandle = slim, ExportMaxConcurrency = 1,
-			// the default lifetime (10s) is also the test's wait: flush a single document promptly
-			OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
+			Id = c => c.Id,
+			Timestamp = c => c.Created,
+			IlmPolicy = "7-days-default",
+			BufferOptions = new BufferOptions
+			{
+				WaitHandle = slim, ExportMaxConcurrency = 1,
+				// the default lifetime (10s) is also the test's wait: flush a single document promptly
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
+			}
 		};
 		var channel = new EcsIndexChannel<CatalogDocument>(options);
 		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
@@ -81,14 +84,18 @@ public class IndexIngestionTests : IntegrationTestBase
 		var indexPrefix = $"custom-catalog-data-{suffix}-";
 		var slim = new CountdownEvent(1);
 		// the document is dated in UTC: the index of its day, whatever the local offset
-		var options = EcsIndexChannel<CatalogDocument>.CreateOptions(
-			Client.Transport, indexPrefix + "{0:yyyy.MM.dd}", TimeSpan.Zero, id: c => c.Id, timestamp: c => c.Created, ilmPolicy: "7-days-default"
-		);
-		options.BufferOptions = new BufferOptions
+		var options = new EcsIndexChannelOptions<CatalogDocument>(Client.Transport, indexPrefix + "{0:yyyy.MM.dd}")
 		{
-			WaitHandle = slim, ExportMaxConcurrency = 1,
-			// the default lifetime (10s) is also the test's wait: flush a single document promptly
-			OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
+			IndexOffset = TimeSpan.Zero,
+			Id = c => c.Id,
+			Timestamp = c => c.Created,
+			IlmPolicy = "7-days-default",
+			BufferOptions = new BufferOptions
+			{
+				WaitHandle = slim, ExportMaxConcurrency = 1,
+				// the default lifetime (10s) is also the test's wait: flush a single document promptly
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
+			}
 		};
 		options.EventWriter = new CustomEventWriter<CatalogDocument>();
 		var channel = new EcsIndexChannel<CatalogDocument>(options);

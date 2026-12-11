@@ -243,13 +243,14 @@ namespace NLog.Targets
 			var dataStreamType = DataStreamType?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var dataStreamSet = DataStreamSet?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var dataStreamNamespace = DataStreamNamespace?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var channelOptions = EcsDataStreamChannel<NLogEcsDocument>.CreateOptions(
+			var channelOptions = new EcsDataStreamChannelOptions<NLogEcsDocument>(
 				transport,
-				new DataStreamName(dataStreamType, dataStreamSet, dataStreamNamespace),
-				ilmPolicy,
-				BootstrapMethod
-			);
-			channelOptions.SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default];
+				new DataStreamName(dataStreamType, dataStreamSet, dataStreamNamespace))
+			{
+				IlmPolicy = ilmPolicy,
+				BootstrapMethod = BootstrapMethod,
+				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
+			};
 			SetupChannelOptions(channelOptions);
 			// the channel registers the templates, when asked to, before its first export: initializing the target does not wait for Elasticsearch
 			return new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
@@ -262,13 +263,12 @@ namespace NLog.Targets
 				Common.InternalLogger.Warn("ElasticSearch - IndexOperation is no longer used: a document with an IndexEventId is written with an index operation, one without with create");
 #pragma warning restore CS0618
 
-			var indexChannelOptions = EcsIndexChannel<NLogEcsDocument>.CreateOptions(
-				transport,
-				indexFormat,
-				indexOffset,
-				_hasIndexEventId ? logEvent => logEvent.Event?.Id : null
-			);
-			indexChannelOptions.SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default];
+			var indexChannelOptions = new EcsIndexChannelOptions<NLogEcsDocument>(transport, indexFormat)
+			{
+				IndexOffset = indexOffset,
+				Id = _hasIndexEventId ? logEvent => logEvent.Event?.Id : null,
+				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
+			};
 			SetupChannelOptions(indexChannelOptions);
 			return new EcsIndexChannel<NLogEcsDocument>(indexChannelOptions);
 		}

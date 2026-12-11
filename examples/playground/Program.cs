@@ -114,7 +114,9 @@ async Task PushToChannel(EcsDataStreamChannel<EcsDocument> c)
 EcsDataStreamChannel<EcsDocument> SetupElasticsearchChannel()
 {
 	var transportConfiguration = new TransportConfiguration(new Uri("http://localhost:9200"));
-	var options = EcsDataStreamChannel<EcsDocument>.CreateOptions(new DistributedTransport(transportConfiguration), new DataStreamName("logs", "dotnet"));
-	options.BufferOptions = bufferOptions;
+	var options = new EcsDataStreamChannelOptions<EcsDocument>(new DistributedTransport(transportConfiguration), new DataStreamName("logs", "dotnet"))
+	{
+		BufferOptions = bufferOptions
+	};
 	return new EcsDataStreamChannel<EcsDocument>(options);
 }

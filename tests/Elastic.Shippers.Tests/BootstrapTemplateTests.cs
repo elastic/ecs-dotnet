@@ -111,9 +111,9 @@ public class BootstrapTemplateTests
 
 	private static Task<bool> BootstrapAsync(Kind kind, TemplateCluster cluster, BootstrapMethod method = BootstrapMethod.Failure, string? ilmPolicy = null) =>
 		kind == Kind.DataStream
-			? new EcsDataStreamChannel<EcsDocument>(EcsDataStreamChannel<EcsDocument>.CreateOptions(Transport(cluster), Stream, ilmPolicy))
+			? new EcsDataStreamChannel<EcsDocument>(new EcsDataStreamChannelOptions<EcsDocument>(Transport(cluster), Stream) { IlmPolicy = ilmPolicy })
 				.BootstrapElasticsearchAsync(method)
-			: new EcsIndexChannel<EcsDocument>(EcsIndexChannel<EcsDocument>.CreateOptions(Transport(cluster), IndexFormat, ilmPolicy: ilmPolicy))
+			: new EcsIndexChannel<EcsDocument>(new EcsIndexChannelOptions<EcsDocument>(Transport(cluster), IndexFormat) { IlmPolicy = ilmPolicy })
 				.BootstrapElasticsearchAsync(method);
 
 	private static ITransport Transport(TemplateCluster cluster) =>
