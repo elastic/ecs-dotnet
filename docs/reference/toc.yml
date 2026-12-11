@@ -18,6 +18,7 @@ toc:
       - file: serilog-data-shipper.md
       - file: extensions-logging-data-shipper.md
       - file: benchmark-dotnet-data-shipper.md
+  - file: migrating-to-ingest-1-0.md
   - file: _enrichers_2.md
     children:
       - file: apm-serilog-enricher.md
