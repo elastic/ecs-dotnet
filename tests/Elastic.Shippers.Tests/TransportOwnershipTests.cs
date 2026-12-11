@@ -110,8 +110,7 @@ public class TransportOwnershipTests
 			"nodes" => configuration.WriteTo.Elasticsearch(nodes, configureTransport: Configure),
 			"nodes, generic" => configuration.WriteTo.Elasticsearch<global::Elastic.CommonSchema.Serilog.LogEventEcsDocument>(nodes, configureTransport: Configure),
 			"cloud" => configuration.WriteTo.ElasticCloud(cloudId, "key", configureTransport: Configure),
-			// named through its class: the same overload is also defined by ConfigSinkExtensions, which makes the extension call ambiguous
-			"cloud basic" => ElasticsearchSinkExtensions.ElasticCloud(configuration.WriteTo, cloudId, "user", "password", configureTransport: Configure),
+			"cloud basic" => configuration.WriteTo.ElasticCloud(cloudId, "user", "password", configureTransport: Configure),
 			"cloud basic, generic" => configuration.WriteTo.ElasticCloud<global::Elastic.CommonSchema.Serilog.LogEventEcsDocument>(cloudId, "user", "password", configureTransport: Configure),
 			_ => configuration.WriteTo.ElasticCloud<global::Elastic.CommonSchema.Serilog.LogEventEcsDocument>(cloudId, "key", configureTransport: Configure)
 		};
