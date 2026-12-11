@@ -6,7 +6,6 @@
 
   <ItemGroup>
     <PackageReference Include="Elastic.Apm" />
-    <PackageReference Include="Moq" />
     <PackageReference Include="NLog" />
     <PackageReference Include="NLog.Extensions.Logging" />
   </ItemGroup>

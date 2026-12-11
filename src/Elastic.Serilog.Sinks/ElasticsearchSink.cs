@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Elastic.Channels;
 using Elastic.Channels.Buffers;
 using Elastic.Channels.Diagnostics;
@@ -53,6 +55,8 @@ namespace Elastic.Serilog.Sinks
 
 		/// <inheritdoc cref="ElasticsearchSinkOptions"/>
 		public ElasticsearchSinkOptions(ITransport transport) : base(transport) { }
+
+		internal ElasticsearchSinkOptions(ITransport transport, IDisposable ownedConfiguration) : base(transport, ownedConfiguration) { }
 	}
 
 	/// <inheritdoc cref="ElasticsearchSinkOptions{TEcsDocument}"/>
@@ -61,10 +65,23 @@ namespace Elastic.Serilog.Sinks
 		where TEcsDocument : LogEventEcsDocument, new()
 	{
 		/// <inheritdoc cref="ElasticsearchSinkOptions"/>
-		public ElasticsearchSinkOptions() : this(new DistributedTransport(TransportHelper.Default())) { }
+		public ElasticsearchSinkOptions() : this(TransportHelper.Default()) { }
 
 		/// <inheritdoc cref="ElasticsearchSinkOptions"/>
+		/// <remarks>The <paramref name="transport"/> belongs to the caller: the sink does not dispose it</remarks>
 		public ElasticsearchSinkOptions(ITransport transport) => Transport = transport;
+
+		private ElasticsearchSinkOptions(TransportConfiguration configuration)
+			: this(new DistributedTransport(configuration), configuration) { }
+
+		internal ElasticsearchSinkOptions(ITransport transport, IDisposable ownedConfiguration)
+		{
+			Transport = transport;
+			OwnedConfiguration = ownedConfiguration;
+		}
+
+		/// <summary> The configuration of a transport created for these options. The sink disposes it, a supplied transport it does not </summary>
+		internal IDisposable? OwnedConfiguration { get; }
 
 		/// <inheritdoc cref="ITransport{TConfiguration}"/>
 		internal ITransport Transport { get; }
@@ -124,6 +141,8 @@ namespace Elastic.Serilog.Sinks
 	{
 		private readonly EcsTextFormatterConfiguration<TEcsDocument> _formatterConfiguration;
 		private readonly EcsDataStreamChannel<TEcsDocument> _channel;
+		private readonly IDisposable? _ownedConfiguration;
+		private readonly CancellationTokenSource _bootstrapCancellation = new();
 		private ILoggingFailureListener _failureListener = SelfLog.FailureListener;
 
 		/// <inheritdoc cref="IElasticsearchSinkOptions"/>
@@ -133,6 +152,7 @@ namespace Elastic.Serilog.Sinks
 		public ElasticsearchSink(ElasticsearchSinkOptions<TEcsDocument> options)
 		{
 			Options = options;
+			_ownedConfiguration = options.OwnedConfiguration;
 			_formatterConfiguration = options.TextFormatting;
 			var channelOptions = new DataStreamChannelOptions<TEcsDocument>(options.Transport)
 			{
@@ -144,7 +164,21 @@ namespace Elastic.Serilog.Sinks
 			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new[] { new SelfLogCallbackListener<TEcsDocument>(options) });
 			if (_channel.DiagnosticsListener != null)
 				options.ChannelDiagnosticsCallback?.Invoke(_channel.DiagnosticsListener);
-			_channel.BootstrapElasticsearch(options.BootstrapMethod, options.IlmPolicy);
+			// registering the templates is a request to Elasticsearch: it runs in the background, not on the thread that builds the sink
+			if (options.BootstrapMethod != BootstrapMethod.None)
+				_ = Task.Run(() => BootstrapAsync(options.BootstrapMethod, options.IlmPolicy));
+		}
+
+		private async Task BootstrapAsync(BootstrapMethod method, string? ilmPolicy)
+		{
+			try
+			{ await _channel.BootstrapElasticsearchAsync(method, ilmPolicy, _bootstrapCancellation.Token).ConfigureAwait(false); }
+			catch (OperationCanceledException) when (_bootstrapCancellation.IsCancellationRequested)
+			{ }
+			catch (Exception e)
+			{
+				_failureListener.OnLoggingFailed(this, LoggingFailureKind.Permanent, "Failure to bootstrap the Elasticsearch templates.", Array.Empty<LogEvent>(), e);
+			}
 		}
 
 		private void EmitExportFailures(IReadOnlyCollection<TEcsDocument> documents)
@@ -179,7 +213,14 @@ namespace Elastic.Serilog.Sinks
 		}
 
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
-		public void Dispose() => _channel.Dispose();
+		public void Dispose()
+		{
+			_bootstrapCancellation.Cancel();
+			// the channel first: it can still be exporting through the transport
+			try
+			{ _channel.Dispose(); }
+			finally { _ownedConfiguration?.Dispose(); }
+		}
 
 		void ISetLoggingFailureListener.SetFailureListener(ILoggingFailureListener failureListener) =>
 			_failureListener = failureListener ?? throw new ArgumentNullException(nameof(failureListener));

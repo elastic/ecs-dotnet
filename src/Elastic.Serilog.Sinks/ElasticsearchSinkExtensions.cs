@@ -57,7 +57,7 @@ namespace Elastic.Serilog.Sinks
 			var transportConfig = useSniffing ? TransportHelper.Sniffing(nodes) : TransportHelper.Static(nodes);
 			configureTransport?.Invoke(transportConfig);
 
-			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
@@ -105,7 +105,7 @@ namespace Elastic.Serilog.Sinks
 		{
 			var transportConfig = TransportHelper.Cloud(cloudId, apiKey);
 			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
@@ -155,7 +155,7 @@ namespace Elastic.Serilog.Sinks
 		{
 			var transportConfig = TransportHelper.Cloud(cloudId, username, password);
 			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);

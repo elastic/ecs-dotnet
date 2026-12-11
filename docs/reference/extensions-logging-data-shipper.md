@@ -116,6 +116,19 @@ The ShipTo settings can have the following properties, depending on the type of 
 | NodeUris | array | URI(s) of the Elasticsearch nodes to connect to. Default is a single node `[ "http://localhost:9200" ]` |
 | Password | string | Password, where connection pool type is Cloud, and authenticating via username/password. |
 | Username | string | Username, where connection pool type is Cloud, and authenticating via username/password. |
+| Uri | string | A single node. Cannot be combined with `Nodes` or `NodeUris`. |
+| Nodes | array | The nodes of the cluster. An alias of `NodeUris`: set one of the two. |
+| Sniffing | boolean | With several nodes and no `NodePoolType`: `true` for a sniffing pool (the default), `false` for a static one. |
+| RequestTimeout, PingTimeout | timespan | The timeout of a request and of a ping, for example `"00:00:05"`. |
+| DeadTimeout, MaxDeadTimeout | timespan | How long a failed node stays out of rotation, and the longest it can. |
+| MaxRetryTimeout, DnsRefreshTimeout, SniffLifeSpan | timespan | The longest a request keeps retrying, how often DNS is refreshed, and how long sniffed cluster information is trusted. |
+| MaximumRetries, ConnectionLimit | integer | The number of retries on other nodes, and of connections to a node. |
+| EnableHttpCompression, DisablePing, DisableMetaHeader, SniffOnStartup, SniffOnConnectionFault | boolean | Transport flags, off unless set. |
+| CertificateFingerprint | string | The SHA-256 fingerprint of the certificate the server has to present. Takes precedence over the top-level `CertificateFingerprint`. |
+| Proxy, ProxyUsername, ProxyPassword | string | A proxy to connect through, and its credentials. |
+| DisableLogging | boolean | Accepted and ignored, so a section written for `Elastic.Transport.Extensions.DependencyInjection` binds. This logger never writes the log of its own transport to `ILogger`: a failing request would log into the logger that ships it. |
+
+The keys are the ones of `Elastic.Transport.Extensions.DependencyInjection`, so the same section reads the same in both. Contradicting keys (`Nodes` together with `Uri` or `NodeUris`, `Sniffing` against an explicit `NodePoolType`, a cloud id without credentials) fail with a message that names them.
 
 If you want to configure from a different section, it can be configured manually:
 
@@ -147,6 +160,27 @@ If `CloudId` is provided, the `ConnectionPoolType` defaults to `Cloud`:
 }
 ```
 
+
+## Share the transport of the application [_share_the_transport]
+
+An application that already talks to Elasticsearch through `Elastic.Transport.Extensions.DependencyInjection` can ship its logs through the same transport. This package takes no dependency on that one: it takes whatever `ITransport` is registered.
+
+```csharp
+builder.Services.AddElasticTransport(builder.Configuration.GetSection("Elasticsearch"));   // DisableLogging: true, see below
+
+builder.Logging.AddElasticsearchWithRegisteredTransport();            // the registered ITransport
+builder.Logging.AddElasticsearchWithRegisteredTransport("logs");      // or the one registered under a key
+```
+
+The transport belongs to the application: the logger never disposes it. A transport the logger builds from `ShipTo` is disposed with the logger, and when the options change.
+
+Set `DisableLogging` on the shared transport. With logging on, a failing request is written to `ILogger`, which this provider ships through the same transport, which fails again. The same goes for Serilog, where the transport is passed to the sink:
+
+```csharp
+.WriteTo.Elasticsearch(new ElasticsearchSinkOptions(serviceProvider.GetRequiredService<ITransport>()))
+```
+
+`Elastic.Transport.Extensions.Http` (`AddElasticTransportHttpClient`) is a fit for an application's own Elasticsearch client, and not for the logging pipeline: its handlers log, and a resilience handler retries on top of the retries and node failover of the transport, so an outage multiplies the requests and the log lines.
 
 ## Output - Elastic Common Schema (ECS) [_output_elastic_common_schema_ecs]
 

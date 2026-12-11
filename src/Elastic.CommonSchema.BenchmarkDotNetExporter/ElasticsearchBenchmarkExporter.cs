@@ -88,8 +88,9 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
 			if (channel.DiagnosticsListener != null)
 				Options.ChannelDiagnosticsCallback?.Invoke(channel.DiagnosticsListener);
-			if (!channel.BootstrapElasticsearch(Options.BootstrapMethod))
-				return;
+			// false means nothing was registered, which includes the template being there already: export either way.
+			// BootstrapMethod.Failure throws when the registration fails.
+			_ = channel.BootstrapElasticsearch(Options.BootstrapMethod);
 
 			var benchmarks = CreateBenchmarkDocuments(summary);
 			var writeResult = benchmarks.Select(b => channel.TryWrite(b)).All(b => b);

@@ -3,7 +3,7 @@ using Elastic.CommonSchema;
 using Elastic.CommonSchema.Serilog;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Transport;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Serilog;
 using Serilog.Core;
