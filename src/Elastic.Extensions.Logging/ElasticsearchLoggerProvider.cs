@@ -106,7 +106,10 @@ namespace Elastic.Extensions.Logging
 			if (loggerOptions.Transport != null)
 				return loggerOptions.Transport;
 
-			var config = loggerOptions.ToTransportSettings().CreateConfiguration();
+			var settings = loggerOptions.ToTransportSettings();
+			// the provider cannot log through itself: a node going out of rotation is for a debugger
+			settings.OnNodeStateChanged ??= change => System.Diagnostics.Debug.WriteLine(ElasticTransportSettings.Describe(change));
+			var config = settings.CreateConfiguration();
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
 			owned = config;
 			return transport;

@@ -43,6 +43,21 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 	/// </summary>
 	public sealed class ElasticTransportSettings
 	{
+		/// <summary>
+		/// Called when a node is taken out of rotation after a failure, and when one that was out answers again. It runs on the thread of
+		/// the request that found out: it must return quickly and not block. See <see cref="Describe"/> for a one line description.
+		/// </summary>
+		public Action<NodeStateChange>? OnNodeStateChanged { get; set; }
+
+		/// <summary> A one line description of <paramref name="change"/>, for the log a shipper keeps of its own failures </summary>
+		public static string Describe(NodeStateChange change)
+		{
+			var uri = change.Node.Uri;
+			return change.Kind == NodeStateChangeKind.MarkedDead
+				? $"Elasticsearch node {uri} is out of rotation after {change.FailedAttempts} failed attempt(s), until {change.DeadUntil:O}"
+				: $"Elasticsearch node {uri} is back in rotation after {change.FailedAttempts} failed attempt(s)";
+		}
+
 		/// <summary> A single node. Cannot be combined with <see cref="Nodes"/> </summary>
 		public Uri? Uri { get; set; }
 
@@ -194,6 +209,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 					config.Authentication(new ApiKey(ApiKey!));
 			}
 
+			if (OnNodeStateChanged != null)
+				config.OnNodeStateChanged(OnNodeStateChanged);
 			if (EnableDebugMode)
 				config.EnableDebugMode();
 			if (Proxy != null)
