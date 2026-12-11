@@ -7,8 +7,8 @@ using System.Buffers;
 using System.Linq;
 using System.Threading.Tasks;
 using CsCheck;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests
 {
@@ -65,11 +65,11 @@ namespace Elastic.CommonSchema.Tests
 			return buffer.WrittenSpan.ToArray();
 		}
 
-		[Fact]
+		[Test]
 		public void SerializingIntoABufferGivesTheBytesOfSerializeToUtf8Bytes() =>
 			Documents.Sample(document => Buffered(document).SequenceEqual(document.SerializeToUtf8Bytes()));
 
-		[Fact]
+		[Test]
 		public void DocumentsInOneBufferFollowEachOtherWithoutChange() =>
 			Documents.List[1, 8].Sample(documents =>
 			{
@@ -81,7 +81,7 @@ namespace Elastic.CommonSchema.Tests
 				return buffer.WrittenSpan.SequenceEqual(expected);
 			});
 
-		[Fact]
+		[Test]
 		public void ThreadsDoNotShareTheirWriter() =>
 			Documents.List[2, 16].Sample(documents =>
 			{
@@ -95,7 +95,7 @@ namespace Elastic.CommonSchema.Tests
 				return results.Zip(documents, (bytes, document) => bytes.SequenceEqual(document.SerializeToUtf8Bytes())).All(equal => equal);
 			});
 
-		[Fact]
+		[Test]
 		public void AFailedWriteDoesNotBreakTheNextOne()
 		{
 			var document = new EcsDocument { Message = "x" };
@@ -111,7 +111,7 @@ namespace Elastic.CommonSchema.Tests
 			public Span<byte> GetSpan(int sizeHint = 0) => throw new InvalidOperationException("no room");
 		}
 
-		[Fact]
+		[Test]
 		public void ADocumentSerializesTheSameAfterARoundTrip() =>
 			Documents.Sample(document =>
 			{
