@@ -39,8 +39,12 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 
 - **Warnings are errors** (`TreatWarningsAsErrors`), NuGet audit warnings included: a dependency with a known
   vulnerability fails restore until it is updated.
-- **Target frameworks**: the libraries target `net8.0`, `net10.0` and `net11.0`; the tests, examples and tools run on
-  `net10.0`. `global.json` pins the .NET 11 SDK, which builds all of them. Code in a library must compile on every target.
+- **Target frameworks**: the libraries target `netstandard2.0`, `netstandard2.1`, `net8.0`, `net10.0` and `net11.0`, so .NET
+  Framework and .NET Standard apps keep working (Elastic.Transport and Elastic.Ingest target them too). Exceptions:
+  `Elastic.Apm.*` has no `netstandard2.1`, and `Elastic.Serilog.Enrichers.Web` is ASP.NET Core only (`net8.0` and later).
+  The tests, examples and tools run on `net10.0`. `global.json` pins the .NET 11 SDK, which builds all of them. Code in a
+  library must compile on every target; PolySharp supplies the newer language attributes below `net8.0`, and the
+  `System.Text.Json` and `System.Diagnostics.DiagnosticSource` packages come in on `netstandard`.
 - **Package versions** live in `Directory.Packages.props`. A project says `<PackageReference Include="X" />` and no version.
 - **The public API is committed** in `api/*.api`, one file per package (per target framework when they differ). A change to a public
   type or member shows up as a change to those files in the pull request: run `mise run api` and commit the result, and label the
