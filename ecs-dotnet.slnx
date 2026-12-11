@@ -59,6 +59,7 @@
     <Project Path="tests/Elastic.CommonSchema.Specs/Elastic.CommonSchema.Specs.csproj" />
     <Project Path="tests/Elastic.CommonSchema.Tests/Elastic.CommonSchema.Tests.csproj" />
     <Project Path="tests/Elastic.Extensions.Logging.Tests/Elastic.Extensions.Logging.Tests.csproj" />
+    <Project Path="tests/Elastic.Serilog.Enrichers.Web.Tests/Elastic.Serilog.Enrichers.Web.Tests.csproj" />
     <Project Path="tests/Elastic.Serilog.Sinks.Tests/Elastic.Serilog.Sinks.Tests.csproj" />
     <Project Path="tests/Elastic.Shippers.Tests/Elastic.Shippers.Tests.csproj" />
   </Folder>
