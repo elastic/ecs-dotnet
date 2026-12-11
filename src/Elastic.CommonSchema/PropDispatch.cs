@@ -185,30 +185,38 @@ internal static partial class PropDispatch
 	private static bool TrySetDateTimeOffset(object value, out DateTimeOffset d)
 	{
 		d = default;
-		switch (value)
+		try
 		{
-			case long l:
-				d = DateTimeOffset.FromUnixTimeMilliseconds(l);
-				return true;
-			case int i:
-				d = DateTimeOffset.FromUnixTimeMilliseconds(i);
-				return true;
-			case DateTime dt:
-				d = new DateTimeOffset(dt);
-				return true;
-			case string s:
-				{
-					var formats = new[]
-					{
-					"yyyy-MM-ddTHH:mm:ss.FFFK",
-					"yyyy-MM-dd'T'HH:mm:ss.FFFK",
-					"yyyy-MM-dd'T'HH:mm:ss.ffffffK"
-				};
-					d = DateTimeOffset.ParseExact(s, formats, CultureInfo.InvariantCulture, DateTimeStyles.None);
+			switch (value)
+			{
+				case long l:
+					d = DateTimeOffset.FromUnixTimeMilliseconds(l);
 					return true;
-				}
-			default:
-				return false;
+				case int i:
+					d = DateTimeOffset.FromUnixTimeMilliseconds(i);
+					return true;
+				case DateTime dt:
+					d = new DateTimeOffset(dt);
+					return true;
+				case string s:
+					{
+						var formats = new[]
+						{
+						"yyyy-MM-ddTHH:mm:ss.FFFK",
+						"yyyy-MM-dd'T'HH:mm:ss.FFFK",
+						"yyyy-MM-dd'T'HH:mm:ss.ffffffK"
+					};
+						return DateTimeOffset.TryParseExact(s, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+					}
+				default:
+					return false;
+			}
+		}
+		catch (ArgumentOutOfRangeException)
+		{
+			// a count of milliseconds, or a DateTime in a local offset, that is no date: the value is kept as it is, not lost with the event
+			d = default;
+			return false;
 		}
 	}
 
