@@ -19,12 +19,15 @@ namespace Elastic.Shippers.Tests;
 /// </summary>
 public class ExportRetryTests
 {
+	// a fixed moment: the tests read no clock
+	private static readonly DateTimeOffset Moment = new(2026, 12, 11, 12, 0, 0, TimeSpan.Zero);
+
 	private const string Ok = "{\"errors\":false,\"items\":[{\"create\":{\"status\":201}}]}";
 
-	[Test]
+	[Test, Timeout(30_000)]
 	[Arguments(503)]
 	[Arguments(429)]
-	public async Task ABulkAnsweredWithBackPressureIsSentAgain(int status)
+	public void ABulkAnsweredWithBackPressureIsSentAgain(int status, CancellationToken cancellationToken)
 	{
 		var cluster = new BulkCluster(failures: 2, answer: status);
 		var listener = new Listener();
@@ -32,14 +35,14 @@ public class ExportRetryTests
 		using var sink = Sink(cluster, done, listener);
 
 		sink.Emit(Event());
-		done.Wait(TimeSpan.FromSeconds(30)).Should().BeTrue("the export finished");
+		done.Wait(cancellationToken);
 
 		cluster.Bulks.Should().Be(3, "two answers of {0} and the one that went through", status);
 		listener.Failures.Should().BeEmpty();
 	}
 
-	[Test]
-	public async Task ABulkThatThrewIsNotSentAgainAndIsReported()
+	[Test, Timeout(30_000)]
+	public void ABulkThatThrewIsNotSentAgainAndIsReported(CancellationToken cancellationToken)
 	{
 		var cluster = new BulkCluster(failures: 1, answer: 200, throws: true);
 		var listener = new Listener();
@@ -47,8 +50,8 @@ public class ExportRetryTests
 		using var sink = Sink(cluster, done, listener);
 
 		sink.Emit(Event());
-		done.Wait(TimeSpan.FromSeconds(30)).Should().BeTrue("the export finished");
-		await Task.Delay(500);
+		// the export, retries included, is over when the buffer says so
+		done.Wait(cancellationToken);
 
 		cluster.Bulks.Should().Be(1, "a request that threw may have reached the cluster");
 		listener.Failures.Should().ContainSingle("the event is reported as lost, once");
@@ -71,7 +74,7 @@ public class ExportRetryTests
 	}
 
 	private static LogEvent Event() =>
-		new(DateTimeOffset.Now, LogEventLevel.Information, null, new MessageTemplate("hello", []), []);
+		new(Moment, LogEventLevel.Information, null, new MessageTemplate("hello", []), []);
 
 	private sealed class Listener : ILoggingFailureListener
 	{
