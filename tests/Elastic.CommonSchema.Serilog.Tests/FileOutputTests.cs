@@ -3,17 +3,16 @@
 // See the LICENSE file in the project root for more information
 
 using System.IO;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests
 {
 	public class FileOutputTests : LogTestsBase
 	{
 		private readonly string _path = Path.GetTempFileName();
-		public FileOutputTests(ITestOutputHelper output) : base(output) =>
+		public FileOutputTests() : base() =>
 			LoggerConfiguration = LoggerConfiguration
 				.WriteTo.File(path: _path, formatter: Formatter)
 				.Enrich.WithThreadId()
@@ -25,7 +24,8 @@ namespace Elastic.CommonSchema.Serilog.Tests
 
 		//TODO not a unit test does IO
 		//Run only on CI with a skip attribute
-		[Fact(Skip = "This does actual IO and will fail on CI")]
+		[Test]
+		[Skip("This does actual IO and will fail on CI")]
 		public void WritesToFileUsingStream() => TestLogger((logger, _) =>
 		{
 			try

@@ -1,0 +1,11 @@
+assembly Elastic.CommonSchema.Log4net
+using System.IO: TextWriter
+using log4net.Core: LoggingEvent
+using log4net.Layout: LayoutSkeleton
+
+namespace Elastic.CommonSchema.Log4net
+  class EcsLayout : LayoutSkeleton
+    EcsLayout()
+    override string ContentType { get; }
+    override void ActivateOptions()
+    override void Format(TextWriter writer, LoggingEvent loggingEvent)

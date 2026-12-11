@@ -15,6 +15,10 @@ type Target =
     | Test
     /// Run build, then the integration tests
     | Integrate
+    /// Build Release and write the public API to api/, run it after an intended API change
+    | Api
+    /// Build Release and fail when api/ does not match the public API
+    | VerifyApi
     /// Updates the logging spec
     | UpdateSpec
     /// Run build, tests, and create and validate the packages shy of publishing them
@@ -33,6 +37,14 @@ type Target =
 // https://github.com/dotnet/sdk/issues/53783: on a fresh CI runner the restore of a tool manifest can fail once and succeed the
 // second time, so each target that runs a tool restores with a retry first.
 let private runningOnCI = not (String.IsNullOrEmpty(Environment.GetEnvironmentVariable "CI"))
+
+// The test projects (TUnit on Microsoft.Testing.Platform) under tests/: the unit tests, or the integration tests that start an
+// Elasticsearch themselves.
+let private testProjects (integration: bool) =
+    Directory.GetFiles(Path.Combine(Paths.Root.FullName, "tests"), "*Tests.csproj", SearchOption.AllDirectories)
+    |> Array.filter (fun p -> Path.GetFileNameWithoutExtension(p).EndsWith "IntegrationTests" = integration)
+    |> Array.sort
+    |> Array.toList
 
 [<EntryPoint>]
 let main argv =
@@ -57,13 +69,14 @@ let main argv =
 
         | Test ->
             target [Build] {
-                let settings = if runningOnCI then ["-s"; ".ci.runsettings"] else []
-                sh $"dotnet test --filter FullyQualifiedName!~IntegrationTests {settings} -c Release -m:1 --logger:GitHubActions" }
+                for project in testProjects false do
+                    // the full path of the project file: with a relative path a multi-targeted project is looked up twice
+                    sh $"dotnet test --project {project} -c Release --no-build --report-github" }
 
         | Integrate ->
             target [Build] {
-                let settings = if runningOnCI then ["-s"; ".ci.runsettings"] else []
-                sh $"dotnet test --filter FullyQualifiedName~IntegrationTests {settings} -c Release -m:1 --logger:GitHubActions" }
+                for project in testProjects true do
+                    sh $"dotnet test --project {project} -c Release --no-build --report-github" }
 
         | UpdateSpec ->
             target [] {
@@ -73,7 +86,7 @@ let main argv =
                     use client = new HttpClient()
                     use response = client.GetAsync(url).GetAwaiter().GetResult()
                     response.EnsureSuccessStatusCode() |> ignore
-                    let specs = Path.Combine(Paths.Root.FullName, "tests", "Elastic.CommonSchema.Tests", "Specs")
+                    let specs = Path.Combine(Paths.Root.FullName, "tests", "Elastic.CommonSchema.Specs")
                     File.WriteAllBytes(Path.Combine(specs, "spec.json"), response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult())
                     File.WriteAllText(Path.Combine(specs, "spec_version.txt"), commit.Value)
                 with ex -> printfn "Could not update logging spec: %O" ex }
@@ -117,6 +130,20 @@ let main argv =
                 for package in packages do
                     sh $"dotnet nupkg-validator {package} -v {informational} -k {Paths.SignKey} -t {output} {windowsOnCI}" }
 
+        | Api ->
+            target [] {
+                let! restored = succeeds $"dotnet tool restore"
+                if not restored then sh $"dotnet tool restore"
+                sh $"dotnet build -c Release"
+                sh $"dotnet assembly-differ api -o api" }
+
+        | VerifyApi ->
+            target [] {
+                let! restored = succeeds $"dotnet tool restore"
+                if not restored then sh $"dotnet tool restore"
+                sh $"dotnet build -c Release"
+                sh $"dotnet assembly-differ api --verify api" }
+
         | GenerateApiChanges ->
             step [] {
                 let! restored = succeeds $"dotnet tool restore"
@@ -125,24 +152,12 @@ let main argv =
                 let currentVersion = minver |> List.find (fun l -> not (l.StartsWith "MinVer:"))
                 let output = Paths.RootRelative Paths.Output.FullName
 
-                let packages =
-                    Paths.Output.GetFiles("*.nupkg")
-                    |> Seq.sortByDescending (fun f -> f.CreationTimeUtc)
-                    |> Seq.map (fun p -> Path.GetFileNameWithoutExtension(Paths.RootRelative p.FullName).Replace("." + currentVersion, ""))
-                    |> Seq.toList
-
-                for package in packages do
-                    let outputFile = Path.Combine(output, $"breaking-changes-{package}.md")
-                    let firstKnown =
-                        [ Paths.MainTFM; Paths.FallbackTFM ]
-                        |> List.map (fun tfm -> tfm, $".artifacts/bin/{package}/release_{tfm}")
-                        |> List.tryFind (fun (_, path) -> Directory.Exists path)
-                    match firstKnown with
-                    | None -> printfn "Skipping generating API changes for: %s" package
-                    | Some (tfm, path) ->
-                        let previous = $"previous-nuget|{package}|{currentVersion}|{tfm}"
-                        let current = $"directory|{path}"
-                        sh $"dotnet assembly-differ {previous} {current} -a true --target {package} -f github-comment --output {outputFile}" }
+                // each package against the release before it: what a consumer of the last release has to change
+                for package in Paths.Output.GetFiles("*.nupkg") do
+                    let id = Path.GetFileNameWithoutExtension(package.Name).Replace("." + currentVersion, "")
+                    let outputFile = Path.Combine(output, $"breaking-changes-{id}.md")
+                    let nupkg = Paths.RootRelative package.FullName
+                    sh $"dotnet assembly-differ release {nupkg} -f github-comment --output {outputFile}" }
 
         | Release ->
             command {

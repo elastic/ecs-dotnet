@@ -7,10 +7,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Elastic.Apm.Api;
 using Elastic.Apm.Test.Common;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
 using Serilog.Sinks.InMemory;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Apm.SerilogEnricher.Tests
 {
@@ -24,7 +24,7 @@ namespace Elastic.Apm.SerilogEnricher.Tests
 		/// Creates 1 simple transaction and span and makes sure that the log line created within the transaction has
 		/// the transaction, span and trace ids, and logs prior to and after the transaction do not have those.
 		/// </summary>
-		[Fact]
+		[Test]
 		public void SerilogEnricherWithSimpleSyncTransaction()
 		{
 			var logger = new LoggerConfiguration()
@@ -114,7 +114,7 @@ namespace Elastic.Apm.SerilogEnricher.Tests
 		/// Same as <see cref="SerilogEnricherWithSimpleSyncTransaction" />, but this time in an async method
 		/// </summary>
 		/// <returns></returns>
-		[Fact]
+		[Test]
 		public async Task SerilogEnricherWithSimpleAsyncTransaction()
 		{
 			var logger = new LoggerConfiguration()

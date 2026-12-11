@@ -6,8 +6,8 @@ using CsCheck;
 using Elastic.Extensions.Logging.Options;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Transport;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
@@ -65,19 +65,19 @@ public class ElasticTransportSettingsProperties
 		};
 	}
 
-	[Fact]
+	[Test]
 	public void TheNodePoolIsWhatTheRulesSay() =>
 		Inputs.Sample(i =>
 		{
 			var expected = Expected(i);
 			var settings = ToSettings(i);
 			if (expected is null)
-				return Assert.Throws<InvalidOperationException>(() => settings.CreateNodePool()) is not null;
+				return FluentActions.Invoking(() => settings.CreateNodePool()).Should().Throw<InvalidOperationException>().Which is not null;
 
 			return settings.CreateNodePool().GetType() == expected;
 		});
 
-	[Fact]
+	[Test]
 	public void NothingButAnInvalidOperationEscapes() =>
 		Inputs.Sample(i =>
 		{
@@ -120,7 +120,7 @@ public class ElasticTransportSettingsProperties
 		}
 	}
 
-	[Fact]
+	[Test]
 	public void ShipToPicksTheSamePoolAsTheCodeBeforeTheSettingsClass() =>
 		Gen.Select(Gen.Enum<NodePoolType>(), Gen.Int[0, 3], Gen.Bool, Gen.Bool, Gen.Bool, Gen.Bool, (type, nodes, cloudId, apiKey, user, password) => (type, nodes, cloudId, apiKey, user, password))
 			// the one documented change: a cloud id with no node and no pool type now selects the cloud pool
@@ -141,12 +141,12 @@ public class ElasticTransportSettingsProperties
 				};
 				var expected = Before(t.type, t.nodes, t.cloudId, t.apiKey, t.user, t.password);
 				if (expected is null)
-					return Assert.Throws<InvalidOperationException>(() => options.ToTransportSettings().CreateNodePool()) is not null;
+					return FluentActions.Invoking(() => options.ToTransportSettings().CreateNodePool()).Should().Throw<InvalidOperationException>().Which is not null;
 
 				return options.ToTransportSettings().CreateNodePool().GetType() == expected;
 			});
 
-	[Fact]
+	[Test]
 	public void EverySettingTheCallerGivesReachesTheConfiguration() =>
 		Gen.Select(
 			Maybe(Gen.Int[1, 600]), Maybe(Gen.Int[1, 600]), Maybe(Gen.Int[1, 600]), Maybe(Gen.Int[0, 9]), Maybe(Gen.Int[1, 99]),

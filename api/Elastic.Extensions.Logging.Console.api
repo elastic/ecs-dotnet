@@ -1,0 +1,35 @@
+assembly Elastic.Extensions.Logging.Console
+using interface Elastic.CommonSchema: IEcsDocumentCreationOptions
+using Elastic.Extensions.Logging: LogEvent
+using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILogEventCreationOptions<>
+using Microsoft.Extensions.Logging: IExternalScopeProvider, ILoggingBuilder
+using struct Microsoft.Extensions.Logging: LogLevel
+using struct Microsoft.Extensions.Logging.Abstractions: LogEntry<>
+using Microsoft.Extensions.Logging.Console: ConsoleFormatter, ConsoleFormatterOptions
+using Microsoft.Extensions.Options: IOptionsMonitor<>
+using System: Action<>
+using interface System: IDisposable
+using System.Diagnostics.CodeAnalysis: UnconditionalSuppressMessageAttribute
+using System.IO: TextWriter
+
+namespace Elastic.Extensions.Logging.Console
+  sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
+    EcsConsoleFormatter(IOptionsMonitor<EcsConsoleFormatterOptions> options)
+    void Dispose()
+    override void Write<TState>(in LogEntry<TState> logEntry, IExternalScopeProvider? scopeProvider, TextWriter textWriter)
+
+  class EcsConsoleFormatterOptions : ConsoleFormatterOptions, ILogEventCreationOptions<LogEvent>, ILogEventCreationOptions, IEcsDocumentCreationOptions
+    EcsConsoleFormatterOptions()
+    bool IncludeActivityData { get; set; }
+    bool IncludeHost { get; set; }
+    bool IncludeProcess { get; set; }
+    bool IncludeUser { get; set; }
+    string ListSeparator { get; set; }
+    Action<LogEvent>? MapCustom { get; set; }
+    string[]? Tags { get; set; }
+
+  static class LoggingBuilderExtensions
+    [UnconditionalSuppressMessage("AotAnalysis", "IL2092:DynamicallyAccessedMemberTypes", Justification = "More concrete then override")]
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "Action is not bound")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "Action is not bound")]
+    static ILoggingBuilder AddEcsConsole(this ILoggingBuilder builder, LogLevel stdErrorThreshold = LogLevel.Warning, Action<EcsConsoleFormatterOptions>? configure = null)

@@ -6,18 +6,18 @@ using Elastic.Extensions.Logging;
 using Elastic.Extensions.Logging.Options;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Configuration;
 using Microsoft.Extensions.Options;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
 public class RegisteredTransportTests
 {
-	[Fact]
+	[Test]
 	public void ShipsThroughTheRegisteredTransportAndLeavesItAlone()
 	{
 		var invoker = new TrackingInvoker();
@@ -39,7 +39,7 @@ public class RegisteredTransportTests
 		invoker.Disposed.Should().BeFalse("the transport belongs to the application");
 	}
 
-	[Fact]
+	[Test]
 	public void ResolvesTheKeyedTransport()
 	{
 		var plain = CreateTransport(new TrackingInvoker());
@@ -58,7 +58,7 @@ public class RegisteredTransportTests
 		provider.GetRequiredService<IOptionsMonitor<ElasticsearchLoggerOptions>>().CurrentValue.Transport.Should().BeSameAs(keyed);
 	}
 
-	[Fact]
+	[Test]
 	public void FurtherConfigurationStillApplies()
 	{
 		var services = new ServiceCollection();
@@ -74,7 +74,7 @@ public class RegisteredTransportTests
 		provider.GetRequiredService<IOptionsMonitor<ElasticsearchLoggerOptions>>().CurrentValue.Tags.Should().Equal("tagged");
 	}
 
-	[Fact]
+	[Test]
 	public void ATransportThatIsNotRegisteredFailsWhenTheOptionsAreRead()
 	{
 		var services = new ServiceCollection();

@@ -7,11 +7,11 @@ using Elastic.Extensions.Logging.Options;
 using Elastic.Serilog.Sinks;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Options;
 using NLog;
 using NLog.Config;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
@@ -21,7 +21,7 @@ namespace Elastic.Shippers.Tests;
 /// </summary>
 public class TransportOwnershipTests
 {
-	[Fact]
+	[Test]
 	public void NLogTargetDisposesTheTransportItCreated()
 	{
 		var invoker = new TrackingInvoker();
@@ -37,7 +37,7 @@ public class TransportOwnershipTests
 		invoker.Disposed.Should().BeTrue();
 	}
 
-	[Fact]
+	[Test]
 	public void SerilogSinkLeavesASuppliedTransportAlone()
 	{
 		var invoker = new TrackingInvoker();
@@ -48,7 +48,7 @@ public class TransportOwnershipTests
 		invoker.Disposed.Should().BeFalse("the transport belongs to the application");
 	}
 
-	[Fact]
+	[Test]
 	public void LoggerProviderLeavesASuppliedTransportAlone()
 	{
 		var invoker = new TrackingInvoker();

@@ -31,6 +31,7 @@ namespace NLog.Targets
 		private IBufferedChannel<NLogEcsDocument>? _channel;
 		// the configuration of the transport this target created, disposed when the target closes
 		private IDisposable? _ownedConfiguration;
+		private System.Threading.CancellationTokenSource _bootstrapCancellation = new();
 
 		/// <summary>
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
@@ -216,6 +217,7 @@ namespace NLog.Targets
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
 			_ownedConfiguration = config;
+			_bootstrapCancellation = new System.Threading.CancellationTokenSource();
 			if (!string.IsNullOrEmpty(indexFormat))
 				_channel = CreateIndexChannel(transport, indexFormat, indexOffset, IndexOperation);
 			else
@@ -250,8 +252,23 @@ namespace NLog.Targets
 			};
 			SetupChannelOptions(channelOptions);
 			var channel = new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
-			channel.BootstrapElasticsearch(BootstrapMethod, ilmPolicy);
+			// registering the templates is a request to Elasticsearch: it runs in the background, not on the thread that initializes the target
+			var bootstrapMethod = BootstrapMethod;
+			if (bootstrapMethod != BootstrapMethod.None)
+				_ = System.Threading.Tasks.Task.Run(() => BootstrapAsync(channel, bootstrapMethod, ilmPolicy));
 			return channel;
+		}
+
+		private async System.Threading.Tasks.Task BootstrapAsync(EcsDataStreamChannel<NLogEcsDocument> channel, BootstrapMethod method, string? ilmPolicy)
+		{
+			try
+			{ await channel.BootstrapElasticsearchAsync(method, ilmPolicy, _bootstrapCancellation.Token).ConfigureAwait(false); }
+			catch (OperationCanceledException) when (_bootstrapCancellation.IsCancellationRequested)
+			{ }
+			catch (Exception e)
+			{
+				Common.InternalLogger.Error(e, "ElasticSearch - Failed to bootstrap the templates");
+			}
 		}
 
 		private EcsIndexChannel<NLogEcsDocument> CreateIndexChannel(DistributedTransport<ITransportConfiguration> transport, string indexFormat, TimeSpan? indexOffset, OperationMode indexOperation)
@@ -275,6 +292,7 @@ namespace NLog.Targets
 		/// <inheritdoc />
 		protected override void CloseTarget()
 		{
+			_bootstrapCancellation.Cancel();
 			try
 			{
 				// the channel first: it can still be exporting through the transport

@@ -6,8 +6,8 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Elastic.CommonSchema.Serialization;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests
 {
@@ -15,7 +15,7 @@ namespace Elastic.CommonSchema.Tests
 	{
 		private readonly Log _log = new Log { Level = "debug" };
 
-		[Fact]
+		[Test]
 		public void SerializesSomethingToString()
 		{
 			var b = new EcsDocument { Agent = new Agent { Name = "some-agent" }, Log = _log };
@@ -30,7 +30,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Log.Should().NotBeNull();
 			deserialized.Log.Level.Should().Be("debug");
 		}
-		[Fact]
+		[Test]
 		public void SerializesNestedProperties()
 		{
 			var b = new EcsDocument { Http = new Http { RequestMethod = "GET" } };
@@ -44,7 +44,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Http.RequestMethod.Should().Be("GET");
 		}
 
-		[Fact]
+		[Test]
 		public void MetaDataKeysAreSerializedVerbatim()
 		{
 			var b = new EcsDocument
@@ -101,7 +101,7 @@ namespace Elastic.CommonSchema.Tests
 			public string Name2 { get; set; }
 		}
 
-		[Fact]
+		[Test]
 		public void SerializesSubClass()
 		{
 			var b = new SubclassedDocument { Timestamp = DateTimeOffset.Now, Agent2 = new Agent { Name = "some-agent" }, Log = _log };
@@ -117,7 +117,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Agent2.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void SerializesSubClassProperties()
 		{
 			var b = new EcsDocument { Agent = new SubClassedAgent { Name2 = "some-agent" }, Log = _log };
@@ -134,7 +134,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Agent.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void SerializesSubClassPropertiesOnSubclass()
 		{
 			var b = new SubclassedDocument
@@ -157,7 +157,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Agent2.Name.Should().Be("some-agent");
 		}
 
-		[Fact]
+		[Test]
 		public void SerializesDocumentInTheReadMe()
 		{
 			var ecsDocument = new EcsDocument
@@ -236,7 +236,7 @@ namespace Elastic.CommonSchema.Tests
 
 		private enum MyEnum { One, Two, Three }
 
-		[Fact]
+		[Test]
 		public void UseCustomSerializer()
 		{
 			var ecsDocument = new EcsDocument
