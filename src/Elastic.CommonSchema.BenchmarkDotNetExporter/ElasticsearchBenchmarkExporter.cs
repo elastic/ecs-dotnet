@@ -57,6 +57,13 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 		/// <inheritdoc cref="ExporterBase.ExportToLog"/>
 		public override void ExportToLog(Summary summary, ILogger logger)
 		{
+			// a run that produced no reports (the benchmarks did not build, say) has nothing to flush: the wait below would last until its timeout
+			if (summary.Reports.Length == 0)
+			{
+				logger.WriteLine("No benchmark results to export to Elasticsearch");
+				return;
+			}
+
 			var waitHandle = new CountdownEvent(1);
 
 			var benchmarksCount = summary.Reports.Length;
