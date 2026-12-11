@@ -1,8 +1,42 @@
 version: 2
 updates:
 
+  # What the repository builds and runs with. The packages the libraries ship as dependencies are left out on purpose: their
+  # version is the lowest one that every target framework accepts, and it is what a consumer's project resolves to. A bump
+  # raises that floor for everyone who uses the libraries, so it is a decision for a pull request, not a bot. Elastic.Transport
+  # follows the release of Elastic.Ingest.Elasticsearch.
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "Elastic.Ingest.Elasticsearch"
+      - dependency-name: "Elastic.Transport"
+      - dependency-name: "Elastic.Transport.VirtualizedCluster"
+      - dependency-name: "Elastic.Apm"
+      - dependency-name: "BenchmarkDotNet"
+      - dependency-name: "log4net"
+      - dependency-name: "NLog"
+      - dependency-name: "Serilog"
+      - dependency-name: "Microsoft.Extensions.Logging"
+      - dependency-name: "Microsoft.Extensions.Logging.Configuration"
+      - dependency-name: "Microsoft.Extensions.Logging.Console"
+      - dependency-name: "System.Diagnostics.DiagnosticSource"
+      - dependency-name: "System.Text.Json"
+
   # GitHub actions
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 7
     directories:
       - "/"
       - "/.github/workflows/*"
@@ -10,6 +44,9 @@ updates:
       interval: "weekly"
       day: "sunday"
       time: "22:00"
+    labels:
+      - "dependencies"
+      - "ci"
     groups:
       github-actions:
         patterns:
@@ -23,4 +60,4 @@ updates:
       time: '22:00'
     open-pull-requests-limit: 5
     labels:
-      - 'changelog:dependencies'
+      - 'dependencies'

@@ -1,0 +1,26 @@
+name: release-drafter
+
+# Keeps the draft of the next release up to date from the labels of merged pull requests. The draft is not published
+# here: whoever publishes it releases (release.yml runs on `release: published`).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: release-drafter
+    permissions:
+      contents: write # create and edit the draft release
+      pull-requests: read # the labels of the pull requests
+    steps:
+      - uses: release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0 # v7.10.0
+        with:
+          config-name: release-drafter.yml
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

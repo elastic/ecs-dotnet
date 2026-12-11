@@ -7,9 +7,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Elastic.CommonSchema;
 using Elastic.Channels;
 using Elastic.Channels.Diagnostics;
+using Elastic.CommonSchema;
 using Elastic.Extensions.Logging.Common;
 using Elastic.Extensions.Logging.Options;
 using Microsoft.Extensions.Logging;
@@ -60,9 +60,11 @@ namespace Elastic.Extensions.Logging
 		{
 			try
 			{
-				if (!IsEnabled(logLevel)) return;
+				if (!IsEnabled(logLevel))
+					return;
 
-				if (formatter is null) throw new ArgumentNullException(nameof(formatter));
+				if (formatter is null)
+					throw new ArgumentNullException(nameof(formatter));
 
 				// TODO: Want to render state values (separate from message) to pass to log event, for semantic logging
 				// Maybe render to JSON in-process, then queue bytes for sending to index ??
@@ -91,7 +93,8 @@ namespace Elastic.Extensions.Logging
 			logEvent.Event = new Event { Action = eventId.Name, Code = eventId.Id.ToString(), Severity = logLevel.ToEcsSeverity() };
 			logEvent.Agent = DefaultAgent;
 
-			if (_options.Tags is { Length: > 0 }) logEvent.Tags = _options.Tags;
+			if (_options.Tags is { Length: > 0 })
+				logEvent.Tags = _options.Tags;
 
 			if (_options.IncludeScopes)
 				logEvent.AddScopeValues(_scopeProvider, _options);

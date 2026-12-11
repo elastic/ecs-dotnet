@@ -1,0 +1,123 @@
+assembly Elastic.Extensions.Logging
+using Elastic.Channels: IBufferedChannel<>
+using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
+using interface Elastic.CommonSchema: IEcsDocumentCreationOptions
+using Elastic.Extensions.Logging: LogEvent
+using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILogEventCreationOptions<>
+using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
+using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
+using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
+using Elastic.Transport: ITransport
+using Microsoft.Extensions.Logging: IExternalScopeProvider, ILoggingBuilder, ProviderAliasAttribute
+using struct Microsoft.Extensions.Logging: EventId, LogLevel
+using interface Microsoft.Extensions.Logging: ILogger, ILoggerProvider, ISupportExternalScope
+using Microsoft.Extensions.Options: IOptionsMonitor<>
+using System: Action<>, Exception, Func<,,>, Func<,>, Func<>, IServiceProvider, Uri
+using struct System: DateTimeOffset, TimeSpan
+using interface System: IDisposable
+using System.Collections.Generic: IEnumerable<>
+
+namespace Elastic.Extensions.Logging
+  class ChannelSetup : IChannelSetup
+    ChannelSetup(Action<IngestChannelOptionsBase<LogEvent>> configureChannel)
+    void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions)
+
+  class ElasticsearchLogger : ILogger
+    IChannelDiagnosticsListener? DiagnosticsListener { get; }
+    bool IsEnabled(LogLevel logLevel)
+    void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception, string> formatter)
+
+  [ProviderAlias("Elasticsearch")]
+  class ElasticsearchLoggerProvider : ILoggerProvider, IDisposable, ISupportExternalScope
+    ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options, IEnumerable<IChannelSetup> channelConfigurations)
+    IChannelDiagnosticsListener? DiagnosticsListener { get; }
+    static Func<DateTimeOffset> LocalDateTimeProvider { get; set; }
+    ILogger CreateLogger(string name)
+    void Dispose()
+    IBufferedChannel<LogEvent> GetChannel()
+    void SetScopeProvider(IExternalScopeProvider scopeProvider)
+
+  interface IChannelSetup
+    void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions)
+
+  static class LoggingBuilderExtensions
+    static ILoggingBuilder AddElasticCloud(this ILoggingBuilder builder, string cloudId, string username, string password)
+    static ILoggingBuilder AddElasticCloud(this ILoggingBuilder builder, string cloudId, string apiKey)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, ITransport transport, Action<ElasticsearchLoggerOptions>? configure = null, Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure, Action<IngestChannelOptionsBase<LogEvent>> configureChannel)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Func<IServiceProvider, ITransport> transportFactory, Action<ElasticsearchLoggerOptions>? configure = null, Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder)
+    static ILoggingBuilder AddElasticsearchWithRegisteredTransport(this ILoggingBuilder builder, object? serviceKey = null, Action<ElasticsearchLoggerOptions>? configure = null, Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null)
+
+namespace Elastic.Extensions.Logging.Options
+  class DataStreamNameOptions
+    DataStreamNameOptions()
+    string DataSet { get; set; }
+    string Namespace { get; set; }
+    string Type { get; set; }
+
+  class ElasticsearchLoggerOptions : ILogEventCreationOptions<LogEvent>, ILogEventCreationOptions, IEcsDocumentCreationOptions
+    ElasticsearchLoggerOptions()
+    BootstrapMethod BootstrapMethod { get; set; }
+    string? CertificateFingerprint { get; set; }
+    DataStreamNameOptions? DataStream { get; set; }
+    string? IlmPolicy { get; set; }
+    bool IncludeActivityData { get; set; }
+    bool IncludeHost { get; set; }
+    bool IncludeProcess { get; set; }
+    bool IncludeScopes { get; set; }
+    bool IncludeUser { get; set; }
+    IndexNameOptions? Index { get; set; }
+    bool IsEnabled { get; set; }
+    string ListSeparator { get; set; }
+    Action<LogEvent>? MapCustom { get; set; }
+    ShipToOptions ShipTo { get; set; }
+    string[]? Tags { get; set; }
+    ITransport? Transport { get; set; }
+    ElasticTransportSettings ToTransportSettings()
+
+  class IndexNameOptions
+    IndexNameOptions()
+    string Format { get; set; }
+    TimeSpan? IndexOffset { get; set; }
+
+  enum NodePoolType
+    Unknown = 0
+    SingleNode = 1
+    Sniffing = 2
+    Static = 3
+    Sticky = 4
+    StickySniffing = 5
+    Cloud = 6
+
+  class ShipToOptions
+    ShipToOptions()
+    string? ApiKey { get; set; }
+    string? CertificateFingerprint { get; set; }
+    string? CloudId { get; set; }
+    int? ConnectionLimit { get; set; }
+    TimeSpan? DeadTimeout { get; set; }
+    bool? DisableLogging { get; set; }
+    bool? DisableMetaHeader { get; set; }
+    bool? DisablePing { get; set; }
+    TimeSpan? DnsRefreshTimeout { get; set; }
+    bool? EnableHttpCompression { get; set; }
+    TimeSpan? MaxDeadTimeout { get; set; }
+    TimeSpan? MaxRetryTimeout { get; set; }
+    int? MaximumRetries { get; set; }
+    NodePoolType NodePoolType { get; set; }
+    Uri[]? NodeUris { get; set; }
+    Uri[]? Nodes { get; set; }
+    string? Password { get; set; }
+    TimeSpan? PingTimeout { get; set; }
+    Uri? Proxy { get; set; }
+    string? ProxyPassword { get; set; }
+    string? ProxyUsername { get; set; }
+    TimeSpan? RequestTimeout { get; set; }
+    TimeSpan? SniffLifeSpan { get; set; }
+    bool? SniffOnConnectionFault { get; set; }
+    bool? SniffOnStartup { get; set; }
+    bool? Sniffing { get; set; }
+    Uri? Uri { get; set; }
+    string? Username { get; set; }

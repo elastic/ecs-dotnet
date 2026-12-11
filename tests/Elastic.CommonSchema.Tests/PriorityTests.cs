@@ -6,8 +6,8 @@ using System;
 using System.Linq;
 using System.Text.Json.Serialization;
 using Elastic.CommonSchema.Serialization;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests;
 
@@ -27,7 +27,7 @@ public class PriorityTests
 		return (int)versionInteger;
 	}
 
-	[Fact]
+	[Test]
 	public void PriorityIsAStableIntegerRepresentationOfVersion()
 	{
 		GetPriorityFromVersion("8.6.0").Should().BeGreaterThan(GetPriorityFromVersion("8.5.200"));

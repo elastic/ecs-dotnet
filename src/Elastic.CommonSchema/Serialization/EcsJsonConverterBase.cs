@@ -46,7 +46,8 @@ namespace Elastic.CommonSchema.Serialization
 		/// <summary></summary>
 		protected static void WritePropLong(Utf8JsonWriter writer, string key, long? value)
 		{
-			if (value == null) return;
+			if (value == null)
+				return;
 
 			writer.WritePropertyName(key);
 			writer.WriteNumberValue(value.Value);
@@ -55,7 +56,8 @@ namespace Elastic.CommonSchema.Serialization
 		/// <summary></summary>
 		protected static void WritePropString(Utf8JsonWriter writer, string key, string? value)
 		{
-			if (value == null) return;
+			if (value == null)
+				return;
 
 			writer.WritePropertyName(key);
 			writer.WriteStringValue(value);
@@ -66,7 +68,8 @@ namespace Elastic.CommonSchema.Serialization
 		[UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
 		protected static void WriteProp<TValue>(Utf8JsonWriter writer, string key, TValue value, JsonSerializerOptions options)
 		{
-			if (value == null) return;
+			if (value == null)
+				return;
 
 			writer.WritePropertyName(key);
 			// Attempt to use existing converter first before re-entering through JsonSerializer.Serialize().
@@ -80,7 +83,8 @@ namespace Elastic.CommonSchema.Serialization
 		protected static void WriteProp<TValue>(Utf8JsonWriter writer, string key, TValue value, JsonTypeInfo<TValue> typeInfo,
 			JsonSerializerOptions options)
 		{
-			if (value == null) return;
+			if (value == null)
+				return;
 
 			writer.WritePropertyName(key);
 			var type = value.GetType();
@@ -88,14 +92,16 @@ namespace Elastic.CommonSchema.Serialization
 			//To support user supplied subtypes
 			if (type != typeof(TValue))
 				JsonSerializer.Serialize(writer, value, type, options);
-			else JsonSerializer.Serialize(writer, value, typeInfo);
+			else
+				JsonSerializer.Serialize(writer, value, typeInfo);
 		}
 
 		[UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
 		[UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
 		internal static object? ReadPropDeserialize(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options)
 		{
-			if (reader.TokenType == JsonTokenType.Null) return null;
+			if (reader.TokenType == JsonTokenType.Null)
+				return null;
 
 			return JsonSerializer.Deserialize(ref reader, type, options);
 		}
@@ -103,7 +109,8 @@ namespace Elastic.CommonSchema.Serialization
 		// ReSharper disable once UnusedParameter.Local (key is used for readability)
 		private static long? ReadPropLong(ref Utf8JsonReader reader, string key)
 		{
-			if (reader.TokenType == JsonTokenType.PropertyName) reader.Read();
+			if (reader.TokenType == JsonTokenType.PropertyName)
+				reader.Read();
 			return reader.TokenType != JsonTokenType.Number ? null : reader.TryGetInt64(out var l) ? l : null;
 		}
 
@@ -118,7 +125,8 @@ namespace Elastic.CommonSchema.Serialization
 		// ReSharper disable once UnusedParameter.Local (key is used for readability)
 		private static string? ReadPropString(ref Utf8JsonReader reader, string key)
 		{
-			if (reader.TokenType == JsonTokenType.PropertyName) reader.Read();
+			if (reader.TokenType == JsonTokenType.PropertyName)
+				reader.Read();
 			return reader.TokenType != JsonTokenType.String ? null : reader.GetString();
 		}
 
@@ -133,9 +141,10 @@ namespace Elastic.CommonSchema.Serialization
 		// ReSharper disable once UnusedParameter.Local (key is used for readability)
 		[UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
 		[UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
-		private static TValue? ReadProp<TValue>(ref Utf8JsonReader reader, string key, JsonSerializerOptions options)  where TValue : class
+		private static TValue? ReadProp<TValue>(ref Utf8JsonReader reader, string key, JsonSerializerOptions options) where TValue : class
 		{
-			if (reader.TokenType == JsonTokenType.Null) return null;
+			if (reader.TokenType == JsonTokenType.Null)
+				return null;
 
 			return JsonSerializer.Deserialize<TValue>(ref reader, options);
 		}

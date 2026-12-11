@@ -1,0 +1,52 @@
+assembly Elastic.Extensions.Logging.Common
+using Elastic.CommonSchema: EcsDocument
+using interface Elastic.CommonSchema: IEcsDocumentCreationOptions
+using Microsoft.Extensions.Logging: IExternalScopeProvider
+using struct Microsoft.Extensions.Logging: LogLevel
+using System: Action<,>, Action<>, Type
+using System.Collections.Generic: IList<>
+using System.Runtime.Serialization: DataMemberAttribute
+using System.Text.Json: JsonSerializerOptions
+using System.Text.Json.Serialization: JsonConverterAttribute, JsonPropertyNameAttribute, JsonSerializableAttribute, JsonSerializerContext, JsonSourceGenerationOptionsAttribute
+using System.Text.Json.Serialization.Metadata: JsonTypeInfo, JsonTypeInfo<>
+using interface System.Text.Json.Serialization.Metadata: IJsonTypeInfoResolver
+
+namespace Elastic.Extensions.Logging
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.EcsDocumentJsonConverterFactory))]
+  class LogEvent : EcsDocument
+    LogEvent()
+    [DataMember(Name = "MessageTemplate")]
+    [JsonPropertyName("MessageTemplate")]
+    string? MessageTemplate { get; set; }
+    [DataMember(Name = "Scopes")]
+    [JsonPropertyName("Scopes")]
+    IList<string>? Scopes { get; set; }
+    protected override bool ReceiveProperty(string propertyName, object value)
+    protected override bool TryRead(string propertyName, out Type? type)
+    protected override void WriteAdditionalProperties(Action<string, object> write)
+
+namespace Elastic.Extensions.Logging.Common
+  interface ILogEventCreationOptions : IEcsDocumentCreationOptions
+    string ListSeparator { get; set; }
+    string[]? Tags { get; set; }
+
+  interface ILogEventCreationOptions<TEcsDocument> : ILogEventCreationOptions, IEcsDocumentCreationOptions where TEcsDocument : EcsDocument, new()
+    Action<TEcsDocument>? MapCustom { get; set; }
+
+  static class LogEventBuilderExtensions
+    static void AddScopeValues(this LogEvent logEvent, IExternalScopeProvider? scopeProvider, ILogEventCreationOptions options)
+    static void AddStateValues<TState>(this LogEvent logEvent, TState state, ILogEventCreationOptions options)
+
+  [JsonSerializable(typeof(Elastic.Extensions.Logging.LogEvent))]
+  [JsonSourceGenerationOptions(DefaultIgnoreCondition = (JsonIgnoreCondition)3)]
+  class LogEventJsonContext : JsonSerializerContext, IJsonTypeInfoResolver
+    LogEventJsonContext()
+    LogEventJsonContext(JsonSerializerOptions options)
+    static LogEventJsonContext Default { get; }
+    protected override JsonSerializerOptions? GeneratedSerializerOptions { get; }
+    JsonTypeInfo<LogEvent> LogEvent { get; }
+    override JsonTypeInfo? GetTypeInfo(Type type)
+
+  static class LogLevelExtensions
+    static string ToEcsLogLevelString(this LogLevel logLevel)
+    static int ToEcsSeverity(this LogLevel logLevel)

@@ -10,7 +10,6 @@ using Elastic.CommonSchema.Tests.Specs;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.TestCorrelator;
-using Xunit.Abstractions;
 
 namespace Elastic.CommonSchema.Serilog.Tests
 {
@@ -20,18 +19,21 @@ namespace Elastic.CommonSchema.Serilog.Tests
 
 		protected EcsTextFormatter Formatter { get; set; } = new EcsTextFormatter();
 
-		protected LogTestsBase(ITestOutputHelper output) =>
+		protected LogTestsBase()
+		{
 			LoggerConfiguration = new LoggerConfiguration()
 				.MinimumLevel.Verbose()
 				.Enrich.FromLogContext()
-				.WriteTo.Console(Formatter)
-				.WriteTo.TestOutput(output, formatter: Formatter, LogEventLevel.Verbose)
+				.WriteTo.Console(Formatter, LogEventLevel.Verbose)
 				.WriteTo.TestCorrelator();
+		}
 
 		protected ILogger CreateLogger<T>() => LoggerConfiguration.CreateLogger().ForContext<T>();
 
 		protected void TestLogger(Action<ILogger, Func<List<LogEvent>>> act)
 		{
+			// TUnit runs each test inside an Activity; these tests are about events logged outside of any trace
+			System.Diagnostics.Activity.Current = null;
 			// Do not delete this line
 			using var context = TestCorrelator.CreateContext();
 

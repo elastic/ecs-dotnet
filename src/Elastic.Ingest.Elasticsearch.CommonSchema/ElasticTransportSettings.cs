@@ -1,0 +1,258 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
+#nullable enable
+using System;
+using Elastic.Transport;
+using Elastic.Transport.Products.Elasticsearch;
+
+namespace Elastic.Ingest.Elasticsearch.CommonSchema
+{
+	/// <summary> The kind of <see cref="NodePool"/> to connect with </summary>
+	public enum ElasticNodePoolKind
+	{
+		/// <summary>
+		/// Not configured: a single node when one is given, a <see cref="SniffingNodePool"/> for several (a <see cref="StaticNodePool"/> when
+		/// <see cref="ElasticTransportSettings.Sniffing"/> is <c>false</c>), a <see cref="CloudNodePool"/> when only a cloud id is given and
+		/// <c>http://localhost:9200</c> when nothing is
+		/// </summary>
+		Auto = 0,
+		/// <inheritdoc cref="SingleNodePool"/>
+		Single,
+		/// <inheritdoc cref="SniffingNodePool"/>
+		Sniffing,
+		/// <inheritdoc cref="StaticNodePool"/>
+		Static,
+		/// <inheritdoc cref="StickyNodePool"/>
+		Sticky,
+		/// <inheritdoc cref="StickySniffingNodePool"/>
+		StickySniffing,
+		/// <inheritdoc cref="CloudNodePool"/>
+		Cloud
+	}
+
+	/// <summary>
+	/// Where and how the log shippers connect to Elasticsearch, and the one place that turns those settings into a
+	/// <see cref="TransportConfigurationDescriptor"/>.
+	/// <para>
+	/// The setting names follow the configuration keys of <c>Elastic.Transport.Extensions.DependencyInjection</c>, so one section of
+	/// configuration reads the same in both. <c>DisableLogging</c> is not a setting: a shipper never logs through <c>ILogger</c>, because
+	/// a failing request would log into the logger that ships it.
+	/// </para>
+	/// </summary>
+	public sealed class ElasticTransportSettings
+	{
+		/// <summary>
+		/// Called when a node is taken out of rotation after a failure, and when one that was out answers again. It runs on the thread of
+		/// the request that found out: it must return quickly and not block. See <see cref="Describe"/> for a one line description.
+		/// </summary>
+		public Action<NodeStateChange>? OnNodeStateChanged { get; set; }
+
+		/// <summary> A one line description of <paramref name="change"/>, for the log a shipper keeps of its own failures </summary>
+		public static string Describe(NodeStateChange change)
+		{
+			var uri = change.Node.Uri;
+			return change.Kind == NodeStateChangeKind.MarkedDead
+				? $"Elasticsearch node {uri} is out of rotation after {change.FailedAttempts} failed attempt(s), until {change.DeadUntil:O}"
+				: $"Elasticsearch node {uri} is back in rotation after {change.FailedAttempts} failed attempt(s)";
+		}
+
+		/// <summary> A single node. Cannot be combined with <see cref="Nodes"/> </summary>
+		public Uri? Uri { get; set; }
+
+		/// <summary> The nodes of the cluster. Cannot be combined with <see cref="Uri"/> </summary>
+		public Uri[]? Nodes { get; set; }
+
+		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Auto"/> for the default </summary>
+		public ElasticNodePoolKind NodePool { get; set; }
+
+		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePool"/> is not set </summary>
+		public bool? Sniffing { get; set; }
+
+		/// <summary> The Elastic Cloud id. Needs <see cref="ApiKey"/> or <see cref="Username"/> and <see cref="Password"/> </summary>
+		public string? CloudId { get; set; }
+
+		/// <summary> An API key </summary>
+		public string? ApiKey { get; set; }
+
+		/// <summary> The user name for basic authentication </summary>
+		public string? Username { get; set; }
+
+		/// <summary> The password for basic authentication </summary>
+		public string? Password { get; set; }
+
+		/// <summary> The timeout of one request </summary>
+		public TimeSpan? RequestTimeout { get; set; }
+
+		/// <summary> The timeout of a ping </summary>
+		public TimeSpan? PingTimeout { get; set; }
+
+		/// <summary> How long a node stays out of rotation after it failed </summary>
+		public TimeSpan? DeadTimeout { get; set; }
+
+		/// <summary> The longest a node stays out of rotation </summary>
+		public TimeSpan? MaxDeadTimeout { get; set; }
+
+		/// <summary> The longest a request may keep retrying on other nodes </summary>
+		public TimeSpan? MaxRetryTimeout { get; set; }
+
+		/// <summary> How often the DNS entry of a node is refreshed </summary>
+		public TimeSpan? DnsRefreshTimeout { get; set; }
+
+		/// <summary> How long sniffed cluster information is trusted </summary>
+		public TimeSpan? SniffLifeSpan { get; set; }
+
+		/// <summary> The number of retries on other nodes </summary>
+		public int? MaximumRetries { get; set; }
+
+		/// <summary> The number of connections to a node </summary>
+		public int? ConnectionLimit { get; set; }
+
+		/// <summary> Whether to compress request bodies </summary>
+		public bool? EnableHttpCompression { get; set; }
+
+		/// <summary> Whether to skip the ping before a request to a node </summary>
+		public bool? DisablePing { get; set; }
+
+		/// <summary> Whether to leave out the client meta header </summary>
+		public bool? DisableMetaHeader { get; set; }
+
+		/// <summary> Whether to sniff the cluster before the first request </summary>
+		public bool? SniffOnStartup { get; set; }
+
+		/// <summary> Whether to sniff the cluster when a node fails </summary>
+		public bool? SniffOnConnectionFault { get; set; }
+
+		/// <summary> Turns on the debug mode of the transport </summary>
+		public bool EnableDebugMode { get; set; }
+
+		/// <summary> The SHA-256 fingerprint of the certificate the server has to present </summary>
+		public string? CertificateFingerprint { get; set; }
+
+		/// <summary> A proxy to connect through </summary>
+		public Uri? Proxy { get; set; }
+
+		/// <summary> The user name for <see cref="Proxy"/> </summary>
+		public string? ProxyUsername { get; set; }
+
+		/// <summary> The password for <see cref="Proxy"/> </summary>
+		public string? ProxyPassword { get; set; }
+
+		/// <summary> Replaces the request invoker of the transport </summary>
+		public IRequestInvoker? RequestInvoker { get; set; }
+
+		/// <summary>
+		/// Creates the node pool, or throws an <see cref="InvalidOperationException"/> when the settings contradict each other or lack
+		/// what the pool needs
+		/// </summary>
+		public NodePool CreateNodePool()
+		{
+			if (Uri != null && Nodes is { Length: > 0 })
+				throw new InvalidOperationException($"Both '{nameof(Uri)}' and '{nameof(Nodes)}' are set: use one of them");
+
+			var nodes = Uri != null ? [Uri] : Nodes ?? [];
+			var kind = NodePool;
+			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Auto && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
+				throw new InvalidOperationException($"'{nameof(Sniffing)}' cannot be combined with the node pool kind '{kind}'");
+
+			if (kind == ElasticNodePoolKind.Auto && nodes.Length == 0 && !string.IsNullOrEmpty(CloudId))
+				kind = ElasticNodePoolKind.Cloud;
+
+			if (nodes.Length == 0 && kind != ElasticNodePoolKind.Cloud)
+				return new SingleNodePool(new Uri("http://localhost:9200"));
+			if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes.Length == 1)
+				return new SingleNodePool(nodes[0]);
+
+			switch (kind)
+			{
+				case ElasticNodePoolKind.Auto:
+					return Sniffing == false ? new StaticNodePool(nodes) : new SniffingNodePool(nodes);
+				case ElasticNodePoolKind.Sniffing:
+					if (Sniffing == false)
+						throw new InvalidOperationException($"'{nameof(Sniffing)}' is false but the node pool kind is '{kind}'");
+					return new SniffingNodePool(nodes);
+				case ElasticNodePoolKind.Static:
+					if (Sniffing == true)
+						throw new InvalidOperationException($"'{nameof(Sniffing)}' is true but the node pool kind is '{kind}'");
+					return new StaticNodePool(nodes);
+				case ElasticNodePoolKind.Sticky:
+					return new StickyNodePool(nodes);
+				case ElasticNodePoolKind.Cloud:
+					if (string.IsNullOrEmpty(CloudId))
+						throw new InvalidOperationException($"Cloud {nameof(CloudNodePool)} requires '{nameof(CloudId)}' to be provided as well");
+					if (!string.IsNullOrEmpty(ApiKey))
+						return new CloudNodePool(CloudId!, new ApiKey(ApiKey!));
+					if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
+						return new CloudNodePool(CloudId!, new BasicAuthentication(Username!, Password!));
+					throw new InvalidOperationException(
+						$"Cloud requires either '{nameof(ApiKey)}' or '{nameof(Username)}' and '{nameof(Password)}'");
+				default:
+					throw new InvalidOperationException($"Unrecognised node pool kind '{kind}' specified in the configuration.");
+			}
+		}
+
+		/// <summary>
+		/// Creates the configuration of a transport. The caller owns it: disposing it disposes the node pool and the request invoker
+		/// </summary>
+		public TransportConfigurationDescriptor CreateConfiguration()
+		{
+			var pool = CreateNodePool();
+			var config = new TransportConfigurationDescriptor(pool, productRegistration: ElasticsearchProductRegistration.Default, invoker: RequestInvoker);
+
+			// a cloud pool carries its own credentials
+			if (pool is not CloudNodePool)
+			{
+				if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
+					config.Authentication(new BasicAuthentication(Username!, Password!));
+				else if (!string.IsNullOrEmpty(ApiKey))
+					config.Authentication(new ApiKey(ApiKey!));
+			}
+
+			if (OnNodeStateChanged != null)
+				config.OnNodeStateChanged(OnNodeStateChanged);
+			if (EnableDebugMode)
+				config.EnableDebugMode();
+			if (Proxy != null)
+			{
+				if (!string.IsNullOrEmpty(ProxyUsername) || !string.IsNullOrEmpty(ProxyPassword))
+					config.Proxy(Proxy, ProxyUsername ?? string.Empty, ProxyPassword ?? string.Empty);
+				else
+					config.Proxy(Proxy);
+			}
+			if (!string.IsNullOrEmpty(CertificateFingerprint))
+				config.CertificateFingerprint(CertificateFingerprint!);
+
+			if (RequestTimeout.HasValue)
+				config.RequestTimeout(RequestTimeout.Value);
+			if (PingTimeout.HasValue)
+				config.PingTimeout(PingTimeout.Value);
+			if (DeadTimeout.HasValue)
+				config.DeadTimeout(DeadTimeout.Value);
+			if (MaxDeadTimeout.HasValue)
+				config.MaxDeadTimeout(MaxDeadTimeout.Value);
+			if (MaxRetryTimeout.HasValue)
+				config.MaxRetryTimeout(MaxRetryTimeout.Value);
+			if (DnsRefreshTimeout.HasValue)
+				config.DnsRefreshTimeout(DnsRefreshTimeout.Value);
+			if (SniffLifeSpan.HasValue)
+				config.SniffLifeSpan(SniffLifeSpan.Value);
+			if (MaximumRetries.HasValue)
+				config.MaximumRetries(MaximumRetries.Value);
+			if (ConnectionLimit.HasValue)
+				config.ConnectionLimit(ConnectionLimit.Value);
+			if (EnableHttpCompression.HasValue)
+				config.EnableHttpCompression(EnableHttpCompression.Value);
+			if (DisablePing.HasValue)
+				config.DisablePing(DisablePing.Value);
+			if (DisableMetaHeader.HasValue)
+				config.DisableMetaHeader(DisableMetaHeader.Value);
+			if (SniffOnStartup.HasValue)
+				config.SniffOnStartup(SniffOnStartup.Value);
+			if (SniffOnConnectionFault.HasValue)
+				config.SniffOnConnectionFault(SniffOnConnectionFault.Value);
+
+			return config;
+		}
+	}
+}
