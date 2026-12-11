@@ -25,15 +25,16 @@ public class ChannelDeliveryProperties
 	// the first request of an event is followed by at most this many retries (BufferOptions.ExportMaxRetries)
 	private const int MaxRetries = 3;
 
-	private enum Answer { Ok, TooManyRequests, Unavailable, Throws }
+	private enum Answer { Ok, TooManyRequests, Unavailable, BadGateway, ServerError, ItemUnavailable, Throws }
 
 	private sealed record Scenario(int Events, Answer[] Script);
 
 	private static readonly Gen<Scenario> Scenarios = Gen.Select(Gen.Int[1, 4], Gen.Enum<Answer>().Array[0, 14], (events, script) => new Scenario(events, script));
 
 	/// <summary>
-	/// The rules, restated without the channel: a bulk answered with 429 or 503 is sent again up to <see cref="MaxRetries"/> times and
-	/// is lost when the last answer is still one of those; one that threw is lost at once; any other answer stores the event.
+	/// The rules, restated without the channel: a bulk answered with 429 or 503, or whose item says 503, is sent again up to
+	/// <see cref="MaxRetries"/> times and is lost when the last answer is still one of those. One that threw, or that the cluster
+	/// answered with 500 or 502 (it may have been processed: sending it again could index twice), is lost at once. Ok stores the event.
 	/// The cluster says Ok when its script is used up.
 	/// </summary>
 	private static (int bulks, int stored, int lost) Predict(Scenario s)
@@ -46,7 +47,7 @@ public class ChannelDeliveryProperties
 			{
 				var answer = Take();
 				if (answer == Answer.Ok) { stored++; break; }
-				if (answer == Answer.Throws || attempt == MaxRetries) { lost++; break; }
+				if (answer is Answer.Throws or Answer.BadGateway or Answer.ServerError || attempt == MaxRetries) { lost++; break; }
 			}
 		}
 		return (bulks, stored, lost);
@@ -115,6 +116,10 @@ public class ChannelDeliveryProperties
 		private readonly InMemoryRequestInvoker _ok = new(Encoding.UTF8.GetBytes(Ok), statusCode: 200);
 		private readonly InMemoryRequestInvoker _tooMany = new([], statusCode: 429);
 		private readonly InMemoryRequestInvoker _unavailable = new([], statusCode: 503);
+		private readonly InMemoryRequestInvoker _badGateway = new([], statusCode: 502);
+		private readonly InMemoryRequestInvoker _serverError = new([], statusCode: 500);
+		private readonly InMemoryRequestInvoker _itemUnavailable =
+			new(Encoding.UTF8.GetBytes("{\"errors\":true,\"items\":[{\"create\":{\"status\":503,\"error\":{\"type\":\"unavailable\",\"reason\":\"x\"}}}]}"), statusCode: 200);
 		private int _bulks;
 		private int _stored;
 
@@ -141,6 +146,9 @@ public class ChannelDeliveryProperties
 			{
 				case Answer.TooManyRequests: return _tooMany;
 				case Answer.Unavailable: return _unavailable;
+				case Answer.BadGateway: return _badGateway;
+				case Answer.ServerError: return _serverError;
+				case Answer.ItemUnavailable: return _itemUnavailable;
 				case Answer.Throws: throw new HttpRequestException("connection reset");
 				default:
 					Interlocked.Increment(ref _stored);
