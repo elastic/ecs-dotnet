@@ -46,7 +46,7 @@ namespace Elastic.CommonSchema.NLog
 			ProcessTitle = "${processinfo:MainWindowTitle:whenEmpty=${assembly-version:cached=true}}";
 			ProcessThreadId = "${threadid}";
 
-			HostName = "${hostname}";	// NLog 4.6
+			HostName = "${hostname}"; // NLog 4.6
 
 			ServerUser = "${environment-user}"; // NLog 4.6.4
 
@@ -262,7 +262,7 @@ namespace Elastic.CommonSchema.NLog
 		/// Optional action to enrich the constructed <see cref="EcsDocument">EcsDocument</see> before it is serialized
 		/// </summary>
 		/// <remarks>This is called last in the chain of enrichment functions</remarks>
-		public Action<EcsDocument,LogEventInfo> EnrichAction { get; set; }
+		public Action<EcsDocument, LogEventInfo> EnrichAction { get; set; }
 
 		/// <summary></summary>
 		[ArrayParameter(typeof(TargetPropertyWithContext), "tag")]
@@ -416,7 +416,7 @@ namespace Elastic.CommonSchema.NLog
 				}
 			}
 
-			return true;	// Not from Message-Template, then probably safe
+			return true; // Not from Message-Template, then probably safe
 		}
 
 		private Log GetLog(LogEventInfo logEventInfo)
@@ -624,7 +624,7 @@ namespace Elastic.CommonSchema.NLog
 			var serviceEnvironment = ServiceEnvironment?.Render(logEventInfo);
 
 			var previousService = _previousService ?? defaultService;
-			if ( (string.IsNullOrEmpty(serviceName) || serviceName == previousService?.Name)
+			if ((string.IsNullOrEmpty(serviceName) || serviceName == previousService?.Name)
 			  && (string.IsNullOrEmpty(serviceNodeName) || serviceNodeName == previousService?.NodeName)
 			  && (string.IsNullOrEmpty(serviceVersion) || serviceVersion == previousService?.Version)
 			  && (string.IsNullOrEmpty(serviceEnvironment) || serviceEnvironment == previousService?.Environment))
@@ -670,19 +670,22 @@ namespace Elastic.CommonSchema.NLog
 		private void SetApmTraceId(EcsDocument ecsDocument, LogEventInfo logEventInfo)
 		{
 			var traceId = ApmTraceId?.Render(logEventInfo);
-			if (!string.IsNullOrEmpty(traceId)) ecsDocument.TraceId = traceId;
+			if (!string.IsNullOrEmpty(traceId))
+				ecsDocument.TraceId = traceId;
 		}
 
 		private void SetApmTransactionId(EcsDocument ecsDocument, LogEventInfo logEventInfo)
 		{
 			var transactionId = ApmTransactionId?.Render(logEventInfo);
-			if (!string.IsNullOrEmpty(transactionId)) ecsDocument.TransactionId = transactionId;
+			if (!string.IsNullOrEmpty(transactionId))
+				ecsDocument.TransactionId = transactionId;
 		}
 
 		private void SetApmSpanId(EcsDocument ecsDocument, LogEventInfo logEventInfo)
 		{
 			var spanId = ApmSpanId?.Render(logEventInfo);
-			if (!string.IsNullOrEmpty(spanId)) ecsDocument.SpanId = spanId;
+			if (!string.IsNullOrEmpty(spanId))
+				ecsDocument.SpanId = spanId;
 		}
 
 		private Http GetHttp(LogEventInfo logEventInfo)

@@ -49,7 +49,8 @@ internal static partial class PropDispatch
 
 	private static bool TrySetLong<T>(T target, object value, Action<T, long> set)
 	{
-		if (!TrySetLong(value, out var b)) return false;
+		if (!TrySetLong(value, out var b))
+			return false;
 		set(target, b);
 		return true;
 	}
@@ -75,7 +76,8 @@ internal static partial class PropDispatch
 
 	private static bool TrySetInt<T>(T target, object value, Action<T, int> set)
 	{
-		if (!TrySetInt(value, out var b)) return false;
+		if (!TrySetInt(value, out var b))
+			return false;
 		set(target, b);
 		return true;
 	}
@@ -123,7 +125,8 @@ internal static partial class PropDispatch
 
 	private static bool TrySetFloat<T>(T target, object value, Action<T, float> set)
 	{
-		if (!TrySetFloat(value, out var b)) return false;
+		if (!TrySetFloat(value, out var b))
+			return false;
 		set(target, b);
 		return true;
 	}
@@ -146,14 +149,16 @@ internal static partial class PropDispatch
 
 	private static bool TrySetBool<T>(T target, object value, Action<T, bool> set)
 	{
-		if (!TrySetBool(value, out var b)) return false;
+		if (!TrySetBool(value, out var b))
+			return false;
 		set(target, b);
 		return true;
 	}
 
 	private static bool TrySetString<T>(T target, object value, Action<T, string> set)
 	{
-		if (!TrySetString(value, out var s) || s == null) return false;
+		if (!TrySetString(value, out var s) || s == null)
+			return false;
 		set(target, s);
 		return true;
 	}
@@ -170,7 +175,8 @@ internal static partial class PropDispatch
 
 	private static bool TrySetDateTimeOffset<T>(T target, object value, Action<T, DateTimeOffset> set)
 	{
-		if (!TrySetDateTimeOffset(value, out var d)) return false;
+		if (!TrySetDateTimeOffset(value, out var d))
+			return false;
 		set(target, d);
 		return true;
 
@@ -179,29 +185,38 @@ internal static partial class PropDispatch
 	private static bool TrySetDateTimeOffset(object value, out DateTimeOffset d)
 	{
 		d = default;
-		switch (value)
+		try
 		{
-			case long l:
-				d = DateTimeOffset.FromUnixTimeMilliseconds(l);
-				return true;
-			case int i:
-				d = DateTimeOffset.FromUnixTimeMilliseconds(i);
-				return true;
-			case DateTime dt:
-				d = new DateTimeOffset(dt);
-				return true;
-			case string s:
+			switch (value)
 			{
-				var formats = new[]
-				{
-					"yyyy-MM-ddTHH:mm:ss.FFFK",
-					"yyyy-MM-dd'T'HH:mm:ss.FFFK",
-					"yyyy-MM-dd'T'HH:mm:ss.ffffffK"
-				};
-				d = DateTimeOffset.ParseExact(s, formats, CultureInfo.InvariantCulture, DateTimeStyles.None);
-				return true;
+				case long l:
+					d = DateTimeOffset.FromUnixTimeMilliseconds(l);
+					return true;
+				case int i:
+					d = DateTimeOffset.FromUnixTimeMilliseconds(i);
+					return true;
+				case DateTime dt:
+					d = new DateTimeOffset(dt);
+					return true;
+				case string s:
+					{
+						var formats = new[]
+						{
+						"yyyy-MM-ddTHH:mm:ss.FFFK",
+						"yyyy-MM-dd'T'HH:mm:ss.FFFK",
+						"yyyy-MM-dd'T'HH:mm:ss.ffffffK"
+					};
+						return DateTimeOffset.TryParseExact(s, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+					}
+				default:
+					return false;
 			}
-			default: return false;
+		}
+		catch (ArgumentOutOfRangeException)
+		{
+			// a count of milliseconds, or a DateTime in a local offset, that is no date: the value is kept as it is, not lost with the event
+			d = default;
+			return false;
 		}
 	}
 

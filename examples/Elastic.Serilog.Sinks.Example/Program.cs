@@ -1,4 +1,8 @@
-﻿// See https://aka.ms/new-console-template for more information
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
+// See https://aka.ms/new-console-template for more information
 
 using Elastic.Apm;
 using Elastic.Apm.SerilogEnricher;
@@ -22,7 +26,7 @@ using Log = Serilog.Log;
 Elastic.Apm.Agent.Setup(new AgentComponents());
 
 // -- Start an Elasticsearch Instance --
-using var cluster = new EphemeralCluster("9.0.0");
+using var cluster = new EphemeralCluster("9.6.1");
 var client = CreateClient(cluster);
 //check if an instance is already running before starting
 if (!(await client.InfoAsync()).IsValidResponse)

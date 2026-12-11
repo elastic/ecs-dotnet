@@ -273,18 +273,24 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 	{
 		switch (reader.TokenType)
 		{
-			case JsonTokenType.String when reader.TryGetDateTime(out var date): return date;
-			case JsonTokenType.String: return reader.GetString();
-			case JsonTokenType.False: return false;
-			case JsonTokenType.True: return true;
-			case JsonTokenType.Null: return null;
+			case JsonTokenType.String when reader.TryGetDateTime(out var date):
+				return date;
+			case JsonTokenType.String:
+				return reader.GetString();
+			case JsonTokenType.False:
+				return false;
+			case JsonTokenType.True:
+				return true;
+			case JsonTokenType.Null:
+				return null;
 			case JsonTokenType.Number:
 				return reader.TryGetInt64(out var result) ? result : reader.TryGetDouble(out var d) ? d : reader.GetDecimal();
 			case JsonTokenType.StartObject:
 				return Read(ref reader, null, options);
 			case JsonTokenType.StartArray:
 				var list = new List<object?>();
-				while (reader.Read() && reader.TokenType != JsonTokenType.EndArray) list.Add(ExtractValue(ref reader, options));
+				while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+					list.Add(ExtractValue(ref reader, options));
 				return list;
 			case JsonTokenType.None:
 			case JsonTokenType.EndObject:

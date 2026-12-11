@@ -2,24 +2,20 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using System;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests
 {
 	public class LogLevelTests
 	{
-		public LogLevelTests(ITestOutputHelper output) => _output = output;
-
-		private readonly ITestOutputHelper _output;
-
-		[Fact] public void SerializesLogLevelAtRoot()
+		[Test] public void SerializesLogLevelAtRoot()
 		{
 			var b = new EcsDocument { Log = new Log { Level = "debug" } };
 
 			var serialized = b.Serialize();
-			_output.WriteLine(serialized);
+			Console.WriteLine(serialized);
 			serialized.Should().NotBeNullOrWhiteSpace();
 			serialized.Should().Be(@$"{{""log.level"":""debug"",""ecs.version"":""{EcsDocument.Version}""}}");
 
@@ -28,7 +24,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Log.Level.Should().Be("debug");
 		}
 
-		[Fact] public void DeserializesFromNestedLevel()
+		[Test] public void DeserializesFromNestedLevel()
 		{
 			var json = "{\"log\": { \"level\":\"DEBUG\"} }";
 
@@ -36,7 +32,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Log.Should().NotBeNull();
 			deserialized.Log.Level.Should().Be("DEBUG");
 		}
-		[Fact] public void DeserializesFromBoth()
+		[Test] public void DeserializesFromBoth()
 		{
 			var json = "{\"log.level\": \"INFO\", \"log\": { \"level\":\"DEBUG\"} }";
 
@@ -45,12 +41,12 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Log.Level.Should().Be("INFO");
 		}
 
-		[Fact] public void SerializesLogProperties()
+		[Test] public void SerializesLogProperties()
 		{
 			var b = new EcsDocument { Log = new Log { Level = "debug", Logger = "x"} };
 
 			var serialized = b.Serialize();
-			_output.WriteLine(serialized);
+			Console.WriteLine(serialized);
 			serialized.Should().NotBeNullOrWhiteSpace();
 			serialized.Should().Be(@$"{{""log.level"":""debug"",""ecs.version"":""{EcsDocument.Version}"",""log"":{{""logger"":""x""}}}}");
 
@@ -62,12 +58,12 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Ecs.Version.Should().Be(EcsDocument.Version);
 		}
 
-		[Fact] public void EcsVersionCanBeOverriden()
+		[Test] public void EcsVersionCanBeOverriden()
 		{
 			var b = new EcsDocument { Ecs = new Ecs { Version = "x"} };
 
 			var serialized = b.Serialize();
-			_output.WriteLine(serialized);
+			Console.WriteLine(serialized);
 			serialized.Should().NotBeNullOrWhiteSpace();
 			serialized.Should().Be(@$"{{""ecs.version"":""x""}}");
 

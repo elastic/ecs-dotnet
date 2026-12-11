@@ -9,7 +9,7 @@ namespace Elastic.CommonSchema.Serilog
 {
 	internal static class ScalarPropertyExtensions
 	{
-		public static bool TryGetScalarPropertyValue(this LogEvent e, string key, [NotNullWhen(true)]out ScalarValue? value)
+		public static bool TryGetScalarPropertyValue(this LogEvent e, string key, [NotNullWhen(true)] out ScalarValue? value)
 		{
 			if (!e.Properties.TryGetValue(key, out var scalarValue))
 			{
@@ -27,14 +27,15 @@ namespace Elastic.CommonSchema.Serilog
 			return true;
 		}
 
-		public static bool TryGetScalarString(this LogEvent e, string key, [NotNullWhen(true)]out string? value)
+		public static bool TryGetScalarString(this LogEvent e, string key, [NotNullWhen(true)] out string? value)
 		{
 			value = null;
 			if (!e.TryGetScalarPropertyValue(key, out var scalar) || scalar.Value == null)
 				return false;
 
 			value = scalar.Value.ToString();
-			if (!string.IsNullOrWhiteSpace(value)) return true;
+			if (!string.IsNullOrWhiteSpace(value))
+				return true;
 
 			value = null;
 			return false;

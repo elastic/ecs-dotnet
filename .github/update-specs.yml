@@ -54,4 +54,4 @@ targets:
     sourceid: spec.json
     scmid: githubConfig
     spec:
-      file: tests/Elastic.CommonSchema.Tests/Specs/spec.json
+      file: tests/Elastic.CommonSchema.Specs/spec.json

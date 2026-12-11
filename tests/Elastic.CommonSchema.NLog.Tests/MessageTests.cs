@@ -5,18 +5,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 using NLog;
-using Xunit.Abstractions;
 
 namespace Elastic.CommonSchema.NLog.Tests
 {
 	public class MessageTests : LogTestsBase
 	{
-		public MessageTests(ITestOutputHelper output) : base(output) { }
+		public MessageTests() : base() { }
 
-		[Fact]
+		[Test]
 		public void SeesMessage() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("My log message!");
@@ -30,7 +29,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			info.Message.Should().Be("My log message!");
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {ValueX} {SomeY} {NotX}", "X", 2.2, 42);
@@ -54,8 +53,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			y.Should().HaveValue().And.Be(2.2);
 		});
 
-
-		[Fact]
+		[Test]
 		public void SeesMessageWithSpecialDoubles() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {ValueX} {SomeY} {NotX}", double.NaN, double.NegativeInfinity, "X");
@@ -76,7 +74,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			y.Should().Be("-Infinity");
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithSafeProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {@SafeValue}", new NiceObject { ValueX = "X", SomeY = 2.2 });
@@ -94,7 +92,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			x.Should().NotBeNull().And.NotBeEmpty();
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithUnsafeProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {UnsafeValue}", new NiceObject{ ValueX = "X", SomeY = 2.2 });
@@ -122,7 +120,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			public override string ToString() => $"X={ValueX}";
 		}
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithStructuredProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {@SafeValue}", new NiceObject { ValueX = "X", SomeY = 2.2 });
@@ -140,7 +138,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			x.Should().NotBeNull().And.NotBeEmpty();
 		});
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithStructuredPropAsString() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {StructuredValue}", new NiceObject { ValueX = "X", SomeY = 2.2 });
@@ -160,7 +158,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			x.Should().NotBeNull().And.Be("X=X");
 		});
 
-		[Fact]
+		[Test]
 		public void SerializesKnownBadObject() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {@EvilValue}", new BadObject());
@@ -178,7 +176,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			x.Should().NotBeNull().And.NotBeEmpty();
 		});
 
-		[Fact]
+		[Test]
 		public void SerializesObjectThatThrowsOnGetter() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {@EvilValue}", new BadObject(true));
@@ -223,7 +221,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			// ReSharper restore UnusedMember.Local
 		}
 
-		[Fact]
+		[Test]
 		public void SeesMessageWithException() => TestLogger((logger, getLogEvents) =>
 		{
 			try
@@ -247,7 +245,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			info.Error.Type.Should().Be(typeof(ArgumentException).ToString());
 		});
 
-		[Fact]
+		[Test]
 		public void MetadataWithSameKeys() => TestLogger((logger, getLogEvents) =>
 		{
 			using (ScopeContext.PushProperty("DupKey", "Mdlc"))

@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System.Text;
 using NLog;
 using NLog.Config;
@@ -19,8 +23,10 @@ public class ApmSpanIdLayoutRenderer : LayoutRenderer
 	/// <inheritdoc cref="LayoutRenderer.Append"/>
 	protected override void Append(StringBuilder builder, LogEventInfo logEvent)
 	{
-		if (!Agent.IsConfigured) return;
-		if (!Agent.Config.Enabled) return;
+		if (!Agent.IsConfigured)
+			return;
+		if (!Agent.Config.Enabled)
+			return;
 		builder.Append(Agent.Tracer?.CurrentSpan?.Id);
 	}
 }

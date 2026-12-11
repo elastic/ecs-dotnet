@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -11,12 +15,13 @@ public partial class EcsDocument
 {
 	private static Service GetService(EcsDocumentCreationCache cache)
 	{
-		if (cache.Service is not null) return cache.Service;
+		if (cache.Service is not null)
+			return cache.Service;
 
 		var entryAssembly = GetEntryAssembly();
 		var serviceName = DiscoverDefaultServiceName(entryAssembly);
 		var serviceVersion = DiscoverServiceVersion(entryAssembly);
-		var service = new Service { Name = serviceName, Version = serviceVersion, Type = "dotnet"};
+		var service = new Service { Name = serviceName, Version = serviceVersion, Type = "dotnet" };
 		var resourceAttributes = cache.OTelResourceAttributes ?? new Dictionary<string, string>();
 		UpdateServiceWithEnvironmentConfig(service, resourceAttributes);
 		cache.Service = service;
@@ -78,7 +83,8 @@ public partial class EcsDocument
 			return entryAssembly;
 
 		var stackFrames = new StackTrace().GetFrames();
-		if (stackFrames == null) return null;
+		if (stackFrames == null)
+			return null;
 
 		var assemblies =
 			from frame in stackFrames
@@ -94,7 +100,8 @@ public partial class EcsDocument
 
 	internal static bool IsMsOrElastic(byte[]? array)
 	{
-		if (array == null) return false;
+		if (array == null)
+			return false;
 
 		var elasticApmToken = new byte[] { 174, 116, 0, 210, 193, 137, 207, 34 };
 		var mscorlibToken = new byte[] { 183, 122, 92, 86, 25, 52, 224, 137 };

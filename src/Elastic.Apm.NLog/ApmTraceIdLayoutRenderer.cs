@@ -23,8 +23,10 @@ public class ApmTraceIdLayoutRenderer : LayoutRenderer
 	/// <inheritdoc cref="LayoutRenderer.Append"/>
 	protected override void Append(StringBuilder builder, LogEventInfo logEvent)
 	{
-		if (!Agent.IsConfigured) return;
-		if (!Agent.Config.Enabled) return;
+		if (!Agent.IsConfigured)
+			return;
+		if (!Agent.Config.Enabled)
+			return;
 		builder.Append(Agent.Tracer?.CurrentTransaction?.TraceId);
 	}
 }

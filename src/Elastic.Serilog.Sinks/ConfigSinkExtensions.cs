@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System;
 using System.Collections.Generic;
 using System.Threading.Channels;
@@ -156,7 +160,7 @@ namespace Elastic.Serilog.Sinks
 			bool? includeActivity, bool? includeProcess, bool? includeUser, ICollection<string>? filterProperties
 		)
 		{
-			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
 			if (dataStream != null)
 			{
 				var tokens = dataStream.Split('-');
@@ -228,7 +232,7 @@ namespace Elastic.Serilog.Sinks
 		{
 			var transportConfig = TransportHelper.Cloud(cloudId, username, password);
 			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);

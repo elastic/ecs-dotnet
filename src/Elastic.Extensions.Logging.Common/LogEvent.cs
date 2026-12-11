@@ -26,13 +26,13 @@ namespace Elastic.Extensions.Logging
 		/// Custom field with the original template used to generate the message, with token placeholders
 		/// for inserted label values, e.g. "Unexpected error processing customer {CustomerId}."
 		/// </summary>
-		[JsonPropertyName(MessageTemplatePropertyName), DataMember(Name=MessageTemplatePropertyName)]
+		[JsonPropertyName(MessageTemplatePropertyName), DataMember(Name = MessageTemplatePropertyName)]
 		public string? MessageTemplate { get; set; }
 
 		/// <summary>
 		/// Custom field with an array of string formatted scope values, in the order added.
 		/// </summary>
-		[JsonPropertyName(ScopesPropertyName), DataMember(Name=ScopesPropertyName)]
+		[JsonPropertyName(ScopesPropertyName), DataMember(Name = ScopesPropertyName)]
 		public IList<string>? Scopes { get; set; }
 
 		/// <summary>
@@ -77,9 +77,10 @@ namespace Elastic.Extensions.Logging
 		/// <param name="write">An action taking a <c>property name</c> and <c>boxed value</c> to write to the output</param>
 		protected override void WriteAdditionalProperties(Action<string, object> write)
 		{
-			if (MessageTemplate != null) write(MessageTemplatePropertyName, MessageTemplate);
-			if (Scopes != null) write(ScopesPropertyName, Scopes);
+			if (MessageTemplate != null)
+				write(MessageTemplatePropertyName, MessageTemplate);
+			if (Scopes != null)
+				write(ScopesPropertyName, Scopes);
 		}
 	}
-
 }

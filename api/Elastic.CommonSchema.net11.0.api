@@ -1,0 +1,4905 @@
+assembly Elastic.CommonSchema
+using System: Action<,>, Exception, IFormatProvider, Type
+using struct System: DateTimeOffset, ReadOnlySpan<>
+using interface System: IEquatable<>
+using System.Buffers: IBufferWriter<>
+using System.Collections.Generic: Dictionary<,>, HashSet<>, IDictionary<,>, IReadOnlyDictionary<,>
+using System.Diagnostics.CodeAnalysis: DynamicallyAccessedMembersAttribute, UnconditionalSuppressMessageAttribute
+using System.IO: Stream
+using System.Runtime.Serialization: DataMemberAttribute
+using System.Text: StringBuilder
+using System.Text.Json: JsonNamingPolicy, JsonSerializerOptions, Utf8JsonWriter
+using struct System.Text.Json: Utf8JsonReader
+using System.Text.Json.Serialization: JsonConverter, JsonConverter<>, JsonConverterAttribute, JsonConverterFactory, JsonPropertyNameAttribute, JsonSerializableAttribute, JsonSerializerContext, JsonSourceGenerationOptionsAttribute
+using System.Text.Json.Serialization.Metadata: JsonTypeInfo, JsonTypeInfo<>
+using interface System.Text.Json.Serialization.Metadata: IJsonTypeInfoResolver
+using struct System.Threading: CancellationToken
+using System.Threading.Tasks: Task
+using struct System.Threading.Tasks: ValueTask<>
+
+namespace Elastic.CommonSchema
+  class Agent : AgentFieldSet
+    Agent()
+
+  abstract class AgentFieldSet
+    protected AgentFieldSet()
+    [DataMember(Name = "build.original")]
+    [JsonPropertyName("build.original")]
+    string? BuildOriginal { get; set; }
+    [DataMember(Name = "ephemeral_id")]
+    [JsonPropertyName("ephemeral_id")]
+    string? EphemeralId { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class As : AsFieldSet
+    As()
+
+  abstract class AsFieldSet
+    protected AsFieldSet()
+    [DataMember(Name = "number")]
+    [JsonPropertyName("number")]
+    long? Number { get; set; }
+    [DataMember(Name = "organization.name")]
+    [JsonPropertyName("organization.name")]
+    string? OrganizationName { get; set; }
+
+  abstract class BaseFieldSet
+    protected BaseFieldSet()
+    [DataMember(Name = "labels")]
+    [JsonPropertyName("labels")]
+    Labels? Labels { get; set; }
+    [DataMember(Name = "message")]
+    [JsonPropertyName("message")]
+    string? Message { get; set; }
+    [DataMember(Name = "span.id")]
+    [JsonPropertyName("span.id")]
+    string? SpanId { get; set; }
+    [DataMember(Name = "tags")]
+    [JsonPropertyName("tags")]
+    string[]? Tags { get; set; }
+    [DataMember(Name = "@timestamp")]
+    [JsonPropertyName("@timestamp")]
+    DateTimeOffset? Timestamp { get; set; }
+    [DataMember(Name = "trace.id")]
+    [JsonPropertyName("trace.id")]
+    string? TraceId { get; set; }
+    [DataMember(Name = "transaction.id")]
+    [JsonPropertyName("transaction.id")]
+    string? TransactionId { get; set; }
+
+  class Client : ClientFieldSet, IAs, IGeo, IUser
+    Client()
+    [DataMember(Name = "as")]
+    [JsonPropertyName("as")]
+    As? As { get; set; }
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    User? User { get; set; }
+
+  abstract class ClientFieldSet
+    protected ClientFieldSet()
+    [DataMember(Name = "address")]
+    [JsonPropertyName("address")]
+    string? Address { get; set; }
+    [DataMember(Name = "bytes")]
+    [JsonPropertyName("bytes")]
+    long? Bytes { get; set; }
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string? Ip { get; set; }
+    [DataMember(Name = "mac")]
+    [JsonPropertyName("mac")]
+    string? Mac { get; set; }
+    [DataMember(Name = "nat.ip")]
+    [JsonPropertyName("nat.ip")]
+    string? NatIp { get; set; }
+    [DataMember(Name = "nat.port")]
+    [JsonPropertyName("nat.port")]
+    long? NatPort { get; set; }
+    [DataMember(Name = "packets")]
+    [JsonPropertyName("packets")]
+    long? Packets { get; set; }
+    [DataMember(Name = "port")]
+    [JsonPropertyName("port")]
+    long? Port { get; set; }
+    [DataMember(Name = "registered_domain")]
+    [JsonPropertyName("registered_domain")]
+    string? RegisteredDomain { get; set; }
+    [DataMember(Name = "subdomain")]
+    [JsonPropertyName("subdomain")]
+    string? Subdomain { get; set; }
+    [DataMember(Name = "top_level_domain")]
+    [JsonPropertyName("top_level_domain")]
+    string? TopLevelDomain { get; set; }
+
+  class Cloud : CloudFieldSet, IEntity, ICloudOrigin, ICloudTarget
+    Cloud()
+    [DataMember(Name = "entity")]
+    [JsonPropertyName("entity")]
+    Entity? Entity { get; set; }
+    [DataMember(Name = "origin")]
+    [JsonPropertyName("origin")]
+    CloudOrigin? Origin { get; set; }
+    [DataMember(Name = "target")]
+    [JsonPropertyName("target")]
+    CloudTarget? Target { get; set; }
+
+  abstract class CloudFieldSet
+    protected CloudFieldSet()
+    [DataMember(Name = "account.id")]
+    [JsonPropertyName("account.id")]
+    string? AccountId { get; set; }
+    [DataMember(Name = "account.name")]
+    [JsonPropertyName("account.name")]
+    string? AccountName { get; set; }
+    [DataMember(Name = "availability_zone")]
+    [JsonPropertyName("availability_zone")]
+    string? AvailabilityZone { get; set; }
+    [DataMember(Name = "instance.id")]
+    [JsonPropertyName("instance.id")]
+    string? InstanceId { get; set; }
+    [DataMember(Name = "instance.name")]
+    [JsonPropertyName("instance.name")]
+    string? InstanceName { get; set; }
+    [DataMember(Name = "machine.type")]
+    [JsonPropertyName("machine.type")]
+    string? MachineType { get; set; }
+    [DataMember(Name = "project.id")]
+    [JsonPropertyName("project.id")]
+    string? ProjectId { get; set; }
+    [DataMember(Name = "project.name")]
+    [JsonPropertyName("project.name")]
+    string? ProjectName { get; set; }
+    [DataMember(Name = "provider")]
+    [JsonPropertyName("provider")]
+    string? Provider { get; set; }
+    [DataMember(Name = "region")]
+    [JsonPropertyName("region")]
+    string? Region { get; set; }
+    [DataMember(Name = "service.name")]
+    [JsonPropertyName("service.name")]
+    string? ServiceName { get; set; }
+
+  class CloudOrigin : CloudFieldSet
+    CloudOrigin()
+
+  class CloudTarget : CloudFieldSet
+    CloudTarget()
+
+  class CodeSignature : CodeSignatureFieldSet
+    CodeSignature()
+
+  abstract class CodeSignatureFieldSet
+    protected CodeSignatureFieldSet()
+    [DataMember(Name = "digest_algorithm")]
+    [JsonPropertyName("digest_algorithm")]
+    string? DigestAlgorithm { get; set; }
+    [DataMember(Name = "exists")]
+    [JsonPropertyName("exists")]
+    bool? Exists { get; set; }
+    [DataMember(Name = "flags")]
+    [JsonPropertyName("flags")]
+    string? Flags { get; set; }
+    [DataMember(Name = "signing_id")]
+    [JsonPropertyName("signing_id")]
+    string? SigningId { get; set; }
+    [DataMember(Name = "status")]
+    [JsonPropertyName("status")]
+    string? Status { get; set; }
+    [DataMember(Name = "subject_name")]
+    [JsonPropertyName("subject_name")]
+    string? SubjectName { get; set; }
+    [DataMember(Name = "team_id")]
+    [JsonPropertyName("team_id")]
+    string? TeamId { get; set; }
+    [DataMember(Name = "thumbprint_sha256")]
+    [JsonPropertyName("thumbprint_sha256")]
+    string? ThumbprintSha256 { get; set; }
+    [DataMember(Name = "timestamp")]
+    [JsonPropertyName("timestamp")]
+    DateTimeOffset? Timestamp { get; set; }
+    [DataMember(Name = "trusted")]
+    [JsonPropertyName("trusted")]
+    bool? Trusted { get; set; }
+    [DataMember(Name = "valid")]
+    [JsonPropertyName("valid")]
+    bool? Valid { get; set; }
+
+  class Container : ContainerFieldSet
+    Container()
+
+  abstract class ContainerFieldSet
+    protected ContainerFieldSet()
+    [DataMember(Name = "cpu.usage")]
+    [JsonPropertyName("cpu.usage")]
+    float? CpuUsage { get; set; }
+    [DataMember(Name = "disk.read.bytes")]
+    [JsonPropertyName("disk.read.bytes")]
+    long? DiskReadBytes { get; set; }
+    [DataMember(Name = "disk.write.bytes")]
+    [JsonPropertyName("disk.write.bytes")]
+    long? DiskWriteBytes { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "image.hash.all")]
+    [JsonPropertyName("image.hash.all")]
+    string[]? ImageHashAll { get; set; }
+    [DataMember(Name = "image.name")]
+    [JsonPropertyName("image.name")]
+    string? ImageName { get; set; }
+    [DataMember(Name = "image.tag")]
+    [JsonPropertyName("image.tag")]
+    string[]? ImageTag { get; set; }
+    [DataMember(Name = "labels")]
+    [JsonPropertyName("labels")]
+    ContainerLabels? Labels { get; set; }
+    [DataMember(Name = "memory.usage")]
+    [JsonPropertyName("memory.usage")]
+    float? MemoryUsage { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "network.egress.bytes")]
+    [JsonPropertyName("network.egress.bytes")]
+    long? NetworkEgressBytes { get; set; }
+    [DataMember(Name = "network.ingress.bytes")]
+    [JsonPropertyName("network.ingress.bytes")]
+    long? NetworkIngressBytes { get; set; }
+    [DataMember(Name = "runtime")]
+    [JsonPropertyName("runtime")]
+    string? Runtime { get; set; }
+    [DataMember(Name = "security_context.privileged")]
+    [JsonPropertyName("security_context.privileged")]
+    bool? SecurityContextPrivileged { get; set; }
+
+  class ContainerLabels : Dictionary<string, string>
+    ContainerLabels()
+
+  class DataStream : DataStreamFieldSet
+    DataStream()
+
+  abstract class DataStreamFieldSet
+    protected DataStreamFieldSet()
+    [DataMember(Name = "dataset")]
+    [JsonPropertyName("dataset")]
+    string? Dataset { get; set; }
+    [DataMember(Name = "namespace")]
+    [JsonPropertyName("namespace")]
+    string? Namespace { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  class Destination : DestinationFieldSet, IAs, IGeo, IUser
+    Destination()
+    [DataMember(Name = "as")]
+    [JsonPropertyName("as")]
+    As? As { get; set; }
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    User? User { get; set; }
+
+  abstract class DestinationFieldSet
+    protected DestinationFieldSet()
+    [DataMember(Name = "address")]
+    [JsonPropertyName("address")]
+    string? Address { get; set; }
+    [DataMember(Name = "bytes")]
+    [JsonPropertyName("bytes")]
+    long? Bytes { get; set; }
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string? Ip { get; set; }
+    [DataMember(Name = "mac")]
+    [JsonPropertyName("mac")]
+    string? Mac { get; set; }
+    [DataMember(Name = "nat.ip")]
+    [JsonPropertyName("nat.ip")]
+    string? NatIp { get; set; }
+    [DataMember(Name = "nat.port")]
+    [JsonPropertyName("nat.port")]
+    long? NatPort { get; set; }
+    [DataMember(Name = "packets")]
+    [JsonPropertyName("packets")]
+    long? Packets { get; set; }
+    [DataMember(Name = "port")]
+    [JsonPropertyName("port")]
+    long? Port { get; set; }
+    [DataMember(Name = "registered_domain")]
+    [JsonPropertyName("registered_domain")]
+    string? RegisteredDomain { get; set; }
+    [DataMember(Name = "subdomain")]
+    [JsonPropertyName("subdomain")]
+    string? Subdomain { get; set; }
+    [DataMember(Name = "top_level_domain")]
+    [JsonPropertyName("top_level_domain")]
+    string? TopLevelDomain { get; set; }
+
+  class Device : DeviceFieldSet
+    Device()
+
+  abstract class DeviceFieldSet
+    protected DeviceFieldSet()
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "manufacturer")]
+    [JsonPropertyName("manufacturer")]
+    string? Manufacturer { get; set; }
+    [DataMember(Name = "model.identifier")]
+    [JsonPropertyName("model.identifier")]
+    string? ModelIdentifier { get; set; }
+    [DataMember(Name = "model.name")]
+    [JsonPropertyName("model.name")]
+    string? ModelName { get; set; }
+    [DataMember(Name = "product.id")]
+    [JsonPropertyName("product.id")]
+    string? ProductId { get; set; }
+    [DataMember(Name = "product.name")]
+    [JsonPropertyName("product.name")]
+    string? ProductName { get; set; }
+    [DataMember(Name = "serial_number")]
+    [JsonPropertyName("serial_number")]
+    string? SerialNumber { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "vendor.id")]
+    [JsonPropertyName("vendor.id")]
+    string? VendorId { get; set; }
+    [DataMember(Name = "vendor.name")]
+    [JsonPropertyName("vendor.name")]
+    string? VendorName { get; set; }
+
+  class Dll : DllFieldSet, IHash, IPe, ICodeSignature
+    Dll()
+    [DataMember(Name = "code_signature")]
+    [JsonPropertyName("code_signature")]
+    CodeSignature? CodeSignature { get; set; }
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    Hash? Hash { get; set; }
+    [DataMember(Name = "pe")]
+    [JsonPropertyName("pe")]
+    Pe? Pe { get; set; }
+
+  abstract class DllFieldSet
+    protected DllFieldSet()
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "origin_referrer_url")]
+    [JsonPropertyName("origin_referrer_url")]
+    string? OriginReferrerUrl { get; set; }
+    [DataMember(Name = "origin_url")]
+    [JsonPropertyName("origin_url")]
+    string? OriginUrl { get; set; }
+    [DataMember(Name = "path")]
+    [JsonPropertyName("path")]
+    string? Path { get; set; }
+
+  class Dns : DnsFieldSet
+    Dns()
+
+  class DnsAnswers
+    DnsAnswers()
+    [DataMember(Name = "class")]
+    [JsonPropertyName("class")]
+    string? Class { get; set; }
+    [DataMember(Name = "data")]
+    [JsonPropertyName("data")]
+    string? Data { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "ttl")]
+    [JsonPropertyName("ttl")]
+    long? Ttl { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  abstract class DnsFieldSet
+    protected DnsFieldSet()
+    [DataMember(Name = "answers")]
+    [JsonPropertyName("answers")]
+    DnsAnswers[]? Answers { get; set; }
+    [DataMember(Name = "header_flags")]
+    [JsonPropertyName("header_flags")]
+    string[]? HeaderFlags { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "op_code")]
+    [JsonPropertyName("op_code")]
+    string? OpCode { get; set; }
+    [DataMember(Name = "question.class")]
+    [JsonPropertyName("question.class")]
+    string? QuestionClass { get; set; }
+    [DataMember(Name = "question.name")]
+    [JsonPropertyName("question.name")]
+    string? QuestionName { get; set; }
+    [DataMember(Name = "question.registered_domain")]
+    [JsonPropertyName("question.registered_domain")]
+    string? QuestionRegisteredDomain { get; set; }
+    [DataMember(Name = "question.subdomain")]
+    [JsonPropertyName("question.subdomain")]
+    string? QuestionSubdomain { get; set; }
+    [DataMember(Name = "question.top_level_domain")]
+    [JsonPropertyName("question.top_level_domain")]
+    string? QuestionTopLevelDomain { get; set; }
+    [DataMember(Name = "question.type")]
+    [JsonPropertyName("question.type")]
+    string? QuestionType { get; set; }
+    [DataMember(Name = "resolved_ip")]
+    [JsonPropertyName("resolved_ip")]
+    string[]? ResolvedIp { get; set; }
+    [DataMember(Name = "response_code")]
+    [JsonPropertyName("response_code")]
+    string? ResponseCode { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.EcsEntityJsonConverter))]
+  class Ecs : EcsFieldSet
+    Ecs()
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.EcsDocumentJsonConverterFactory))]
+  class EcsDocument : BaseFieldSet, IAs, ICodeSignature, IElf, IEntity, IGeo, IGroup, IHash, IMacho, IOs, IPe, IRisk, IUser, IVlan, IX509
+    EcsDocument()
+    [DataMember(Name = "agent")]
+    [JsonPropertyName("agent")]
+    Agent? Agent { get; set; }
+    [DataMember(Name = "as")]
+    [JsonPropertyName("as")]
+    As? As { get; set; }
+    [DataMember(Name = "client")]
+    [JsonPropertyName("client")]
+    Client? Client { get; set; }
+    [DataMember(Name = "cloud")]
+    [JsonPropertyName("cloud")]
+    Cloud? Cloud { get; set; }
+    [DataMember(Name = "code_signature")]
+    [JsonPropertyName("code_signature")]
+    CodeSignature? CodeSignature { get; set; }
+    [DataMember(Name = "container")]
+    [JsonPropertyName("container")]
+    Container? Container { get; set; }
+    [DataMember(Name = "data_stream")]
+    [JsonPropertyName("data_stream")]
+    DataStream? DataStream { get; set; }
+    [DataMember(Name = "destination")]
+    [JsonPropertyName("destination")]
+    Destination? Destination { get; set; }
+    [DataMember(Name = "device")]
+    [JsonPropertyName("device")]
+    Device? Device { get; set; }
+    [DataMember(Name = "dll")]
+    [JsonPropertyName("dll")]
+    Dll? Dll { get; set; }
+    [DataMember(Name = "dns")]
+    [JsonPropertyName("dns")]
+    Dns? Dns { get; set; }
+    [DataMember(Name = "ecs")]
+    [JsonPropertyName("ecs")]
+    Ecs? Ecs { get; set; }
+    [DataMember(Name = "elf")]
+    [JsonPropertyName("elf")]
+    Elf? Elf { get; set; }
+    [DataMember(Name = "email")]
+    [JsonPropertyName("email")]
+    Email? Email { get; set; }
+    [DataMember(Name = "entity")]
+    [JsonPropertyName("entity")]
+    Entity? Entity { get; set; }
+    [DataMember(Name = "error")]
+    [JsonPropertyName("error")]
+    Error? Error { get; set; }
+    [DataMember(Name = "event")]
+    [JsonPropertyName("event")]
+    Event? Event { get; set; }
+    [DataMember(Name = "faas")]
+    [JsonPropertyName("faas")]
+    Faas? Faas { get; set; }
+    [DataMember(Name = "file")]
+    [JsonPropertyName("file")]
+    File? File { get; set; }
+    [DataMember(Name = "gen_ai")]
+    [JsonPropertyName("gen_ai")]
+    GenAi? GenAi { get; set; }
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "group")]
+    [JsonPropertyName("group")]
+    Group? Group { get; set; }
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    Hash? Hash { get; set; }
+    [DataMember(Name = "host")]
+    [JsonPropertyName("host")]
+    Host? Host { get; set; }
+    [DataMember(Name = "http")]
+    [JsonPropertyName("http")]
+    Http? Http { get; set; }
+    [DataMember(Name = "interface")]
+    [JsonPropertyName("interface")]
+    Interface? Interface { get; set; }
+    [DataMember(Name = "log")]
+    [JsonPropertyName("log")]
+    Log? Log { get; set; }
+    [DataMember(Name = "macho")]
+    [JsonPropertyName("macho")]
+    Macho? Macho { get; set; }
+    [DataMember(Name = "metadata")]
+    [JsonConverter(typeof(Elastic.CommonSchema.Serialization.MetadataDictionaryConverter))]
+    [JsonPropertyName("metadata")]
+    MetadataDictionary? Metadata { get; set; }
+    [DataMember(Name = "network")]
+    [JsonPropertyName("network")]
+    Network? Network { get; set; }
+    [DataMember(Name = "observer")]
+    [JsonPropertyName("observer")]
+    Observer? Observer { get; set; }
+    [DataMember(Name = "orchestrator")]
+    [JsonPropertyName("orchestrator")]
+    Orchestrator? Orchestrator { get; set; }
+    [DataMember(Name = "organization")]
+    [JsonPropertyName("organization")]
+    Organization? Organization { get; set; }
+    [DataMember(Name = "os")]
+    [JsonPropertyName("os")]
+    Os? Os { get; set; }
+    [DataMember(Name = "package")]
+    [JsonPropertyName("package")]
+    Package? Package { get; set; }
+    [DataMember(Name = "pe")]
+    [JsonPropertyName("pe")]
+    Pe? Pe { get; set; }
+    [DataMember(Name = "process")]
+    [JsonPropertyName("process")]
+    Process? Process { get; set; }
+    [DataMember(Name = "registry")]
+    [JsonPropertyName("registry")]
+    Registry? Registry { get; set; }
+    [DataMember(Name = "related")]
+    [JsonPropertyName("related")]
+    Related? Related { get; set; }
+    [DataMember(Name = "risk")]
+    [JsonPropertyName("risk")]
+    Risk? Risk { get; set; }
+    [DataMember(Name = "rule")]
+    [JsonPropertyName("rule")]
+    Rule? Rule { get; set; }
+    [DataMember(Name = "server")]
+    [JsonPropertyName("server")]
+    Server? Server { get; set; }
+    [DataMember(Name = "service")]
+    [JsonPropertyName("service")]
+    Service? Service { get; set; }
+    [DataMember(Name = "source")]
+    [JsonPropertyName("source")]
+    Source? Source { get; set; }
+    [DataMember(Name = "threat")]
+    [JsonPropertyName("threat")]
+    Threat? Threat { get; set; }
+    [DataMember(Name = "tls")]
+    [JsonPropertyName("tls")]
+    Tls? Tls { get; set; }
+    [DataMember(Name = "url")]
+    [JsonPropertyName("url")]
+    Url? Url { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    User? User { get; set; }
+    [DataMember(Name = "user_agent")]
+    [JsonPropertyName("user_agent")]
+    UserAgent? UserAgent { get; set; }
+    static string Version { get; }
+    [DataMember(Name = "vlan")]
+    [JsonPropertyName("vlan")]
+    Vlan? Vlan { get; set; }
+    [DataMember(Name = "volume")]
+    [JsonPropertyName("volume")]
+    Volume? Volume { get; set; }
+    [DataMember(Name = "vulnerability")]
+    [JsonPropertyName("vulnerability")]
+    Vulnerability? Vulnerability { get; set; }
+    [DataMember(Name = "x509")]
+    [JsonPropertyName("x509")]
+    X509? X509 { get; set; }
+    void AssignField(string path, object value)
+    static Agent CreateAgent(Type typeFromAgentLibrary)
+    static TEcsDocument CreateNewWithDefaults<TEcsDocument>(DateTimeOffset? timestamp = default, Exception? exception = null, IEcsDocumentCreationOptions? options = null, EcsDocumentCreationCache? initialCache = null) where TEcsDocument : EcsDocument, new()
+    static EcsDocument? Deserialize(Stream stream)
+    static EcsDocument? Deserialize(ReadOnlySpan<byte> json)
+    static EcsDocument? Deserialize(string json)
+    static ValueTask<EcsDocument?> DeserializeAsync(Stream stream, CancellationToken ctx = default)
+    protected internal virtual bool ReceiveProperty(string propertyName, object value)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    string Serialize()
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    void Serialize(IBufferWriter<byte> buffer)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    void Serialize(Stream stream)
+    StringBuilder Serialize(StringBuilder stringBuilder)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    Task SerializeAsync(Stream stream, CancellationToken ctx = default)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    byte[] SerializeToUtf8Bytes()
+    protected internal virtual bool TryRead(string propertyName, out Type? type)
+    protected internal virtual void WriteAdditionalProperties(Action<string, object> write)
+
+  sealed class EcsDocumentCreationCache
+    EcsDocumentCreationCache()
+    Ecs Ecs { get; }
+    Host? Host { get; set; }
+    IDictionary<string, string>? OTelResourceAttributes { get; set; }
+    Process? Process { get; set; }
+    Service? Service { get; set; }
+
+  abstract class EcsFieldSet
+    protected EcsFieldSet()
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class Elf : ElfFieldSet
+    Elf()
+
+  abstract class ElfFieldSet
+    protected ElfFieldSet()
+    [DataMember(Name = "architecture")]
+    [JsonPropertyName("architecture")]
+    string? Architecture { get; set; }
+    [DataMember(Name = "byte_order")]
+    [JsonPropertyName("byte_order")]
+    string? ByteOrder { get; set; }
+    [DataMember(Name = "cpu_type")]
+    [JsonPropertyName("cpu_type")]
+    string? CpuType { get; set; }
+    [DataMember(Name = "creation_date")]
+    [JsonPropertyName("creation_date")]
+    DateTimeOffset? CreationDate { get; set; }
+    [DataMember(Name = "exports")]
+    [JsonPropertyName("exports")]
+    string[]? Exports { get; set; }
+    [DataMember(Name = "go_import_hash")]
+    [JsonPropertyName("go_import_hash")]
+    string? GoImportHash { get; set; }
+    [DataMember(Name = "go_imports")]
+    [JsonPropertyName("go_imports")]
+    string? GoImports { get; set; }
+    [DataMember(Name = "go_imports_names_entropy")]
+    [JsonPropertyName("go_imports_names_entropy")]
+    long? GoImportsNamesEntropy { get; set; }
+    [DataMember(Name = "go_imports_names_var_entropy")]
+    [JsonPropertyName("go_imports_names_var_entropy")]
+    long? GoImportsNamesVarEntropy { get; set; }
+    [DataMember(Name = "go_stripped")]
+    [JsonPropertyName("go_stripped")]
+    bool? GoStripped { get; set; }
+    [DataMember(Name = "header.abi_version")]
+    [JsonPropertyName("header.abi_version")]
+    string? HeaderAbiVersion { get; set; }
+    [DataMember(Name = "header.class")]
+    [JsonPropertyName("header.class")]
+    string? HeaderClass { get; set; }
+    [DataMember(Name = "header.data")]
+    [JsonPropertyName("header.data")]
+    string? HeaderData { get; set; }
+    [DataMember(Name = "header.entrypoint")]
+    [JsonPropertyName("header.entrypoint")]
+    long? HeaderEntrypoint { get; set; }
+    [DataMember(Name = "header.object_version")]
+    [JsonPropertyName("header.object_version")]
+    string? HeaderObjectVersion { get; set; }
+    [DataMember(Name = "header.os_abi")]
+    [JsonPropertyName("header.os_abi")]
+    string? HeaderOsAbi { get; set; }
+    [DataMember(Name = "header.type")]
+    [JsonPropertyName("header.type")]
+    string? HeaderType { get; set; }
+    [DataMember(Name = "header.version")]
+    [JsonPropertyName("header.version")]
+    string? HeaderVersion { get; set; }
+    [DataMember(Name = "import_hash")]
+    [JsonPropertyName("import_hash")]
+    string? ImportHash { get; set; }
+    [DataMember(Name = "imports")]
+    [JsonPropertyName("imports")]
+    string[]? Imports { get; set; }
+    [DataMember(Name = "imports_names_entropy")]
+    [JsonPropertyName("imports_names_entropy")]
+    long? ImportsNamesEntropy { get; set; }
+    [DataMember(Name = "imports_names_var_entropy")]
+    [JsonPropertyName("imports_names_var_entropy")]
+    long? ImportsNamesVarEntropy { get; set; }
+    [DataMember(Name = "sections")]
+    [JsonPropertyName("sections")]
+    ElfSections[]? Sections { get; set; }
+    [DataMember(Name = "segments")]
+    [JsonPropertyName("segments")]
+    ElfSegments[]? Segments { get; set; }
+    [DataMember(Name = "shared_libraries")]
+    [JsonPropertyName("shared_libraries")]
+    string[]? SharedLibraries { get; set; }
+    [DataMember(Name = "telfhash")]
+    [JsonPropertyName("telfhash")]
+    string? Telfhash { get; set; }
+
+  class ElfSections
+    ElfSections()
+    [DataMember(Name = "chi2")]
+    [JsonPropertyName("chi2")]
+    long? Chi2 { get; set; }
+    [DataMember(Name = "entropy")]
+    [JsonPropertyName("entropy")]
+    long? Entropy { get; set; }
+    [DataMember(Name = "flags")]
+    [JsonPropertyName("flags")]
+    string? Flags { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "physical_offset")]
+    [JsonPropertyName("physical_offset")]
+    string? PhysicalOffset { get; set; }
+    [DataMember(Name = "physical_size")]
+    [JsonPropertyName("physical_size")]
+    long? PhysicalSize { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "var_entropy")]
+    [JsonPropertyName("var_entropy")]
+    long? VarEntropy { get; set; }
+    [DataMember(Name = "virtual_address")]
+    [JsonPropertyName("virtual_address")]
+    long? VirtualAddress { get; set; }
+    [DataMember(Name = "virtual_size")]
+    [JsonPropertyName("virtual_size")]
+    long? VirtualSize { get; set; }
+
+  class ElfSegments
+    ElfSegments()
+    [DataMember(Name = "sections")]
+    [JsonPropertyName("sections")]
+    string? Sections { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  class Email : EmailFieldSet
+    Email()
+
+  class EmailAttachments
+    EmailAttachments()
+    [DataMember(Name = "file.extension")]
+    [JsonPropertyName("file.extension")]
+    string? FileExtension { get; set; }
+    [DataMember(Name = "file.hash")]
+    [JsonPropertyName("file.hash")]
+    Hash? FileHash { get; set; }
+    [DataMember(Name = "file.mime_type")]
+    [JsonPropertyName("file.mime_type")]
+    string? FileMimeType { get; set; }
+    [DataMember(Name = "file.name")]
+    [JsonPropertyName("file.name")]
+    string? FileName { get; set; }
+    [DataMember(Name = "file.size")]
+    [JsonPropertyName("file.size")]
+    long? FileSize { get; set; }
+
+  abstract class EmailFieldSet
+    protected EmailFieldSet()
+    [DataMember(Name = "attachments")]
+    [JsonPropertyName("attachments")]
+    EmailAttachments[]? Attachments { get; set; }
+    [DataMember(Name = "bcc.address")]
+    [JsonPropertyName("bcc.address")]
+    string[]? BccAddress { get; set; }
+    [DataMember(Name = "cc.address")]
+    [JsonPropertyName("cc.address")]
+    string[]? CcAddress { get; set; }
+    [DataMember(Name = "content_type")]
+    [JsonPropertyName("content_type")]
+    string? ContentType { get; set; }
+    [DataMember(Name = "delivery_timestamp")]
+    [JsonPropertyName("delivery_timestamp")]
+    DateTimeOffset? DeliveryTimestamp { get; set; }
+    [DataMember(Name = "direction")]
+    [JsonPropertyName("direction")]
+    string? Direction { get; set; }
+    [DataMember(Name = "from.address")]
+    [JsonPropertyName("from.address")]
+    string[]? FromAddress { get; set; }
+    [DataMember(Name = "local_id")]
+    [JsonPropertyName("local_id")]
+    string? LocalId { get; set; }
+    [DataMember(Name = "message_id")]
+    [JsonPropertyName("message_id")]
+    string? MessageId { get; set; }
+    [DataMember(Name = "origination_timestamp")]
+    [JsonPropertyName("origination_timestamp")]
+    DateTimeOffset? OriginationTimestamp { get; set; }
+    [DataMember(Name = "reply_to.address")]
+    [JsonPropertyName("reply_to.address")]
+    string[]? ReplyToAddress { get; set; }
+    [DataMember(Name = "sender.address")]
+    [JsonPropertyName("sender.address")]
+    string? SenderAddress { get; set; }
+    [DataMember(Name = "subject")]
+    [JsonPropertyName("subject")]
+    string? Subject { get; set; }
+    [DataMember(Name = "to.address")]
+    [JsonPropertyName("to.address")]
+    string[]? ToAddress { get; set; }
+    [DataMember(Name = "x_mailer")]
+    [JsonPropertyName("x_mailer")]
+    string? XMailer { get; set; }
+
+  class Entity : EntityFieldSet, IEntityTarget
+    Entity()
+    [DataMember(Name = "target")]
+    [JsonPropertyName("target")]
+    EntityTarget? Target { get; set; }
+
+  class EntityAttributes : Dictionary<string, string>
+    EntityAttributes()
+
+  class EntityBehavior : Dictionary<string, string>
+    EntityBehavior()
+
+  abstract class EntityFieldSet
+    protected EntityFieldSet()
+    [DataMember(Name = "attributes")]
+    [JsonPropertyName("attributes")]
+    EntityAttributes? Attributes { get; set; }
+    [DataMember(Name = "behavior")]
+    [JsonPropertyName("behavior")]
+    EntityBehavior? Behavior { get; set; }
+    [DataMember(Name = "display_name")]
+    [JsonPropertyName("display_name")]
+    string? DisplayName { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "last_seen_timestamp")]
+    [JsonPropertyName("last_seen_timestamp")]
+    DateTimeOffset? LastSeenTimestamp { get; set; }
+    [DataMember(Name = "lifecycle")]
+    [JsonPropertyName("lifecycle")]
+    EntityLifecycle? Lifecycle { get; set; }
+    [DataMember(Name = "metrics")]
+    [JsonPropertyName("metrics")]
+    EntityMetrics? Metrics { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "raw")]
+    [JsonPropertyName("raw")]
+    EntityRaw? Raw { get; set; }
+    [DataMember(Name = "reference")]
+    [JsonPropertyName("reference")]
+    string? Reference { get; set; }
+    [DataMember(Name = "source")]
+    [JsonPropertyName("source")]
+    string? Source { get; set; }
+    [DataMember(Name = "sub_type")]
+    [JsonPropertyName("sub_type")]
+    string? SubType { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string[]? Type { get; set; }
+
+  class EntityLifecycle : Dictionary<string, string>
+    EntityLifecycle()
+
+  class EntityMetrics : Dictionary<string, string>
+    EntityMetrics()
+
+  class EntityRaw : Dictionary<string, string>
+    EntityRaw()
+
+  class EntityTarget : EntityFieldSet
+    EntityTarget()
+
+  class Error : ErrorFieldSet
+    Error()
+
+  abstract class ErrorFieldSet
+    protected ErrorFieldSet()
+    [DataMember(Name = "code")]
+    [JsonPropertyName("code")]
+    string? Code { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "message")]
+    [JsonPropertyName("message")]
+    string? Message { get; set; }
+    [DataMember(Name = "stack_trace")]
+    [JsonPropertyName("stack_trace")]
+    string? StackTrace { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  class Event : EventFieldSet
+    Event()
+
+  abstract class EventFieldSet
+    protected EventFieldSet()
+    [DataMember(Name = "action")]
+    [JsonPropertyName("action")]
+    string? Action { get; set; }
+    [DataMember(Name = "agent_id_status")]
+    [JsonPropertyName("agent_id_status")]
+    string? AgentIdStatus { get; set; }
+    [DataMember(Name = "category")]
+    [JsonPropertyName("category")]
+    string[]? Category { get; set; }
+    [DataMember(Name = "code")]
+    [JsonPropertyName("code")]
+    string? Code { get; set; }
+    [DataMember(Name = "created")]
+    [JsonPropertyName("created")]
+    DateTimeOffset? Created { get; set; }
+    [DataMember(Name = "dataset")]
+    [JsonPropertyName("dataset")]
+    string? Dataset { get; set; }
+    [DataMember(Name = "duration")]
+    [JsonPropertyName("duration")]
+    long? Duration { get; set; }
+    [DataMember(Name = "end")]
+    [JsonPropertyName("end")]
+    DateTimeOffset? End { get; set; }
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    string? Hash { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "ingested")]
+    [JsonPropertyName("ingested")]
+    DateTimeOffset? Ingested { get; set; }
+    [DataMember(Name = "kind")]
+    [JsonPropertyName("kind")]
+    string? Kind { get; set; }
+    [DataMember(Name = "module")]
+    [JsonPropertyName("module")]
+    string? Module { get; set; }
+    [DataMember(Name = "original")]
+    [JsonPropertyName("original")]
+    string? Original { get; set; }
+    [DataMember(Name = "outcome")]
+    [JsonPropertyName("outcome")]
+    string? Outcome { get; set; }
+    [DataMember(Name = "provider")]
+    [JsonPropertyName("provider")]
+    string? Provider { get; set; }
+    [DataMember(Name = "reason")]
+    [JsonPropertyName("reason")]
+    string? Reason { get; set; }
+    [DataMember(Name = "reference")]
+    [JsonPropertyName("reference")]
+    string? Reference { get; set; }
+    [DataMember(Name = "risk_score")]
+    [JsonPropertyName("risk_score")]
+    float? RiskScore { get; set; }
+    [DataMember(Name = "risk_score_norm")]
+    [JsonPropertyName("risk_score_norm")]
+    float? RiskScoreNorm { get; set; }
+    [DataMember(Name = "sequence")]
+    [JsonPropertyName("sequence")]
+    long? Sequence { get; set; }
+    [DataMember(Name = "severity")]
+    [JsonPropertyName("severity")]
+    long? Severity { get; set; }
+    [DataMember(Name = "start")]
+    [JsonPropertyName("start")]
+    DateTimeOffset? Start { get; set; }
+    [DataMember(Name = "timezone")]
+    [JsonPropertyName("timezone")]
+    string? Timezone { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string[]? Type { get; set; }
+    [DataMember(Name = "url")]
+    [JsonPropertyName("url")]
+    string? Url { get; set; }
+
+  class Faas : FaasFieldSet
+    Faas()
+
+  abstract class FaasFieldSet
+    protected FaasFieldSet()
+    [DataMember(Name = "coldstart")]
+    [JsonPropertyName("coldstart")]
+    bool? Coldstart { get; set; }
+    [DataMember(Name = "execution")]
+    [JsonPropertyName("execution")]
+    string? Execution { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "trigger.request_id")]
+    [JsonPropertyName("trigger.request_id")]
+    string? TriggerRequestId { get; set; }
+    [DataMember(Name = "trigger.type")]
+    [JsonPropertyName("trigger.type")]
+    string? TriggerType { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class File : FileFieldSet, IHash, IPe, ICodeSignature, IX509, IElf, IMacho
+    File()
+    [DataMember(Name = "code_signature")]
+    [JsonPropertyName("code_signature")]
+    CodeSignature? CodeSignature { get; set; }
+    [DataMember(Name = "elf")]
+    [JsonPropertyName("elf")]
+    Elf? Elf { get; set; }
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    Hash? Hash { get; set; }
+    [DataMember(Name = "macho")]
+    [JsonPropertyName("macho")]
+    Macho? Macho { get; set; }
+    [DataMember(Name = "pe")]
+    [JsonPropertyName("pe")]
+    Pe? Pe { get; set; }
+    [DataMember(Name = "x509")]
+    [JsonPropertyName("x509")]
+    X509? X509 { get; set; }
+
+  abstract class FileFieldSet
+    protected FileFieldSet()
+    [DataMember(Name = "accessed")]
+    [JsonPropertyName("accessed")]
+    DateTimeOffset? Accessed { get; set; }
+    [DataMember(Name = "attributes")]
+    [JsonPropertyName("attributes")]
+    string[]? Attributes { get; set; }
+    [DataMember(Name = "created")]
+    [JsonPropertyName("created")]
+    DateTimeOffset? Created { get; set; }
+    [DataMember(Name = "ctime")]
+    [JsonPropertyName("ctime")]
+    DateTimeOffset? Ctime { get; set; }
+    [DataMember(Name = "device")]
+    [JsonPropertyName("device")]
+    string? Device { get; set; }
+    [DataMember(Name = "directory")]
+    [JsonPropertyName("directory")]
+    string? Directory { get; set; }
+    [DataMember(Name = "drive_letter")]
+    [JsonPropertyName("drive_letter")]
+    string? DriveLetter { get; set; }
+    [DataMember(Name = "extension")]
+    [JsonPropertyName("extension")]
+    string? Extension { get; set; }
+    [DataMember(Name = "fork_name")]
+    [JsonPropertyName("fork_name")]
+    string? ForkName { get; set; }
+    [DataMember(Name = "gid")]
+    [JsonPropertyName("gid")]
+    string? Gid { get; set; }
+    [DataMember(Name = "group")]
+    [JsonPropertyName("group")]
+    string? Group { get; set; }
+    [DataMember(Name = "inode")]
+    [JsonPropertyName("inode")]
+    string? Inode { get; set; }
+    [DataMember(Name = "mime_type")]
+    [JsonPropertyName("mime_type")]
+    string? MimeType { get; set; }
+    [DataMember(Name = "mode")]
+    [JsonPropertyName("mode")]
+    string? Mode { get; set; }
+    [DataMember(Name = "mtime")]
+    [JsonPropertyName("mtime")]
+    DateTimeOffset? Mtime { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "origin_referrer_url")]
+    [JsonPropertyName("origin_referrer_url")]
+    string? OriginReferrerUrl { get; set; }
+    [DataMember(Name = "origin_url")]
+    [JsonPropertyName("origin_url")]
+    string? OriginUrl { get; set; }
+    [DataMember(Name = "owner")]
+    [JsonPropertyName("owner")]
+    string? Owner { get; set; }
+    [DataMember(Name = "path")]
+    [JsonPropertyName("path")]
+    string? Path { get; set; }
+    [DataMember(Name = "size")]
+    [JsonPropertyName("size")]
+    long? Size { get; set; }
+    [DataMember(Name = "target_path")]
+    [JsonPropertyName("target_path")]
+    string? TargetPath { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "uid")]
+    [JsonPropertyName("uid")]
+    string? Uid { get; set; }
+
+  class GenAi : GenAiFieldSet
+    GenAi()
+
+  abstract class GenAiFieldSet
+    protected GenAiFieldSet()
+    [DataMember(Name = "agent.description")]
+    [JsonPropertyName("agent.description")]
+    string? AgentDescription { get; set; }
+    [DataMember(Name = "agent.id")]
+    [JsonPropertyName("agent.id")]
+    string? AgentId { get; set; }
+    [DataMember(Name = "agent.name")]
+    [JsonPropertyName("agent.name")]
+    string? AgentName { get; set; }
+    [DataMember(Name = "operation.name")]
+    [JsonPropertyName("operation.name")]
+    string? OperationName { get; set; }
+    [DataMember(Name = "output.type")]
+    [JsonPropertyName("output.type")]
+    string? OutputType { get; set; }
+    [DataMember(Name = "request.choice.count")]
+    [JsonPropertyName("request.choice.count")]
+    int? RequestChoiceCount { get; set; }
+    [DataMember(Name = "request.encoding_formats")]
+    [JsonPropertyName("request.encoding_formats")]
+    object? RequestEncodingFormats { get; set; }
+    [DataMember(Name = "request.frequency_penalty")]
+    [JsonPropertyName("request.frequency_penalty")]
+    float? RequestFrequencyPenalty { get; set; }
+    [DataMember(Name = "request.max_tokens")]
+    [JsonPropertyName("request.max_tokens")]
+    int? RequestMaxTokens { get; set; }
+    [DataMember(Name = "request.model")]
+    [JsonPropertyName("request.model")]
+    string? RequestModel { get; set; }
+    [DataMember(Name = "request.presence_penalty")]
+    [JsonPropertyName("request.presence_penalty")]
+    float? RequestPresencePenalty { get; set; }
+    [DataMember(Name = "request.seed")]
+    [JsonPropertyName("request.seed")]
+    int? RequestSeed { get; set; }
+    [DataMember(Name = "request.stop_sequences")]
+    [JsonPropertyName("request.stop_sequences")]
+    object? RequestStopSequences { get; set; }
+    [DataMember(Name = "request.temperature")]
+    [JsonPropertyName("request.temperature")]
+    float? RequestTemperature { get; set; }
+    [DataMember(Name = "request.top_k")]
+    [JsonPropertyName("request.top_k")]
+    float? RequestTopK { get; set; }
+    [DataMember(Name = "request.top_p")]
+    [JsonPropertyName("request.top_p")]
+    float? RequestTopP { get; set; }
+    [DataMember(Name = "response.finish_reasons")]
+    [JsonPropertyName("response.finish_reasons")]
+    object? ResponseFinishReasons { get; set; }
+    [DataMember(Name = "response.id")]
+    [JsonPropertyName("response.id")]
+    string? ResponseId { get; set; }
+    [DataMember(Name = "response.model")]
+    [JsonPropertyName("response.model")]
+    string? ResponseModel { get; set; }
+    [DataMember(Name = "system")]
+    [JsonPropertyName("system")]
+    string? System { get; set; }
+    [DataMember(Name = "token.type")]
+    [JsonPropertyName("token.type")]
+    string? TokenType { get; set; }
+    [DataMember(Name = "tool.call.id")]
+    [JsonPropertyName("tool.call.id")]
+    string? ToolCallId { get; set; }
+    [DataMember(Name = "tool.name")]
+    [JsonPropertyName("tool.name")]
+    string? ToolName { get; set; }
+    [DataMember(Name = "tool.type")]
+    [JsonPropertyName("tool.type")]
+    string? ToolType { get; set; }
+    [DataMember(Name = "usage.input_tokens")]
+    [JsonPropertyName("usage.input_tokens")]
+    int? UsageInputTokens { get; set; }
+    [DataMember(Name = "usage.output_tokens")]
+    [JsonPropertyName("usage.output_tokens")]
+    int? UsageOutputTokens { get; set; }
+
+  class Geo : GeoFieldSet
+    Geo()
+
+  abstract class GeoFieldSet
+    protected GeoFieldSet()
+    [DataMember(Name = "city_name")]
+    [JsonPropertyName("city_name")]
+    string? CityName { get; set; }
+    [DataMember(Name = "continent_code")]
+    [JsonPropertyName("continent_code")]
+    string? ContinentCode { get; set; }
+    [DataMember(Name = "continent_name")]
+    [JsonPropertyName("continent_name")]
+    string? ContinentName { get; set; }
+    [DataMember(Name = "country_iso_code")]
+    [JsonPropertyName("country_iso_code")]
+    string? CountryIsoCode { get; set; }
+    [DataMember(Name = "country_name")]
+    [JsonPropertyName("country_name")]
+    string? CountryName { get; set; }
+    [DataMember(Name = "location")]
+    [JsonPropertyName("location")]
+    Location? Location { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "postal_code")]
+    [JsonPropertyName("postal_code")]
+    string? PostalCode { get; set; }
+    [DataMember(Name = "region_iso_code")]
+    [JsonPropertyName("region_iso_code")]
+    string? RegionIsoCode { get; set; }
+    [DataMember(Name = "region_name")]
+    [JsonPropertyName("region_name")]
+    string? RegionName { get; set; }
+    [DataMember(Name = "timezone")]
+    [JsonPropertyName("timezone")]
+    string? Timezone { get; set; }
+
+  class Group : GroupFieldSet
+    Group()
+
+  abstract class GroupFieldSet
+    protected GroupFieldSet()
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+
+  class Hash : HashFieldSet
+    Hash()
+
+  abstract class HashFieldSet
+    protected HashFieldSet()
+    [DataMember(Name = "cdhash")]
+    [JsonPropertyName("cdhash")]
+    string? Cdhash { get; set; }
+    [DataMember(Name = "md5")]
+    [JsonPropertyName("md5")]
+    string? Md5 { get; set; }
+    [DataMember(Name = "sha1")]
+    [JsonPropertyName("sha1")]
+    string? Sha1 { get; set; }
+    [DataMember(Name = "sha256")]
+    [JsonPropertyName("sha256")]
+    string? Sha256 { get; set; }
+    [DataMember(Name = "sha384")]
+    [JsonPropertyName("sha384")]
+    string? Sha384 { get; set; }
+    [DataMember(Name = "sha512")]
+    [JsonPropertyName("sha512")]
+    string? Sha512 { get; set; }
+    [DataMember(Name = "ssdeep")]
+    [JsonPropertyName("ssdeep")]
+    string? Ssdeep { get; set; }
+    [DataMember(Name = "tlsh")]
+    [JsonPropertyName("tlsh")]
+    string? Tlsh { get; set; }
+
+  class Host : HostFieldSet, IGeo, IEntity, IOs, IRisk, IHostTarget
+    Host()
+    [DataMember(Name = "entity")]
+    [JsonPropertyName("entity")]
+    Entity? Entity { get; set; }
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "os")]
+    [JsonPropertyName("os")]
+    Os? Os { get; set; }
+    [DataMember(Name = "risk")]
+    [JsonPropertyName("risk")]
+    Risk? Risk { get; set; }
+    [DataMember(Name = "target")]
+    [JsonPropertyName("target")]
+    HostTarget? Target { get; set; }
+
+  abstract class HostFieldSet
+    protected HostFieldSet()
+    [DataMember(Name = "architecture")]
+    [JsonPropertyName("architecture")]
+    string? Architecture { get; set; }
+    [DataMember(Name = "boot.id")]
+    [JsonPropertyName("boot.id")]
+    string? BootId { get; set; }
+    [DataMember(Name = "cpu.usage")]
+    [JsonPropertyName("cpu.usage")]
+    float? CpuUsage { get; set; }
+    [DataMember(Name = "disk.read.bytes")]
+    [JsonPropertyName("disk.read.bytes")]
+    long? DiskReadBytes { get; set; }
+    [DataMember(Name = "disk.write.bytes")]
+    [JsonPropertyName("disk.write.bytes")]
+    long? DiskWriteBytes { get; set; }
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "hostname")]
+    [JsonPropertyName("hostname")]
+    string? Hostname { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string[]? Ip { get; set; }
+    [DataMember(Name = "mac")]
+    [JsonPropertyName("mac")]
+    string[]? Mac { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "network.egress.bytes")]
+    [JsonPropertyName("network.egress.bytes")]
+    long? NetworkEgressBytes { get; set; }
+    [DataMember(Name = "network.egress.packets")]
+    [JsonPropertyName("network.egress.packets")]
+    long? NetworkEgressPackets { get; set; }
+    [DataMember(Name = "network.ingress.bytes")]
+    [JsonPropertyName("network.ingress.bytes")]
+    long? NetworkIngressBytes { get; set; }
+    [DataMember(Name = "network.ingress.packets")]
+    [JsonPropertyName("network.ingress.packets")]
+    long? NetworkIngressPackets { get; set; }
+    [DataMember(Name = "pid_ns_ino")]
+    [JsonPropertyName("pid_ns_ino")]
+    string? PidNsIno { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "uptime")]
+    [JsonPropertyName("uptime")]
+    long? Uptime { get; set; }
+
+  class HostTarget : HostFieldSet
+    HostTarget()
+
+  class Http : HttpFieldSet
+    Http()
+
+  abstract class HttpFieldSet
+    protected HttpFieldSet()
+    [DataMember(Name = "request.body.bytes")]
+    [JsonPropertyName("request.body.bytes")]
+    long? RequestBodyBytes { get; set; }
+    [DataMember(Name = "request.body.content")]
+    [JsonPropertyName("request.body.content")]
+    string? RequestBodyContent { get; set; }
+    [DataMember(Name = "request.bytes")]
+    [JsonPropertyName("request.bytes")]
+    long? RequestBytes { get; set; }
+    [DataMember(Name = "request.id")]
+    [JsonPropertyName("request.id")]
+    string? RequestId { get; set; }
+    [DataMember(Name = "request.method")]
+    [JsonPropertyName("request.method")]
+    string? RequestMethod { get; set; }
+    [DataMember(Name = "request.mime_type")]
+    [JsonPropertyName("request.mime_type")]
+    string? RequestMimeType { get; set; }
+    [DataMember(Name = "request.referrer")]
+    [JsonPropertyName("request.referrer")]
+    string? RequestReferrer { get; set; }
+    [DataMember(Name = "response.body.bytes")]
+    [JsonPropertyName("response.body.bytes")]
+    long? ResponseBodyBytes { get; set; }
+    [DataMember(Name = "response.body.content")]
+    [JsonPropertyName("response.body.content")]
+    string? ResponseBodyContent { get; set; }
+    [DataMember(Name = "response.bytes")]
+    [JsonPropertyName("response.bytes")]
+    long? ResponseBytes { get; set; }
+    [DataMember(Name = "response.mime_type")]
+    [JsonPropertyName("response.mime_type")]
+    string? ResponseMimeType { get; set; }
+    [DataMember(Name = "response.status_code")]
+    [JsonPropertyName("response.status_code")]
+    long? ResponseStatusCode { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  interface IAs
+    As? As { get; set; }
+
+  interface IAttestedGroups
+    Group[]? AttestedGroups { get; set; }
+
+  interface IAttestedUser
+    User? AttestedUser { get; set; }
+
+  interface IClientX509
+    X509? ClientX509 { get; set; }
+
+  interface ICloudOrigin
+    CloudOrigin? Origin { get; set; }
+
+  interface ICloudTarget
+    CloudTarget? Target { get; set; }
+
+  interface ICodeSignature
+    CodeSignature? CodeSignature { get; set; }
+
+  interface IEcsDocumentCreationOptions
+    bool IncludeActivityData { get; set; }
+    bool IncludeHost { get; set; }
+    bool IncludeProcess { get; set; }
+    bool IncludeUser { get; set; }
+
+  interface IElf
+    Elf? Elf { get; set; }
+
+  interface IEntity
+    Entity? Entity { get; set; }
+
+  interface IEntityTarget
+    EntityTarget? Target { get; set; }
+
+  interface IEntryMetaSource
+    Source? EntryMetaSource { get; set; }
+
+  interface IGeo
+    Geo? Geo { get; set; }
+
+  interface IGroup
+    Group? Group { get; set; }
+
+  interface IHash
+    Hash? Hash { get; set; }
+
+  interface IHostTarget
+    HostTarget? Target { get; set; }
+
+  interface IIndicatorAs
+    As? IndicatorAs { get; set; }
+
+  interface IIndicatorFile
+    File? IndicatorFile { get; set; }
+
+  interface IIndicatorGeo
+    Geo? IndicatorGeo { get; set; }
+
+  interface IIndicatorRegistry
+    Registry? IndicatorRegistry { get; set; }
+
+  interface IIndicatorUrl
+    Url? IndicatorUrl { get; set; }
+
+  interface IIndicatorX509
+    X509? IndicatorX509 { get; set; }
+
+  interface IMacho
+    Macho? Macho { get; set; }
+
+  interface IOs
+    Os? Os { get; set; }
+
+  interface IPe
+    Pe? Pe { get; set; }
+
+  interface IProcessEntryLeader
+    ProcessEntryLeader? EntryLeader { get; set; }
+
+  interface IProcessEntryLeaderParent
+    ProcessEntryLeaderParent? Parent { get; set; }
+
+  interface IProcessEntryLeaderParentSessionLeader
+    ProcessEntryLeaderParentSessionLeader? SessionLeader { get; set; }
+
+  interface IProcessGroupLeader
+    ProcessGroupLeader? GroupLeader { get; set; }
+
+  interface IProcessParent
+    ProcessParent? Parent { get; set; }
+
+  interface IProcessParentGroupLeader
+    ProcessParentGroupLeader? GroupLeader { get; set; }
+
+  interface IProcessPrevious
+    ProcessPrevious[]? Previous { get; set; }
+
+  interface IProcessResponsible
+    ProcessResponsible? Responsible { get; set; }
+
+  interface IProcessSessionLeader
+    ProcessSessionLeader? SessionLeader { get; set; }
+
+  interface IProcessSessionLeaderParent
+    ProcessSessionLeaderParent? Parent { get; set; }
+
+  interface IProcessSessionLeaderParentSessionLeader
+    ProcessSessionLeaderParentSessionLeader? SessionLeader { get; set; }
+
+  interface IRealGroup
+    Group? RealGroup { get; set; }
+
+  interface IRealUser
+    User? RealUser { get; set; }
+
+  interface IRisk
+    Risk? Risk { get; set; }
+
+  interface ISavedGroup
+    Group? SavedGroup { get; set; }
+
+  interface ISavedUser
+    User? SavedUser { get; set; }
+
+  interface IServerX509
+    X509? ServerX509 { get; set; }
+
+  interface IServiceOrigin
+    ServiceOrigin? Origin { get; set; }
+
+  interface IServiceTarget
+    ServiceTarget? Target { get; set; }
+
+  interface ISupplementalGroups
+    Group[]? SupplementalGroups { get; set; }
+
+  interface IUser
+    User? User { get; set; }
+
+  interface IUserChanges
+    UserChanges? Changes { get; set; }
+
+  interface IUserEffective
+    UserEffective? Effective { get; set; }
+
+  interface IUserTarget
+    UserTarget? Target { get; set; }
+
+  interface IVlan
+    Vlan? Vlan { get; set; }
+
+  interface IX509
+    X509? X509 { get; set; }
+
+  class Interface : InterfaceFieldSet
+    Interface()
+
+  abstract class InterfaceFieldSet
+    protected InterfaceFieldSet()
+    [DataMember(Name = "alias")]
+    [JsonPropertyName("alias")]
+    string? Alias { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+
+  class Labels : Dictionary<string, string>
+    Labels()
+
+  record Location : IEquatable<Location>
+    Location()
+    protected Location(Location original)
+    Location(double latitude, double longitude)
+    protected virtual Type EqualityContract { get; }
+    [DataMember(Name = "lat")]
+    [JsonPropertyName("lat")]
+    double Latitude { get; init; }
+    [DataMember(Name = "lon")]
+    [JsonPropertyName("lon")]
+    double Longitude { get; init; }
+    virtual Location <Clone>$()
+    virtual bool Equals(Location? other)
+    override bool Equals(object? obj)
+    static Location? FromDoubleArray(double[] lonLat)
+    static Location FromString(string latLon)
+    override int GetHashCode()
+    protected virtual bool PrintMembers(StringBuilder builder)
+    override string ToString()
+    string ToString(string format, IFormatProvider formatProvider)
+    static bool operator ==(Location? left, Location? right)
+    static bool operator !=(Location? left, Location? right)
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.LogEntityJsonConverter))]
+  class Log : LogFieldSet
+    Log()
+
+  abstract class LogFieldSet
+    protected LogFieldSet()
+    [DataMember(Name = "file.path")]
+    [JsonPropertyName("file.path")]
+    string? FilePath { get; set; }
+    [DataMember(Name = "level")]
+    [JsonPropertyName("level")]
+    string? Level { get; set; }
+    [DataMember(Name = "logger")]
+    [JsonPropertyName("logger")]
+    string? Logger { get; set; }
+    [DataMember(Name = "origin.file.line")]
+    [JsonPropertyName("origin.file.line")]
+    long? OriginFileLine { get; set; }
+    [DataMember(Name = "origin.file.name")]
+    [JsonPropertyName("origin.file.name")]
+    string? OriginFileName { get; set; }
+    [DataMember(Name = "origin.function")]
+    [JsonPropertyName("origin.function")]
+    string? OriginFunction { get; set; }
+    [DataMember(Name = "syslog")]
+    [JsonPropertyName("syslog")]
+    LogSyslog? Syslog { get; set; }
+
+  class LogSyslog
+    LogSyslog()
+    [DataMember(Name = "appname")]
+    [JsonPropertyName("appname")]
+    string? Appname { get; set; }
+    [DataMember(Name = "facility.code")]
+    [JsonPropertyName("facility.code")]
+    long? FacilityCode { get; set; }
+    [DataMember(Name = "facility.name")]
+    [JsonPropertyName("facility.name")]
+    string? FacilityName { get; set; }
+    [DataMember(Name = "hostname")]
+    [JsonPropertyName("hostname")]
+    string? Hostname { get; set; }
+    [DataMember(Name = "msgid")]
+    [JsonPropertyName("msgid")]
+    string? Msgid { get; set; }
+    [DataMember(Name = "priority")]
+    [JsonPropertyName("priority")]
+    long? Priority { get; set; }
+    [DataMember(Name = "procid")]
+    [JsonPropertyName("procid")]
+    string? Procid { get; set; }
+    [DataMember(Name = "severity.code")]
+    [JsonPropertyName("severity.code")]
+    long? SeverityCode { get; set; }
+    [DataMember(Name = "severity.name")]
+    [JsonPropertyName("severity.name")]
+    string? SeverityName { get; set; }
+    [DataMember(Name = "structured_data")]
+    [JsonPropertyName("structured_data")]
+    string? StructuredData { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  static class LogTemplateEntities
+    static string Agent
+    static readonly HashSet<string> All
+    static string As
+    static string Client
+    static string Cloud
+    static string CodeSignature
+    static string Container
+    static string DataStream
+    static string Destination
+    static string Device
+    static string Dll
+    static string Dns
+    static string Ecs
+    static string Elf
+    static string Email
+    static string Entity
+    static string Error
+    static string Event
+    static string Faas
+    static string File
+    static string GenAi
+    static string Geo
+    static string Group
+    static string Hash
+    static string Host
+    static string Http
+    static string Interface
+    static string Log
+    static string Macho
+    static string Network
+    static string Observer
+    static string Orchestrator
+    static string Organization
+    static string Os
+    static string Package
+    static string Pe
+    static string Process
+    static string Registry
+    static string Related
+    static string Risk
+    static string Rule
+    static string Server
+    static string Service
+    static string Source
+    static string Threat
+    static string Tls
+    static string Url
+    static string User
+    static string UserAgent
+    static string Vlan
+    static string Volume
+    static string Vulnerability
+    static string X509
+
+  static class LogTemplateProperties
+    static string AgentBuildOriginal
+    static string AgentEphemeralId
+    static string AgentId
+    static string AgentName
+    static string AgentType
+    static string AgentVersion
+    static readonly HashSet<string> All
+    static string AsNumber
+    static string AsOrganizationName
+    static string ClientAddress
+    static string ClientAsNumber
+    static string ClientAsOrganizationName
+    static string ClientBytes
+    static string ClientDomain
+    static string ClientGeoCityName
+    static string ClientGeoContinentCode
+    static string ClientGeoContinentName
+    static string ClientGeoCountryIsoCode
+    static string ClientGeoCountryName
+    static string ClientGeoLocation
+    static string ClientGeoName
+    static string ClientGeoPostalCode
+    static string ClientGeoRegionIsoCode
+    static string ClientGeoRegionName
+    static string ClientGeoTimezone
+    static string ClientIp
+    static string ClientMac
+    static string ClientNatIp
+    static string ClientNatPort
+    static string ClientPackets
+    static string ClientPort
+    static string ClientRegisteredDomain
+    static string ClientSubdomain
+    static string ClientTopLevelDomain
+    static string ClientUserDomain
+    static string ClientUserEmail
+    static string ClientUserEntityDisplayName
+    static string ClientUserEntityId
+    static string ClientUserEntityLastSeenTimestamp
+    static string ClientUserEntityName
+    static string ClientUserEntityReference
+    static string ClientUserEntitySource
+    static string ClientUserEntitySubType
+    static string ClientUserFullName
+    static string ClientUserGroupDomain
+    static string ClientUserGroupId
+    static string ClientUserGroupName
+    static string ClientUserHash
+    static string ClientUserId
+    static string ClientUserName
+    static string ClientUserRiskCalculatedLevel
+    static string ClientUserRiskCalculatedScore
+    static string ClientUserRiskCalculatedScoreNorm
+    static string ClientUserRiskStaticLevel
+    static string ClientUserRiskStaticScore
+    static string ClientUserRiskStaticScoreNorm
+    static string CloudAccountId
+    static string CloudAccountName
+    static string CloudAvailabilityZone
+    static string CloudEntityDisplayName
+    static string CloudEntityId
+    static string CloudEntityLastSeenTimestamp
+    static string CloudEntityName
+    static string CloudEntityReference
+    static string CloudEntitySource
+    static string CloudEntitySubType
+    static string CloudInstanceId
+    static string CloudInstanceName
+    static string CloudMachineType
+    static string CloudProjectId
+    static string CloudProjectName
+    static string CloudProvider
+    static string CloudRegion
+    static string CloudServiceName
+    static string CodeSignatureDigestAlgorithm
+    static string CodeSignatureExists
+    static string CodeSignatureFlags
+    static string CodeSignatureSigningId
+    static string CodeSignatureStatus
+    static string CodeSignatureSubjectName
+    static string CodeSignatureTeamId
+    static string CodeSignatureThumbprintSha256
+    static string CodeSignatureTimestamp
+    static string CodeSignatureTrusted
+    static string CodeSignatureValid
+    static string ContainerCpuUsage
+    static string ContainerDiskReadBytes
+    static string ContainerDiskWriteBytes
+    static string ContainerId
+    static string ContainerImageName
+    static string ContainerMemoryUsage
+    static string ContainerName
+    static string ContainerNetworkEgressBytes
+    static string ContainerNetworkIngressBytes
+    static string ContainerRuntime
+    static string ContainerSecurityContextPrivileged
+    static string DataStreamDataset
+    static string DataStreamNamespace
+    static string DataStreamType
+    static string DestinationAddress
+    static string DestinationAsNumber
+    static string DestinationAsOrganizationName
+    static string DestinationBytes
+    static string DestinationDomain
+    static string DestinationGeoCityName
+    static string DestinationGeoContinentCode
+    static string DestinationGeoContinentName
+    static string DestinationGeoCountryIsoCode
+    static string DestinationGeoCountryName
+    static string DestinationGeoLocation
+    static string DestinationGeoName
+    static string DestinationGeoPostalCode
+    static string DestinationGeoRegionIsoCode
+    static string DestinationGeoRegionName
+    static string DestinationGeoTimezone
+    static string DestinationIp
+    static string DestinationMac
+    static string DestinationNatIp
+    static string DestinationNatPort
+    static string DestinationPackets
+    static string DestinationPort
+    static string DestinationRegisteredDomain
+    static string DestinationSubdomain
+    static string DestinationTopLevelDomain
+    static string DestinationUserDomain
+    static string DestinationUserEmail
+    static string DestinationUserEntityDisplayName
+    static string DestinationUserEntityId
+    static string DestinationUserEntityLastSeenTimestamp
+    static string DestinationUserEntityName
+    static string DestinationUserEntityReference
+    static string DestinationUserEntitySource
+    static string DestinationUserEntitySubType
+    static string DestinationUserFullName
+    static string DestinationUserGroupDomain
+    static string DestinationUserGroupId
+    static string DestinationUserGroupName
+    static string DestinationUserHash
+    static string DestinationUserId
+    static string DestinationUserName
+    static string DestinationUserRiskCalculatedLevel
+    static string DestinationUserRiskCalculatedScore
+    static string DestinationUserRiskCalculatedScoreNorm
+    static string DestinationUserRiskStaticLevel
+    static string DestinationUserRiskStaticScore
+    static string DestinationUserRiskStaticScoreNorm
+    static string DeviceId
+    static string DeviceManufacturer
+    static string DeviceModelIdentifier
+    static string DeviceModelName
+    static string DeviceProductId
+    static string DeviceProductName
+    static string DeviceSerialNumber
+    static string DeviceType
+    static string DeviceVendorId
+    static string DeviceVendorName
+    static string DllCodeSignatureDigestAlgorithm
+    static string DllCodeSignatureExists
+    static string DllCodeSignatureFlags
+    static string DllCodeSignatureSigningId
+    static string DllCodeSignatureStatus
+    static string DllCodeSignatureSubjectName
+    static string DllCodeSignatureTeamId
+    static string DllCodeSignatureThumbprintSha256
+    static string DllCodeSignatureTimestamp
+    static string DllCodeSignatureTrusted
+    static string DllCodeSignatureValid
+    static string DllHashCdhash
+    static string DllHashMd5
+    static string DllHashSha1
+    static string DllHashSha256
+    static string DllHashSha384
+    static string DllHashSha512
+    static string DllHashSsdeep
+    static string DllHashTlsh
+    static string DllName
+    static string DllOriginReferrerUrl
+    static string DllOriginUrl
+    static string DllPath
+    static string DllPeArchitecture
+    static string DllPeCompany
+    static string DllPeDescription
+    static string DllPeFileVersion
+    static string DllPeGoImportHash
+    static string DllPeGoImports
+    static string DllPeGoImportsNamesEntropy
+    static string DllPeGoImportsNamesVarEntropy
+    static string DllPeGoStripped
+    static string DllPeImphash
+    static string DllPeImportHash
+    static string DllPeImportsNamesEntropy
+    static string DllPeImportsNamesVarEntropy
+    static string DllPeOriginalFileName
+    static string DllPePehash
+    static string DllPeProduct
+    static string DnsId
+    static string DnsOpCode
+    static string DnsQuestionClass
+    static string DnsQuestionName
+    static string DnsQuestionRegisteredDomain
+    static string DnsQuestionSubdomain
+    static string DnsQuestionTopLevelDomain
+    static string DnsQuestionType
+    static string DnsResponseCode
+    static string DnsType
+    static string EcsVersion
+    static string ElfArchitecture
+    static string ElfByteOrder
+    static string ElfCpuType
+    static string ElfCreationDate
+    static string ElfGoImportHash
+    static string ElfGoImports
+    static string ElfGoImportsNamesEntropy
+    static string ElfGoImportsNamesVarEntropy
+    static string ElfGoStripped
+    static string ElfHeaderAbiVersion
+    static string ElfHeaderClass
+    static string ElfHeaderData
+    static string ElfHeaderEntrypoint
+    static string ElfHeaderObjectVersion
+    static string ElfHeaderOsAbi
+    static string ElfHeaderType
+    static string ElfHeaderVersion
+    static string ElfImportHash
+    static string ElfImportsNamesEntropy
+    static string ElfImportsNamesVarEntropy
+    static string ElfTelfhash
+    static string EmailContentType
+    static string EmailDeliveryTimestamp
+    static string EmailDirection
+    static string EmailLocalId
+    static string EmailMessageId
+    static string EmailOriginationTimestamp
+    static string EmailSenderAddress
+    static string EmailSubject
+    static string EmailXMailer
+    static string EntityDisplayName
+    static string EntityId
+    static string EntityLastSeenTimestamp
+    static string EntityName
+    static string EntityReference
+    static string EntitySource
+    static string EntitySubType
+    static string ErrorCode
+    static string ErrorId
+    static string ErrorMessage
+    static string ErrorStackTrace
+    static string ErrorType
+    static string EventAction
+    static string EventAgentIdStatus
+    static string EventCode
+    static string EventCreated
+    static string EventDataset
+    static string EventDuration
+    static string EventEnd
+    static string EventHash
+    static string EventId
+    static string EventIngested
+    static string EventKind
+    static string EventModule
+    static string EventOriginal
+    static string EventOutcome
+    static string EventProvider
+    static string EventReason
+    static string EventReference
+    static string EventRiskScore
+    static string EventRiskScoreNorm
+    static string EventSequence
+    static string EventSeverity
+    static string EventStart
+    static string EventTimezone
+    static string EventUrl
+    static string FaasColdstart
+    static string FaasExecution
+    static string FaasId
+    static string FaasName
+    static string FaasTriggerRequestId
+    static string FaasTriggerType
+    static string FaasVersion
+    static string FileAccessed
+    static string FileCodeSignatureDigestAlgorithm
+    static string FileCodeSignatureExists
+    static string FileCodeSignatureFlags
+    static string FileCodeSignatureSigningId
+    static string FileCodeSignatureStatus
+    static string FileCodeSignatureSubjectName
+    static string FileCodeSignatureTeamId
+    static string FileCodeSignatureThumbprintSha256
+    static string FileCodeSignatureTimestamp
+    static string FileCodeSignatureTrusted
+    static string FileCodeSignatureValid
+    static string FileCreated
+    static string FileCtime
+    static string FileDevice
+    static string FileDirectory
+    static string FileDriveLetter
+    static string FileElfArchitecture
+    static string FileElfByteOrder
+    static string FileElfCpuType
+    static string FileElfCreationDate
+    static string FileElfGoImportHash
+    static string FileElfGoImports
+    static string FileElfGoImportsNamesEntropy
+    static string FileElfGoImportsNamesVarEntropy
+    static string FileElfGoStripped
+    static string FileElfHeaderAbiVersion
+    static string FileElfHeaderClass
+    static string FileElfHeaderData
+    static string FileElfHeaderEntrypoint
+    static string FileElfHeaderObjectVersion
+    static string FileElfHeaderOsAbi
+    static string FileElfHeaderType
+    static string FileElfHeaderVersion
+    static string FileElfImportHash
+    static string FileElfImportsNamesEntropy
+    static string FileElfImportsNamesVarEntropy
+    static string FileElfTelfhash
+    static string FileExtension
+    static string FileForkName
+    static string FileGid
+    static string FileGroup
+    static string FileHashCdhash
+    static string FileHashMd5
+    static string FileHashSha1
+    static string FileHashSha256
+    static string FileHashSha384
+    static string FileHashSha512
+    static string FileHashSsdeep
+    static string FileHashTlsh
+    static string FileInode
+    static string FileMachoGoImportHash
+    static string FileMachoGoImports
+    static string FileMachoGoImportsNamesEntropy
+    static string FileMachoGoImportsNamesVarEntropy
+    static string FileMachoGoStripped
+    static string FileMachoImportHash
+    static string FileMachoImportsNamesEntropy
+    static string FileMachoImportsNamesVarEntropy
+    static string FileMachoSymhash
+    static string FileMimeType
+    static string FileMode
+    static string FileMtime
+    static string FileName
+    static string FileOriginReferrerUrl
+    static string FileOriginUrl
+    static string FileOwner
+    static string FilePath
+    static string FilePeArchitecture
+    static string FilePeCompany
+    static string FilePeDescription
+    static string FilePeFileVersion
+    static string FilePeGoImportHash
+    static string FilePeGoImports
+    static string FilePeGoImportsNamesEntropy
+    static string FilePeGoImportsNamesVarEntropy
+    static string FilePeGoStripped
+    static string FilePeImphash
+    static string FilePeImportHash
+    static string FilePeImportsNamesEntropy
+    static string FilePeImportsNamesVarEntropy
+    static string FilePeOriginalFileName
+    static string FilePePehash
+    static string FilePeProduct
+    static string FileSize
+    static string FileTargetPath
+    static string FileType
+    static string FileUid
+    static string FileX509IssuerDistinguishedName
+    static string FileX509NotAfter
+    static string FileX509NotBefore
+    static string FileX509PublicKeyAlgorithm
+    static string FileX509PublicKeyCurve
+    static string FileX509PublicKeyExponent
+    static string FileX509PublicKeySize
+    static string FileX509SerialNumber
+    static string FileX509SignatureAlgorithm
+    static string FileX509SubjectDistinguishedName
+    static string FileX509VersionNumber
+    static string GenAiAgentDescription
+    static string GenAiAgentId
+    static string GenAiAgentName
+    static string GenAiOperationName
+    static string GenAiOutputType
+    static string GenAiRequestChoiceCount
+    static string GenAiRequestEncodingFormats
+    static string GenAiRequestFrequencyPenalty
+    static string GenAiRequestMaxTokens
+    static string GenAiRequestModel
+    static string GenAiRequestPresencePenalty
+    static string GenAiRequestSeed
+    static string GenAiRequestStopSequences
+    static string GenAiRequestTemperature
+    static string GenAiRequestTopK
+    static string GenAiRequestTopP
+    static string GenAiResponseFinishReasons
+    static string GenAiResponseId
+    static string GenAiResponseModel
+    static string GenAiSystem
+    static string GenAiTokenType
+    static string GenAiToolCallId
+    static string GenAiToolName
+    static string GenAiToolType
+    static string GenAiUsageInputTokens
+    static string GenAiUsageOutputTokens
+    static string GeoCityName
+    static string GeoContinentCode
+    static string GeoContinentName
+    static string GeoCountryIsoCode
+    static string GeoCountryName
+    static string GeoLocation
+    static string GeoName
+    static string GeoPostalCode
+    static string GeoRegionIsoCode
+    static string GeoRegionName
+    static string GeoTimezone
+    static string GroupDomain
+    static string GroupId
+    static string GroupName
+    static string HashCdhash
+    static string HashMd5
+    static string HashSha1
+    static string HashSha256
+    static string HashSha384
+    static string HashSha512
+    static string HashSsdeep
+    static string HashTlsh
+    static string HostArchitecture
+    static string HostBootId
+    static string HostCpuUsage
+    static string HostDiskReadBytes
+    static string HostDiskWriteBytes
+    static string HostDomain
+    static string HostEntityDisplayName
+    static string HostEntityId
+    static string HostEntityLastSeenTimestamp
+    static string HostEntityName
+    static string HostEntityReference
+    static string HostEntitySource
+    static string HostEntitySubType
+    static string HostGeoCityName
+    static string HostGeoContinentCode
+    static string HostGeoContinentName
+    static string HostGeoCountryIsoCode
+    static string HostGeoCountryName
+    static string HostGeoLocation
+    static string HostGeoName
+    static string HostGeoPostalCode
+    static string HostGeoRegionIsoCode
+    static string HostGeoRegionName
+    static string HostGeoTimezone
+    static string HostHostname
+    static string HostId
+    static string HostName
+    static string HostNetworkEgressBytes
+    static string HostNetworkEgressPackets
+    static string HostNetworkIngressBytes
+    static string HostNetworkIngressPackets
+    static string HostOsFamily
+    static string HostOsFull
+    static string HostOsKernel
+    static string HostOsName
+    static string HostOsPlatform
+    static string HostOsType
+    static string HostOsVersion
+    static string HostPidNsIno
+    static string HostRiskCalculatedLevel
+    static string HostRiskCalculatedScore
+    static string HostRiskCalculatedScoreNorm
+    static string HostRiskStaticLevel
+    static string HostRiskStaticScore
+    static string HostRiskStaticScoreNorm
+    static string HostType
+    static string HostUptime
+    static string HttpRequestBodyBytes
+    static string HttpRequestBodyContent
+    static string HttpRequestBytes
+    static string HttpRequestId
+    static string HttpRequestMethod
+    static string HttpRequestMimeType
+    static string HttpRequestReferrer
+    static string HttpResponseBodyBytes
+    static string HttpResponseBodyContent
+    static string HttpResponseBytes
+    static string HttpResponseMimeType
+    static string HttpResponseStatusCode
+    static string HttpVersion
+    static string InterfaceAlias
+    static string InterfaceId
+    static string InterfaceName
+    static string LogFilePath
+    static string LogLevel
+    static string LogLogger
+    static string LogOriginFileLine
+    static string LogOriginFileName
+    static string LogOriginFunction
+    static string MachoGoImportHash
+    static string MachoGoImports
+    static string MachoGoImportsNamesEntropy
+    static string MachoGoImportsNamesVarEntropy
+    static string MachoGoStripped
+    static string MachoImportHash
+    static string MachoImportsNamesEntropy
+    static string MachoImportsNamesVarEntropy
+    static string MachoSymhash
+    static string Message
+    static string NetworkApplication
+    static string NetworkBytes
+    static string NetworkCommunityId
+    static string NetworkDirection
+    static string NetworkForwardedIp
+    static string NetworkIanaNumber
+    static string NetworkName
+    static string NetworkPackets
+    static string NetworkProtocol
+    static string NetworkTransport
+    static string NetworkType
+    static string NetworkVlanId
+    static string NetworkVlanName
+    static string ObserverGeoCityName
+    static string ObserverGeoContinentCode
+    static string ObserverGeoContinentName
+    static string ObserverGeoCountryIsoCode
+    static string ObserverGeoCountryName
+    static string ObserverGeoLocation
+    static string ObserverGeoName
+    static string ObserverGeoPostalCode
+    static string ObserverGeoRegionIsoCode
+    static string ObserverGeoRegionName
+    static string ObserverGeoTimezone
+    static string ObserverHostname
+    static string ObserverName
+    static string ObserverOsFamily
+    static string ObserverOsFull
+    static string ObserverOsKernel
+    static string ObserverOsName
+    static string ObserverOsPlatform
+    static string ObserverOsType
+    static string ObserverOsVersion
+    static string ObserverProduct
+    static string ObserverSerialNumber
+    static string ObserverType
+    static string ObserverVendor
+    static string ObserverVersion
+    static string OrchestratorApiVersion
+    static string OrchestratorClusterId
+    static string OrchestratorClusterName
+    static string OrchestratorClusterUrl
+    static string OrchestratorClusterVersion
+    static string OrchestratorEntityDisplayName
+    static string OrchestratorEntityId
+    static string OrchestratorEntityLastSeenTimestamp
+    static string OrchestratorEntityName
+    static string OrchestratorEntityReference
+    static string OrchestratorEntitySource
+    static string OrchestratorEntitySubType
+    static string OrchestratorNamespace
+    static string OrchestratorOrganization
+    static string OrchestratorResourceId
+    static string OrchestratorResourceName
+    static string OrchestratorResourceParentType
+    static string OrchestratorResourceType
+    static string OrchestratorType
+    static string OrganizationId
+    static string OrganizationName
+    static string OsFamily
+    static string OsFull
+    static string OsKernel
+    static string OsName
+    static string OsPlatform
+    static string OsType
+    static string OsVersion
+    static string PackageArchitecture
+    static string PackageBuildVersion
+    static string PackageChecksum
+    static string PackageDescription
+    static string PackageInstallScope
+    static string PackageInstalled
+    static string PackageLicense
+    static string PackageName
+    static string PackagePath
+    static string PackageReference
+    static string PackageSize
+    static string PackageType
+    static string PackageVersion
+    static string PeArchitecture
+    static string PeCompany
+    static string PeDescription
+    static string PeFileVersion
+    static string PeGoImportHash
+    static string PeGoImports
+    static string PeGoImportsNamesEntropy
+    static string PeGoImportsNamesVarEntropy
+    static string PeGoStripped
+    static string PeImphash
+    static string PeImportHash
+    static string PeImportsNamesEntropy
+    static string PeImportsNamesVarEntropy
+    static string PeOriginalFileName
+    static string PePehash
+    static string PeProduct
+    static string ProcessArgsCount
+    static string ProcessAttestedUserDomain
+    static string ProcessAttestedUserEmail
+    static string ProcessAttestedUserEntityDisplayName
+    static string ProcessAttestedUserEntityId
+    static string ProcessAttestedUserEntityLastSeenTimestamp
+    static string ProcessAttestedUserEntityName
+    static string ProcessAttestedUserEntityReference
+    static string ProcessAttestedUserEntitySource
+    static string ProcessAttestedUserEntitySubType
+    static string ProcessAttestedUserFullName
+    static string ProcessAttestedUserGroupDomain
+    static string ProcessAttestedUserGroupId
+    static string ProcessAttestedUserGroupName
+    static string ProcessAttestedUserHash
+    static string ProcessAttestedUserId
+    static string ProcessAttestedUserName
+    static string ProcessAttestedUserRiskCalculatedLevel
+    static string ProcessAttestedUserRiskCalculatedScore
+    static string ProcessAttestedUserRiskCalculatedScoreNorm
+    static string ProcessAttestedUserRiskStaticLevel
+    static string ProcessAttestedUserRiskStaticScore
+    static string ProcessAttestedUserRiskStaticScoreNorm
+    static string ProcessCodeSignatureDigestAlgorithm
+    static string ProcessCodeSignatureExists
+    static string ProcessCodeSignatureFlags
+    static string ProcessCodeSignatureSigningId
+    static string ProcessCodeSignatureStatus
+    static string ProcessCodeSignatureSubjectName
+    static string ProcessCodeSignatureTeamId
+    static string ProcessCodeSignatureThumbprintSha256
+    static string ProcessCodeSignatureTimestamp
+    static string ProcessCodeSignatureTrusted
+    static string ProcessCodeSignatureValid
+    static string ProcessCommandLine
+    static string ProcessElfArchitecture
+    static string ProcessElfByteOrder
+    static string ProcessElfCpuType
+    static string ProcessElfCreationDate
+    static string ProcessElfGoImportHash
+    static string ProcessElfGoImports
+    static string ProcessElfGoImportsNamesEntropy
+    static string ProcessElfGoImportsNamesVarEntropy
+    static string ProcessElfGoStripped
+    static string ProcessElfHeaderAbiVersion
+    static string ProcessElfHeaderClass
+    static string ProcessElfHeaderData
+    static string ProcessElfHeaderEntrypoint
+    static string ProcessElfHeaderObjectVersion
+    static string ProcessElfHeaderOsAbi
+    static string ProcessElfHeaderType
+    static string ProcessElfHeaderVersion
+    static string ProcessElfImportHash
+    static string ProcessElfImportsNamesEntropy
+    static string ProcessElfImportsNamesVarEntropy
+    static string ProcessElfTelfhash
+    static string ProcessEnd
+    static string ProcessEntityId
+    static string ProcessEntryMetaSourceAddress
+    static string ProcessEntryMetaSourceAsNumber
+    static string ProcessEntryMetaSourceAsOrganizationName
+    static string ProcessEntryMetaSourceBytes
+    static string ProcessEntryMetaSourceDomain
+    static string ProcessEntryMetaSourceGeoCityName
+    static string ProcessEntryMetaSourceGeoContinentCode
+    static string ProcessEntryMetaSourceGeoContinentName
+    static string ProcessEntryMetaSourceGeoCountryIsoCode
+    static string ProcessEntryMetaSourceGeoCountryName
+    static string ProcessEntryMetaSourceGeoLocation
+    static string ProcessEntryMetaSourceGeoName
+    static string ProcessEntryMetaSourceGeoPostalCode
+    static string ProcessEntryMetaSourceGeoRegionIsoCode
+    static string ProcessEntryMetaSourceGeoRegionName
+    static string ProcessEntryMetaSourceGeoTimezone
+    static string ProcessEntryMetaSourceIp
+    static string ProcessEntryMetaSourceMac
+    static string ProcessEntryMetaSourceNatIp
+    static string ProcessEntryMetaSourceNatPort
+    static string ProcessEntryMetaSourcePackets
+    static string ProcessEntryMetaSourcePort
+    static string ProcessEntryMetaSourceRegisteredDomain
+    static string ProcessEntryMetaSourceSubdomain
+    static string ProcessEntryMetaSourceTopLevelDomain
+    static string ProcessEntryMetaSourceUserDomain
+    static string ProcessEntryMetaSourceUserEmail
+    static string ProcessEntryMetaSourceUserEntityDisplayName
+    static string ProcessEntryMetaSourceUserEntityId
+    static string ProcessEntryMetaSourceUserEntityLastSeenTimestamp
+    static string ProcessEntryMetaSourceUserEntityName
+    static string ProcessEntryMetaSourceUserEntityReference
+    static string ProcessEntryMetaSourceUserEntitySource
+    static string ProcessEntryMetaSourceUserEntitySubType
+    static string ProcessEntryMetaSourceUserFullName
+    static string ProcessEntryMetaSourceUserGroupDomain
+    static string ProcessEntryMetaSourceUserGroupId
+    static string ProcessEntryMetaSourceUserGroupName
+    static string ProcessEntryMetaSourceUserHash
+    static string ProcessEntryMetaSourceUserId
+    static string ProcessEntryMetaSourceUserName
+    static string ProcessEntryMetaSourceUserRiskCalculatedLevel
+    static string ProcessEntryMetaSourceUserRiskCalculatedScore
+    static string ProcessEntryMetaSourceUserRiskCalculatedScoreNorm
+    static string ProcessEntryMetaSourceUserRiskStaticLevel
+    static string ProcessEntryMetaSourceUserRiskStaticScore
+    static string ProcessEntryMetaSourceUserRiskStaticScoreNorm
+    static string ProcessExecutable
+    static string ProcessExitCode
+    static string ProcessGroupDomain
+    static string ProcessGroupId
+    static string ProcessGroupName
+    static string ProcessHashCdhash
+    static string ProcessHashMd5
+    static string ProcessHashSha1
+    static string ProcessHashSha256
+    static string ProcessHashSha384
+    static string ProcessHashSha512
+    static string ProcessHashSsdeep
+    static string ProcessHashTlsh
+    static string ProcessInteractive
+    static string ProcessMachoGoImportHash
+    static string ProcessMachoGoImports
+    static string ProcessMachoGoImportsNamesEntropy
+    static string ProcessMachoGoImportsNamesVarEntropy
+    static string ProcessMachoGoStripped
+    static string ProcessMachoImportHash
+    static string ProcessMachoImportsNamesEntropy
+    static string ProcessMachoImportsNamesVarEntropy
+    static string ProcessMachoSymhash
+    static string ProcessName
+    static string ProcessPeArchitecture
+    static string ProcessPeCompany
+    static string ProcessPeDescription
+    static string ProcessPeFileVersion
+    static string ProcessPeGoImportHash
+    static string ProcessPeGoImports
+    static string ProcessPeGoImportsNamesEntropy
+    static string ProcessPeGoImportsNamesVarEntropy
+    static string ProcessPeGoStripped
+    static string ProcessPeImphash
+    static string ProcessPeImportHash
+    static string ProcessPeImportsNamesEntropy
+    static string ProcessPeImportsNamesVarEntropy
+    static string ProcessPeOriginalFileName
+    static string ProcessPePehash
+    static string ProcessPeProduct
+    static string ProcessPid
+    static string ProcessRealGroupDomain
+    static string ProcessRealGroupId
+    static string ProcessRealGroupName
+    static string ProcessRealUserDomain
+    static string ProcessRealUserEmail
+    static string ProcessRealUserEntityDisplayName
+    static string ProcessRealUserEntityId
+    static string ProcessRealUserEntityLastSeenTimestamp
+    static string ProcessRealUserEntityName
+    static string ProcessRealUserEntityReference
+    static string ProcessRealUserEntitySource
+    static string ProcessRealUserEntitySubType
+    static string ProcessRealUserFullName
+    static string ProcessRealUserGroupDomain
+    static string ProcessRealUserGroupId
+    static string ProcessRealUserGroupName
+    static string ProcessRealUserHash
+    static string ProcessRealUserId
+    static string ProcessRealUserName
+    static string ProcessRealUserRiskCalculatedLevel
+    static string ProcessRealUserRiskCalculatedScore
+    static string ProcessRealUserRiskCalculatedScoreNorm
+    static string ProcessRealUserRiskStaticLevel
+    static string ProcessRealUserRiskStaticScore
+    static string ProcessRealUserRiskStaticScoreNorm
+    static string ProcessSavedGroupDomain
+    static string ProcessSavedGroupId
+    static string ProcessSavedGroupName
+    static string ProcessSavedUserDomain
+    static string ProcessSavedUserEmail
+    static string ProcessSavedUserEntityDisplayName
+    static string ProcessSavedUserEntityId
+    static string ProcessSavedUserEntityLastSeenTimestamp
+    static string ProcessSavedUserEntityName
+    static string ProcessSavedUserEntityReference
+    static string ProcessSavedUserEntitySource
+    static string ProcessSavedUserEntitySubType
+    static string ProcessSavedUserFullName
+    static string ProcessSavedUserGroupDomain
+    static string ProcessSavedUserGroupId
+    static string ProcessSavedUserGroupName
+    static string ProcessSavedUserHash
+    static string ProcessSavedUserId
+    static string ProcessSavedUserName
+    static string ProcessSavedUserRiskCalculatedLevel
+    static string ProcessSavedUserRiskCalculatedScore
+    static string ProcessSavedUserRiskCalculatedScoreNorm
+    static string ProcessSavedUserRiskStaticLevel
+    static string ProcessSavedUserRiskStaticScore
+    static string ProcessSavedUserRiskStaticScoreNorm
+    static string ProcessStart
+    static string ProcessThreadId
+    static string ProcessThreadName
+    static string ProcessTitle
+    static string ProcessUptime
+    static string ProcessUserDomain
+    static string ProcessUserEmail
+    static string ProcessUserEntityDisplayName
+    static string ProcessUserEntityId
+    static string ProcessUserEntityLastSeenTimestamp
+    static string ProcessUserEntityName
+    static string ProcessUserEntityReference
+    static string ProcessUserEntitySource
+    static string ProcessUserEntitySubType
+    static string ProcessUserFullName
+    static string ProcessUserGroupDomain
+    static string ProcessUserGroupId
+    static string ProcessUserGroupName
+    static string ProcessUserHash
+    static string ProcessUserId
+    static string ProcessUserName
+    static string ProcessUserRiskCalculatedLevel
+    static string ProcessUserRiskCalculatedScore
+    static string ProcessUserRiskCalculatedScoreNorm
+    static string ProcessUserRiskStaticLevel
+    static string ProcessUserRiskStaticScore
+    static string ProcessUserRiskStaticScoreNorm
+    static string ProcessVpid
+    static string ProcessWorkingDirectory
+    static string RegistryDataBytes
+    static string RegistryDataType
+    static string RegistryHive
+    static string RegistryKey
+    static string RegistryPath
+    static string RegistryValue
+    static string RiskCalculatedLevel
+    static string RiskCalculatedScore
+    static string RiskCalculatedScoreNorm
+    static string RiskStaticLevel
+    static string RiskStaticScore
+    static string RiskStaticScoreNorm
+    static string RuleCategory
+    static string RuleDescription
+    static string RuleId
+    static string RuleLicense
+    static string RuleName
+    static string RuleReference
+    static string RuleRuleset
+    static string RuleUuid
+    static string RuleVersion
+    static string ServerAddress
+    static string ServerAsNumber
+    static string ServerAsOrganizationName
+    static string ServerBytes
+    static string ServerDomain
+    static string ServerGeoCityName
+    static string ServerGeoContinentCode
+    static string ServerGeoContinentName
+    static string ServerGeoCountryIsoCode
+    static string ServerGeoCountryName
+    static string ServerGeoLocation
+    static string ServerGeoName
+    static string ServerGeoPostalCode
+    static string ServerGeoRegionIsoCode
+    static string ServerGeoRegionName
+    static string ServerGeoTimezone
+    static string ServerIp
+    static string ServerMac
+    static string ServerNatIp
+    static string ServerNatPort
+    static string ServerPackets
+    static string ServerPort
+    static string ServerRegisteredDomain
+    static string ServerSubdomain
+    static string ServerTopLevelDomain
+    static string ServerUserDomain
+    static string ServerUserEmail
+    static string ServerUserEntityDisplayName
+    static string ServerUserEntityId
+    static string ServerUserEntityLastSeenTimestamp
+    static string ServerUserEntityName
+    static string ServerUserEntityReference
+    static string ServerUserEntitySource
+    static string ServerUserEntitySubType
+    static string ServerUserFullName
+    static string ServerUserGroupDomain
+    static string ServerUserGroupId
+    static string ServerUserGroupName
+    static string ServerUserHash
+    static string ServerUserId
+    static string ServerUserName
+    static string ServerUserRiskCalculatedLevel
+    static string ServerUserRiskCalculatedScore
+    static string ServerUserRiskCalculatedScoreNorm
+    static string ServerUserRiskStaticLevel
+    static string ServerUserRiskStaticScore
+    static string ServerUserRiskStaticScoreNorm
+    static string ServiceAddress
+    static string ServiceEntityDisplayName
+    static string ServiceEntityId
+    static string ServiceEntityLastSeenTimestamp
+    static string ServiceEntityName
+    static string ServiceEntityReference
+    static string ServiceEntitySource
+    static string ServiceEntitySubType
+    static string ServiceEnvironment
+    static string ServiceEphemeralId
+    static string ServiceId
+    static string ServiceName
+    static string ServiceNodeName
+    static string ServiceNodeRole
+    static string ServiceState
+    static string ServiceType
+    static string ServiceVersion
+    static string SourceAddress
+    static string SourceAsNumber
+    static string SourceAsOrganizationName
+    static string SourceBytes
+    static string SourceDomain
+    static string SourceGeoCityName
+    static string SourceGeoContinentCode
+    static string SourceGeoContinentName
+    static string SourceGeoCountryIsoCode
+    static string SourceGeoCountryName
+    static string SourceGeoLocation
+    static string SourceGeoName
+    static string SourceGeoPostalCode
+    static string SourceGeoRegionIsoCode
+    static string SourceGeoRegionName
+    static string SourceGeoTimezone
+    static string SourceIp
+    static string SourceMac
+    static string SourceNatIp
+    static string SourceNatPort
+    static string SourcePackets
+    static string SourcePort
+    static string SourceRegisteredDomain
+    static string SourceSubdomain
+    static string SourceTopLevelDomain
+    static string SourceUserDomain
+    static string SourceUserEmail
+    static string SourceUserEntityDisplayName
+    static string SourceUserEntityId
+    static string SourceUserEntityLastSeenTimestamp
+    static string SourceUserEntityName
+    static string SourceUserEntityReference
+    static string SourceUserEntitySource
+    static string SourceUserEntitySubType
+    static string SourceUserFullName
+    static string SourceUserGroupDomain
+    static string SourceUserGroupId
+    static string SourceUserGroupName
+    static string SourceUserHash
+    static string SourceUserId
+    static string SourceUserName
+    static string SourceUserRiskCalculatedLevel
+    static string SourceUserRiskCalculatedScore
+    static string SourceUserRiskCalculatedScoreNorm
+    static string SourceUserRiskStaticLevel
+    static string SourceUserRiskStaticScore
+    static string SourceUserRiskStaticScoreNorm
+    static string SpanId
+    static string ThreatFeedDashboardId
+    static string ThreatFeedDescription
+    static string ThreatFeedName
+    static string ThreatFeedReference
+    static string ThreatFramework
+    static string ThreatGroupId
+    static string ThreatGroupName
+    static string ThreatGroupReference
+    static string ThreatIndicatorAsNumber
+    static string ThreatIndicatorAsOrganizationName
+    static string ThreatIndicatorConfidence
+    static string ThreatIndicatorDescription
+    static string ThreatIndicatorEmailAddress
+    static string ThreatIndicatorFileAccessed
+    static string ThreatIndicatorFileCodeSignatureDigestAlgorithm
+    static string ThreatIndicatorFileCodeSignatureExists
+    static string ThreatIndicatorFileCodeSignatureFlags
+    static string ThreatIndicatorFileCodeSignatureSigningId
+    static string ThreatIndicatorFileCodeSignatureStatus
+    static string ThreatIndicatorFileCodeSignatureSubjectName
+    static string ThreatIndicatorFileCodeSignatureTeamId
+    static string ThreatIndicatorFileCodeSignatureThumbprintSha256
+    static string ThreatIndicatorFileCodeSignatureTimestamp
+    static string ThreatIndicatorFileCodeSignatureTrusted
+    static string ThreatIndicatorFileCodeSignatureValid
+    static string ThreatIndicatorFileCreated
+    static string ThreatIndicatorFileCtime
+    static string ThreatIndicatorFileDevice
+    static string ThreatIndicatorFileDirectory
+    static string ThreatIndicatorFileDriveLetter
+    static string ThreatIndicatorFileElfArchitecture
+    static string ThreatIndicatorFileElfByteOrder
+    static string ThreatIndicatorFileElfCpuType
+    static string ThreatIndicatorFileElfCreationDate
+    static string ThreatIndicatorFileElfGoImportHash
+    static string ThreatIndicatorFileElfGoImports
+    static string ThreatIndicatorFileElfGoImportsNamesEntropy
+    static string ThreatIndicatorFileElfGoImportsNamesVarEntropy
+    static string ThreatIndicatorFileElfGoStripped
+    static string ThreatIndicatorFileElfHeaderAbiVersion
+    static string ThreatIndicatorFileElfHeaderClass
+    static string ThreatIndicatorFileElfHeaderData
+    static string ThreatIndicatorFileElfHeaderEntrypoint
+    static string ThreatIndicatorFileElfHeaderObjectVersion
+    static string ThreatIndicatorFileElfHeaderOsAbi
+    static string ThreatIndicatorFileElfHeaderType
+    static string ThreatIndicatorFileElfHeaderVersion
+    static string ThreatIndicatorFileElfImportHash
+    static string ThreatIndicatorFileElfImportsNamesEntropy
+    static string ThreatIndicatorFileElfImportsNamesVarEntropy
+    static string ThreatIndicatorFileElfTelfhash
+    static string ThreatIndicatorFileExtension
+    static string ThreatIndicatorFileForkName
+    static string ThreatIndicatorFileGid
+    static string ThreatIndicatorFileGroup
+    static string ThreatIndicatorFileHashCdhash
+    static string ThreatIndicatorFileHashMd5
+    static string ThreatIndicatorFileHashSha1
+    static string ThreatIndicatorFileHashSha256
+    static string ThreatIndicatorFileHashSha384
+    static string ThreatIndicatorFileHashSha512
+    static string ThreatIndicatorFileHashSsdeep
+    static string ThreatIndicatorFileHashTlsh
+    static string ThreatIndicatorFileInode
+    static string ThreatIndicatorFileMachoGoImportHash
+    static string ThreatIndicatorFileMachoGoImports
+    static string ThreatIndicatorFileMachoGoImportsNamesEntropy
+    static string ThreatIndicatorFileMachoGoImportsNamesVarEntropy
+    static string ThreatIndicatorFileMachoGoStripped
+    static string ThreatIndicatorFileMachoImportHash
+    static string ThreatIndicatorFileMachoImportsNamesEntropy
+    static string ThreatIndicatorFileMachoImportsNamesVarEntropy
+    static string ThreatIndicatorFileMachoSymhash
+    static string ThreatIndicatorFileMimeType
+    static string ThreatIndicatorFileMode
+    static string ThreatIndicatorFileMtime
+    static string ThreatIndicatorFileName
+    static string ThreatIndicatorFileOriginReferrerUrl
+    static string ThreatIndicatorFileOriginUrl
+    static string ThreatIndicatorFileOwner
+    static string ThreatIndicatorFilePath
+    static string ThreatIndicatorFilePeArchitecture
+    static string ThreatIndicatorFilePeCompany
+    static string ThreatIndicatorFilePeDescription
+    static string ThreatIndicatorFilePeFileVersion
+    static string ThreatIndicatorFilePeGoImportHash
+    static string ThreatIndicatorFilePeGoImports
+    static string ThreatIndicatorFilePeGoImportsNamesEntropy
+    static string ThreatIndicatorFilePeGoImportsNamesVarEntropy
+    static string ThreatIndicatorFilePeGoStripped
+    static string ThreatIndicatorFilePeImphash
+    static string ThreatIndicatorFilePeImportHash
+    static string ThreatIndicatorFilePeImportsNamesEntropy
+    static string ThreatIndicatorFilePeImportsNamesVarEntropy
+    static string ThreatIndicatorFilePeOriginalFileName
+    static string ThreatIndicatorFilePePehash
+    static string ThreatIndicatorFilePeProduct
+    static string ThreatIndicatorFileSize
+    static string ThreatIndicatorFileTargetPath
+    static string ThreatIndicatorFileType
+    static string ThreatIndicatorFileUid
+    static string ThreatIndicatorFileX509IssuerDistinguishedName
+    static string ThreatIndicatorFileX509NotAfter
+    static string ThreatIndicatorFileX509NotBefore
+    static string ThreatIndicatorFileX509PublicKeyAlgorithm
+    static string ThreatIndicatorFileX509PublicKeyCurve
+    static string ThreatIndicatorFileX509PublicKeyExponent
+    static string ThreatIndicatorFileX509PublicKeySize
+    static string ThreatIndicatorFileX509SerialNumber
+    static string ThreatIndicatorFileX509SignatureAlgorithm
+    static string ThreatIndicatorFileX509SubjectDistinguishedName
+    static string ThreatIndicatorFileX509VersionNumber
+    static string ThreatIndicatorFirstSeen
+    static string ThreatIndicatorGeoCityName
+    static string ThreatIndicatorGeoContinentCode
+    static string ThreatIndicatorGeoContinentName
+    static string ThreatIndicatorGeoCountryIsoCode
+    static string ThreatIndicatorGeoCountryName
+    static string ThreatIndicatorGeoLocation
+    static string ThreatIndicatorGeoName
+    static string ThreatIndicatorGeoPostalCode
+    static string ThreatIndicatorGeoRegionIsoCode
+    static string ThreatIndicatorGeoRegionName
+    static string ThreatIndicatorGeoTimezone
+    static string ThreatIndicatorIp
+    static string ThreatIndicatorLastSeen
+    static string ThreatIndicatorMarkingTlp
+    static string ThreatIndicatorMarkingTlpVersion
+    static string ThreatIndicatorModifiedAt
+    static string ThreatIndicatorName
+    static string ThreatIndicatorPort
+    static string ThreatIndicatorProvider
+    static string ThreatIndicatorReference
+    static string ThreatIndicatorRegistryDataBytes
+    static string ThreatIndicatorRegistryDataType
+    static string ThreatIndicatorRegistryHive
+    static string ThreatIndicatorRegistryKey
+    static string ThreatIndicatorRegistryPath
+    static string ThreatIndicatorRegistryValue
+    static string ThreatIndicatorScannerStats
+    static string ThreatIndicatorSightings
+    static string ThreatIndicatorType
+    static string ThreatIndicatorUrlDomain
+    static string ThreatIndicatorUrlExtension
+    static string ThreatIndicatorUrlFragment
+    static string ThreatIndicatorUrlFull
+    static string ThreatIndicatorUrlOriginal
+    static string ThreatIndicatorUrlPassword
+    static string ThreatIndicatorUrlPath
+    static string ThreatIndicatorUrlPort
+    static string ThreatIndicatorUrlQuery
+    static string ThreatIndicatorUrlRegisteredDomain
+    static string ThreatIndicatorUrlScheme
+    static string ThreatIndicatorUrlSubdomain
+    static string ThreatIndicatorUrlTopLevelDomain
+    static string ThreatIndicatorUrlUsername
+    static string ThreatIndicatorX509IssuerDistinguishedName
+    static string ThreatIndicatorX509NotAfter
+    static string ThreatIndicatorX509NotBefore
+    static string ThreatIndicatorX509PublicKeyAlgorithm
+    static string ThreatIndicatorX509PublicKeyCurve
+    static string ThreatIndicatorX509PublicKeyExponent
+    static string ThreatIndicatorX509PublicKeySize
+    static string ThreatIndicatorX509SerialNumber
+    static string ThreatIndicatorX509SignatureAlgorithm
+    static string ThreatIndicatorX509SubjectDistinguishedName
+    static string ThreatIndicatorX509VersionNumber
+    static string ThreatSoftwareId
+    static string ThreatSoftwareName
+    static string ThreatSoftwareReference
+    static string ThreatSoftwareType
+    static string Timestamp
+    static string TlsCipher
+    static string TlsClientCertificate
+    static string TlsClientHashMd5
+    static string TlsClientHashSha1
+    static string TlsClientHashSha256
+    static string TlsClientIssuer
+    static string TlsClientJa3
+    static string TlsClientNotAfter
+    static string TlsClientNotBefore
+    static string TlsClientServerName
+    static string TlsClientSubject
+    static string TlsClientX509IssuerDistinguishedName
+    static string TlsClientX509NotAfter
+    static string TlsClientX509NotBefore
+    static string TlsClientX509PublicKeyAlgorithm
+    static string TlsClientX509PublicKeyCurve
+    static string TlsClientX509PublicKeyExponent
+    static string TlsClientX509PublicKeySize
+    static string TlsClientX509SerialNumber
+    static string TlsClientX509SignatureAlgorithm
+    static string TlsClientX509SubjectDistinguishedName
+    static string TlsClientX509VersionNumber
+    static string TlsCurve
+    static string TlsEstablished
+    static string TlsNextProtocol
+    static string TlsResumed
+    static string TlsServerCertificate
+    static string TlsServerHashMd5
+    static string TlsServerHashSha1
+    static string TlsServerHashSha256
+    static string TlsServerIssuer
+    static string TlsServerJa3s
+    static string TlsServerNotAfter
+    static string TlsServerNotBefore
+    static string TlsServerSubject
+    static string TlsVersion
+    static string TlsVersionProtocol
+    static string TraceId
+    static string TransactionId
+    static string UrlDomain
+    static string UrlExtension
+    static string UrlFragment
+    static string UrlFull
+    static string UrlOriginal
+    static string UrlPassword
+    static string UrlPath
+    static string UrlPort
+    static string UrlQuery
+    static string UrlRegisteredDomain
+    static string UrlScheme
+    static string UrlSubdomain
+    static string UrlTopLevelDomain
+    static string UrlUsername
+    static string UserAgentDeviceName
+    static string UserAgentName
+    static string UserAgentOriginal
+    static string UserAgentOsFamily
+    static string UserAgentOsFull
+    static string UserAgentOsKernel
+    static string UserAgentOsName
+    static string UserAgentOsPlatform
+    static string UserAgentOsType
+    static string UserAgentOsVersion
+    static string UserAgentVersion
+    static string UserDomain
+    static string UserEmail
+    static string UserEntityDisplayName
+    static string UserEntityId
+    static string UserEntityLastSeenTimestamp
+    static string UserEntityName
+    static string UserEntityReference
+    static string UserEntitySource
+    static string UserEntitySubType
+    static string UserFullName
+    static string UserGroupDomain
+    static string UserGroupId
+    static string UserGroupName
+    static string UserHash
+    static string UserId
+    static string UserName
+    static string UserRiskCalculatedLevel
+    static string UserRiskCalculatedScore
+    static string UserRiskCalculatedScoreNorm
+    static string UserRiskStaticLevel
+    static string UserRiskStaticScore
+    static string UserRiskStaticScoreNorm
+    static string VlanId
+    static string VlanName
+    static string VolumeBusType
+    static string VolumeDefaultAccess
+    static string VolumeDeviceName
+    static string VolumeDeviceType
+    static string VolumeDosName
+    static string VolumeFileSystemType
+    static string VolumeMountName
+    static string VolumeNtName
+    static string VolumeProductId
+    static string VolumeProductName
+    static string VolumeRemovable
+    static string VolumeSerialNumber
+    static string VolumeSize
+    static string VolumeVendorId
+    static string VolumeVendorName
+    static string VolumeWritable
+    static string VulnerabilityClassification
+    static string VulnerabilityDescription
+    static string VulnerabilityEnumeration
+    static string VulnerabilityId
+    static string VulnerabilityReference
+    static string VulnerabilityReportId
+    static string VulnerabilityScannerVendor
+    static string VulnerabilityScoreBase
+    static string VulnerabilityScoreEnvironmental
+    static string VulnerabilityScoreTemporal
+    static string VulnerabilityScoreVersion
+    static string VulnerabilitySeverity
+    static string X509IssuerDistinguishedName
+    static string X509NotAfter
+    static string X509NotBefore
+    static string X509PublicKeyAlgorithm
+    static string X509PublicKeyCurve
+    static string X509PublicKeyExponent
+    static string X509PublicKeySize
+    static string X509SerialNumber
+    static string X509SignatureAlgorithm
+    static string X509SubjectDistinguishedName
+    static string X509VersionNumber
+
+  class Macho : MachoFieldSet
+    Macho()
+
+  abstract class MachoFieldSet
+    protected MachoFieldSet()
+    [DataMember(Name = "go_import_hash")]
+    [JsonPropertyName("go_import_hash")]
+    string? GoImportHash { get; set; }
+    [DataMember(Name = "go_imports")]
+    [JsonPropertyName("go_imports")]
+    string? GoImports { get; set; }
+    [DataMember(Name = "go_imports_names_entropy")]
+    [JsonPropertyName("go_imports_names_entropy")]
+    long? GoImportsNamesEntropy { get; set; }
+    [DataMember(Name = "go_imports_names_var_entropy")]
+    [JsonPropertyName("go_imports_names_var_entropy")]
+    long? GoImportsNamesVarEntropy { get; set; }
+    [DataMember(Name = "go_stripped")]
+    [JsonPropertyName("go_stripped")]
+    bool? GoStripped { get; set; }
+    [DataMember(Name = "import_hash")]
+    [JsonPropertyName("import_hash")]
+    string? ImportHash { get; set; }
+    [DataMember(Name = "imports")]
+    [JsonPropertyName("imports")]
+    string[]? Imports { get; set; }
+    [DataMember(Name = "imports_names_entropy")]
+    [JsonPropertyName("imports_names_entropy")]
+    long? ImportsNamesEntropy { get; set; }
+    [DataMember(Name = "imports_names_var_entropy")]
+    [JsonPropertyName("imports_names_var_entropy")]
+    long? ImportsNamesVarEntropy { get; set; }
+    [DataMember(Name = "sections")]
+    [JsonPropertyName("sections")]
+    MachoSections[]? Sections { get; set; }
+    [DataMember(Name = "symhash")]
+    [JsonPropertyName("symhash")]
+    string? Symhash { get; set; }
+
+  class MachoSections
+    MachoSections()
+    [DataMember(Name = "entropy")]
+    [JsonPropertyName("entropy")]
+    long? Entropy { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "physical_size")]
+    [JsonPropertyName("physical_size")]
+    long? PhysicalSize { get; set; }
+    [DataMember(Name = "var_entropy")]
+    [JsonPropertyName("var_entropy")]
+    long? VarEntropy { get; set; }
+    [DataMember(Name = "virtual_size")]
+    [JsonPropertyName("virtual_size")]
+    long? VirtualSize { get; set; }
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.MetadataDictionaryConverter))]
+  class MetadataDictionary : Dictionary<string, object?>
+    MetadataDictionary()
+
+  class Network : NetworkFieldSet, IVlan
+    Network()
+    [DataMember(Name = "vlan")]
+    [JsonPropertyName("vlan")]
+    Vlan? Vlan { get; set; }
+
+  abstract class NetworkFieldSet
+    protected NetworkFieldSet()
+    [DataMember(Name = "application")]
+    [JsonPropertyName("application")]
+    string? Application { get; set; }
+    [DataMember(Name = "bytes")]
+    [JsonPropertyName("bytes")]
+    long? Bytes { get; set; }
+    [DataMember(Name = "community_id")]
+    [JsonPropertyName("community_id")]
+    string? CommunityId { get; set; }
+    [DataMember(Name = "direction")]
+    [JsonPropertyName("direction")]
+    string? Direction { get; set; }
+    [DataMember(Name = "forwarded_ip")]
+    [JsonPropertyName("forwarded_ip")]
+    string? ForwardedIp { get; set; }
+    [DataMember(Name = "iana_number")]
+    [JsonPropertyName("iana_number")]
+    string? IanaNumber { get; set; }
+    [DataMember(Name = "inner")]
+    [JsonPropertyName("inner")]
+    NetworkInner? Inner { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "packets")]
+    [JsonPropertyName("packets")]
+    long? Packets { get; set; }
+    [DataMember(Name = "protocol")]
+    [JsonPropertyName("protocol")]
+    string? Protocol { get; set; }
+    [DataMember(Name = "transport")]
+    [JsonPropertyName("transport")]
+    string? Transport { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  class NetworkInner
+    NetworkInner()
+    [DataMember(Name = "vlan")]
+    [JsonPropertyName("vlan")]
+    Vlan? Vlan { get; set; }
+
+  class Observer : ObserverFieldSet, IGeo, IOs
+    Observer()
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "os")]
+    [JsonPropertyName("os")]
+    Os? Os { get; set; }
+
+  class ObserverEgress
+    ObserverEgress()
+    [DataMember(Name = "interface")]
+    [JsonPropertyName("interface")]
+    Interface? Interface { get; set; }
+    [DataMember(Name = "vlan")]
+    [JsonPropertyName("vlan")]
+    Vlan? Vlan { get; set; }
+    [DataMember(Name = "zone")]
+    [JsonPropertyName("zone")]
+    string? Zone { get; set; }
+
+  abstract class ObserverFieldSet
+    protected ObserverFieldSet()
+    [DataMember(Name = "egress")]
+    [JsonPropertyName("egress")]
+    ObserverEgress? Egress { get; set; }
+    [DataMember(Name = "hostname")]
+    [JsonPropertyName("hostname")]
+    string? Hostname { get; set; }
+    [DataMember(Name = "ingress")]
+    [JsonPropertyName("ingress")]
+    ObserverIngress? Ingress { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string[]? Ip { get; set; }
+    [DataMember(Name = "mac")]
+    [JsonPropertyName("mac")]
+    string[]? Mac { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "product")]
+    [JsonPropertyName("product")]
+    string? Product { get; set; }
+    [DataMember(Name = "serial_number")]
+    [JsonPropertyName("serial_number")]
+    string? SerialNumber { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "vendor")]
+    [JsonPropertyName("vendor")]
+    string? Vendor { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class ObserverIngress
+    ObserverIngress()
+    [DataMember(Name = "interface")]
+    [JsonPropertyName("interface")]
+    Interface? Interface { get; set; }
+    [DataMember(Name = "vlan")]
+    [JsonPropertyName("vlan")]
+    Vlan? Vlan { get; set; }
+    [DataMember(Name = "zone")]
+    [JsonPropertyName("zone")]
+    string? Zone { get; set; }
+
+  class Orchestrator : OrchestratorFieldSet, IEntity
+    Orchestrator()
+    [DataMember(Name = "entity")]
+    [JsonPropertyName("entity")]
+    Entity? Entity { get; set; }
+
+  abstract class OrchestratorFieldSet
+    protected OrchestratorFieldSet()
+    [DataMember(Name = "api_version")]
+    [JsonPropertyName("api_version")]
+    string? ApiVersion { get; set; }
+    [DataMember(Name = "cluster.id")]
+    [JsonPropertyName("cluster.id")]
+    string? ClusterId { get; set; }
+    [DataMember(Name = "cluster.name")]
+    [JsonPropertyName("cluster.name")]
+    string? ClusterName { get; set; }
+    [DataMember(Name = "cluster.url")]
+    [JsonPropertyName("cluster.url")]
+    string? ClusterUrl { get; set; }
+    [DataMember(Name = "cluster.version")]
+    [JsonPropertyName("cluster.version")]
+    string? ClusterVersion { get; set; }
+    [DataMember(Name = "namespace")]
+    [JsonPropertyName("namespace")]
+    string? Namespace { get; set; }
+    [DataMember(Name = "organization")]
+    [JsonPropertyName("organization")]
+    string? Organization { get; set; }
+    [DataMember(Name = "resource.annotation")]
+    [JsonPropertyName("resource.annotation")]
+    string[]? ResourceAnnotation { get; set; }
+    [DataMember(Name = "resource.id")]
+    [JsonPropertyName("resource.id")]
+    string? ResourceId { get; set; }
+    [DataMember(Name = "resource.ip")]
+    [JsonPropertyName("resource.ip")]
+    string[]? ResourceIp { get; set; }
+    [DataMember(Name = "resource.label")]
+    [JsonPropertyName("resource.label")]
+    string[]? ResourceLabel { get; set; }
+    [DataMember(Name = "resource.name")]
+    [JsonPropertyName("resource.name")]
+    string? ResourceName { get; set; }
+    [DataMember(Name = "resource.parent.type")]
+    [JsonPropertyName("resource.parent.type")]
+    string? ResourceParentType { get; set; }
+    [DataMember(Name = "resource.type")]
+    [JsonPropertyName("resource.type")]
+    string? ResourceType { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  class Organization : OrganizationFieldSet
+    Organization()
+
+  abstract class OrganizationFieldSet
+    protected OrganizationFieldSet()
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+
+  class Os : OsFieldSet
+    Os()
+
+  abstract class OsFieldSet
+    protected OsFieldSet()
+    [DataMember(Name = "family")]
+    [JsonPropertyName("family")]
+    string? Family { get; set; }
+    [DataMember(Name = "full")]
+    [JsonPropertyName("full")]
+    string? Full { get; set; }
+    [DataMember(Name = "kernel")]
+    [JsonPropertyName("kernel")]
+    string? Kernel { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "platform")]
+    [JsonPropertyName("platform")]
+    string? Platform { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class Package : PackageFieldSet
+    Package()
+
+  abstract class PackageFieldSet
+    protected PackageFieldSet()
+    [DataMember(Name = "architecture")]
+    [JsonPropertyName("architecture")]
+    string? Architecture { get; set; }
+    [DataMember(Name = "build_version")]
+    [JsonPropertyName("build_version")]
+    string? BuildVersion { get; set; }
+    [DataMember(Name = "checksum")]
+    [JsonPropertyName("checksum")]
+    string? Checksum { get; set; }
+    [DataMember(Name = "description")]
+    [JsonPropertyName("description")]
+    string? Description { get; set; }
+    [DataMember(Name = "install_scope")]
+    [JsonPropertyName("install_scope")]
+    string? InstallScope { get; set; }
+    [DataMember(Name = "installed")]
+    [JsonPropertyName("installed")]
+    DateTimeOffset? Installed { get; set; }
+    [DataMember(Name = "license")]
+    [JsonPropertyName("license")]
+    string? License { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "path")]
+    [JsonPropertyName("path")]
+    string? Path { get; set; }
+    [DataMember(Name = "reference")]
+    [JsonPropertyName("reference")]
+    string? Reference { get; set; }
+    [DataMember(Name = "size")]
+    [JsonPropertyName("size")]
+    long? Size { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class Pe : PeFieldSet
+    Pe()
+
+  abstract class PeFieldSet
+    protected PeFieldSet()
+    [DataMember(Name = "architecture")]
+    [JsonPropertyName("architecture")]
+    string? Architecture { get; set; }
+    [DataMember(Name = "company")]
+    [JsonPropertyName("company")]
+    string? Company { get; set; }
+    [DataMember(Name = "description")]
+    [JsonPropertyName("description")]
+    string? Description { get; set; }
+    [DataMember(Name = "file_version")]
+    [JsonPropertyName("file_version")]
+    string? FileVersion { get; set; }
+    [DataMember(Name = "go_import_hash")]
+    [JsonPropertyName("go_import_hash")]
+    string? GoImportHash { get; set; }
+    [DataMember(Name = "go_imports")]
+    [JsonPropertyName("go_imports")]
+    string? GoImports { get; set; }
+    [DataMember(Name = "go_imports_names_entropy")]
+    [JsonPropertyName("go_imports_names_entropy")]
+    long? GoImportsNamesEntropy { get; set; }
+    [DataMember(Name = "go_imports_names_var_entropy")]
+    [JsonPropertyName("go_imports_names_var_entropy")]
+    long? GoImportsNamesVarEntropy { get; set; }
+    [DataMember(Name = "go_stripped")]
+    [JsonPropertyName("go_stripped")]
+    bool? GoStripped { get; set; }
+    [DataMember(Name = "imphash")]
+    [JsonPropertyName("imphash")]
+    string? Imphash { get; set; }
+    [DataMember(Name = "import_hash")]
+    [JsonPropertyName("import_hash")]
+    string? ImportHash { get; set; }
+    [DataMember(Name = "imports")]
+    [JsonPropertyName("imports")]
+    string[]? Imports { get; set; }
+    [DataMember(Name = "imports_names_entropy")]
+    [JsonPropertyName("imports_names_entropy")]
+    long? ImportsNamesEntropy { get; set; }
+    [DataMember(Name = "imports_names_var_entropy")]
+    [JsonPropertyName("imports_names_var_entropy")]
+    long? ImportsNamesVarEntropy { get; set; }
+    [DataMember(Name = "original_file_name")]
+    [JsonPropertyName("original_file_name")]
+    string? OriginalFileName { get; set; }
+    [DataMember(Name = "pehash")]
+    [JsonPropertyName("pehash")]
+    string? Pehash { get; set; }
+    [DataMember(Name = "product")]
+    [JsonPropertyName("product")]
+    string? Product { get; set; }
+    [DataMember(Name = "sections")]
+    [JsonPropertyName("sections")]
+    PeSections[]? Sections { get; set; }
+
+  class PeSections
+    PeSections()
+    [DataMember(Name = "entropy")]
+    [JsonPropertyName("entropy")]
+    long? Entropy { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "physical_size")]
+    [JsonPropertyName("physical_size")]
+    long? PhysicalSize { get; set; }
+    [DataMember(Name = "var_entropy")]
+    [JsonPropertyName("var_entropy")]
+    long? VarEntropy { get; set; }
+    [DataMember(Name = "virtual_size")]
+    [JsonPropertyName("virtual_size")]
+    long? VirtualSize { get; set; }
+
+  class Process : ProcessFieldSet, IUser, IHash, IPe, ICodeSignature, IElf, IMacho, IGroup, IRealGroup, ISavedGroup, ISupplementalGroups, IAttestedGroups, IEntryMetaSource, ISavedUser, IRealUser, IAttestedUser, IProcessParent, IProcessEntryLeader, IProcessSessionLeader, IProcessGroupLeader, IProcessPrevious, IProcessResponsible
+    Process()
+    [DataMember(Name = "attested_groups")]
+    [JsonPropertyName("attested_groups")]
+    Group[]? AttestedGroups { get; set; }
+    [DataMember(Name = "attested_user")]
+    [JsonPropertyName("attested_user")]
+    User? AttestedUser { get; set; }
+    [DataMember(Name = "code_signature")]
+    [JsonPropertyName("code_signature")]
+    CodeSignature? CodeSignature { get; set; }
+    [DataMember(Name = "elf")]
+    [JsonPropertyName("elf")]
+    Elf? Elf { get; set; }
+    [DataMember(Name = "entry_leader")]
+    [JsonPropertyName("entry_leader")]
+    ProcessEntryLeader? EntryLeader { get; set; }
+    [DataMember(Name = "entry_meta.source")]
+    [JsonPropertyName("entry_meta.source")]
+    Source? EntryMetaSource { get; set; }
+    [DataMember(Name = "group")]
+    [JsonPropertyName("group")]
+    Group? Group { get; set; }
+    [DataMember(Name = "group_leader")]
+    [JsonPropertyName("group_leader")]
+    ProcessGroupLeader? GroupLeader { get; set; }
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    Hash? Hash { get; set; }
+    [DataMember(Name = "macho")]
+    [JsonPropertyName("macho")]
+    Macho? Macho { get; set; }
+    [DataMember(Name = "parent")]
+    [JsonPropertyName("parent")]
+    ProcessParent? Parent { get; set; }
+    [DataMember(Name = "pe")]
+    [JsonPropertyName("pe")]
+    Pe? Pe { get; set; }
+    [DataMember(Name = "previous")]
+    [JsonPropertyName("previous")]
+    ProcessPrevious[]? Previous { get; set; }
+    [DataMember(Name = "real_group")]
+    [JsonPropertyName("real_group")]
+    Group? RealGroup { get; set; }
+    [DataMember(Name = "real_user")]
+    [JsonPropertyName("real_user")]
+    User? RealUser { get; set; }
+    [DataMember(Name = "responsible")]
+    [JsonPropertyName("responsible")]
+    ProcessResponsible? Responsible { get; set; }
+    [DataMember(Name = "saved_group")]
+    [JsonPropertyName("saved_group")]
+    Group? SavedGroup { get; set; }
+    [DataMember(Name = "saved_user")]
+    [JsonPropertyName("saved_user")]
+    User? SavedUser { get; set; }
+    [DataMember(Name = "session_leader")]
+    [JsonPropertyName("session_leader")]
+    ProcessSessionLeader? SessionLeader { get; set; }
+    [DataMember(Name = "supplemental_groups")]
+    [JsonPropertyName("supplemental_groups")]
+    Group[]? SupplementalGroups { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    User? User { get; set; }
+
+  class ProcessEntryLeader : ProcessFieldSet
+    ProcessEntryLeader()
+    [DataMember(Name = "parent")]
+    [JsonPropertyName("parent")]
+    ProcessEntryLeaderParent? Parent { get; set; }
+
+  class ProcessEntryLeaderParent : ProcessFieldSet
+    ProcessEntryLeaderParent()
+    [DataMember(Name = "session_leader")]
+    [JsonPropertyName("session_leader")]
+    ProcessEntryLeaderParentSessionLeader? SessionLeader { get; set; }
+
+  class ProcessEntryLeaderParentSessionLeader : ProcessFieldSet
+    ProcessEntryLeaderParentSessionLeader()
+
+  abstract class ProcessFieldSet
+    protected ProcessFieldSet()
+    [DataMember(Name = "args")]
+    [JsonPropertyName("args")]
+    string[]? Args { get; set; }
+    [DataMember(Name = "args_count")]
+    [JsonPropertyName("args_count")]
+    long? ArgsCount { get; set; }
+    [DataMember(Name = "command_line")]
+    [JsonPropertyName("command_line")]
+    string? CommandLine { get; set; }
+    [DataMember(Name = "end")]
+    [JsonPropertyName("end")]
+    DateTimeOffset? End { get; set; }
+    [DataMember(Name = "entity_id")]
+    [JsonPropertyName("entity_id")]
+    string? EntityId { get; set; }
+    [DataMember(Name = "env_vars")]
+    [JsonPropertyName("env_vars")]
+    string[]? EnvVars { get; set; }
+    [DataMember(Name = "executable")]
+    [JsonPropertyName("executable")]
+    string? Executable { get; set; }
+    [DataMember(Name = "exit_code")]
+    [JsonPropertyName("exit_code")]
+    long? ExitCode { get; set; }
+    [DataMember(Name = "interactive")]
+    [JsonPropertyName("interactive")]
+    bool? Interactive { get; set; }
+    [DataMember(Name = "io")]
+    [JsonPropertyName("io")]
+    ProcessIo? Io { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "pid")]
+    [JsonPropertyName("pid")]
+    long? Pid { get; set; }
+    [DataMember(Name = "start")]
+    [JsonPropertyName("start")]
+    DateTimeOffset? Start { get; set; }
+    [DataMember(Name = "thread.capabilities.effective")]
+    [JsonPropertyName("thread.capabilities.effective")]
+    string[]? ThreadCapabilitiesEffective { get; set; }
+    [DataMember(Name = "thread.capabilities.permitted")]
+    [JsonPropertyName("thread.capabilities.permitted")]
+    string[]? ThreadCapabilitiesPermitted { get; set; }
+    [DataMember(Name = "thread.id")]
+    [JsonPropertyName("thread.id")]
+    long? ThreadId { get; set; }
+    [DataMember(Name = "thread.name")]
+    [JsonPropertyName("thread.name")]
+    string? ThreadName { get; set; }
+    [DataMember(Name = "title")]
+    [JsonPropertyName("title")]
+    string? Title { get; set; }
+    [DataMember(Name = "tty")]
+    [JsonPropertyName("tty")]
+    ProcessTty? Tty { get; set; }
+    [DataMember(Name = "uptime")]
+    [JsonPropertyName("uptime")]
+    long? Uptime { get; set; }
+    [DataMember(Name = "vpid")]
+    [JsonPropertyName("vpid")]
+    long? Vpid { get; set; }
+    [DataMember(Name = "working_directory")]
+    [JsonPropertyName("working_directory")]
+    string? WorkingDirectory { get; set; }
+
+  class ProcessGroupLeader : ProcessFieldSet
+    ProcessGroupLeader()
+
+  class ProcessIo
+    ProcessIo()
+    [DataMember(Name = "bytes_skipped")]
+    [JsonPropertyName("bytes_skipped")]
+    object[]? BytesSkipped { get; set; }
+    [DataMember(Name = "bytes_skipped.length")]
+    [JsonPropertyName("bytes_skipped.length")]
+    long? BytesSkippedLength { get; set; }
+    [DataMember(Name = "bytes_skipped.offset")]
+    [JsonPropertyName("bytes_skipped.offset")]
+    long? BytesSkippedOffset { get; set; }
+    [DataMember(Name = "max_bytes_per_process_exceeded")]
+    [JsonPropertyName("max_bytes_per_process_exceeded")]
+    bool? MaxBytesPerProcessExceeded { get; set; }
+    [DataMember(Name = "text")]
+    [JsonPropertyName("text")]
+    string? Text { get; set; }
+    [DataMember(Name = "total_bytes_captured")]
+    [JsonPropertyName("total_bytes_captured")]
+    long? TotalBytesCaptured { get; set; }
+    [DataMember(Name = "total_bytes_skipped")]
+    [JsonPropertyName("total_bytes_skipped")]
+    long? TotalBytesSkipped { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+
+  class ProcessParent : ProcessFieldSet
+    ProcessParent()
+    [DataMember(Name = "group_leader")]
+    [JsonPropertyName("group_leader")]
+    ProcessParentGroupLeader? GroupLeader { get; set; }
+
+  class ProcessParentGroupLeader : ProcessFieldSet
+    ProcessParentGroupLeader()
+
+  class ProcessPrevious : ProcessFieldSet
+    ProcessPrevious()
+
+  class ProcessResponsible : ProcessFieldSet
+    ProcessResponsible()
+
+  class ProcessSessionLeader : ProcessFieldSet
+    ProcessSessionLeader()
+    [DataMember(Name = "parent")]
+    [JsonPropertyName("parent")]
+    ProcessSessionLeaderParent? Parent { get; set; }
+
+  class ProcessSessionLeaderParent : ProcessFieldSet
+    ProcessSessionLeaderParent()
+    [DataMember(Name = "session_leader")]
+    [JsonPropertyName("session_leader")]
+    ProcessSessionLeaderParentSessionLeader? SessionLeader { get; set; }
+
+  class ProcessSessionLeaderParentSessionLeader : ProcessFieldSet
+    ProcessSessionLeaderParentSessionLeader()
+
+  class ProcessTty
+    ProcessTty()
+    [DataMember(Name = "char_device.major")]
+    [JsonPropertyName("char_device.major")]
+    long? CharDeviceMajor { get; set; }
+    [DataMember(Name = "char_device.minor")]
+    [JsonPropertyName("char_device.minor")]
+    long? CharDeviceMinor { get; set; }
+    [DataMember(Name = "columns")]
+    [JsonPropertyName("columns")]
+    long? Columns { get; set; }
+    [DataMember(Name = "rows")]
+    [JsonPropertyName("rows")]
+    long? Rows { get; set; }
+
+  class Registry : RegistryFieldSet
+    Registry()
+
+  abstract class RegistryFieldSet
+    protected RegistryFieldSet()
+    [DataMember(Name = "data.bytes")]
+    [JsonPropertyName("data.bytes")]
+    string? DataBytes { get; set; }
+    [DataMember(Name = "data.strings")]
+    [JsonPropertyName("data.strings")]
+    string[]? DataStrings { get; set; }
+    [DataMember(Name = "data.type")]
+    [JsonPropertyName("data.type")]
+    string? DataType { get; set; }
+    [DataMember(Name = "hive")]
+    [JsonPropertyName("hive")]
+    string? Hive { get; set; }
+    [DataMember(Name = "key")]
+    [JsonPropertyName("key")]
+    string? Key { get; set; }
+    [DataMember(Name = "path")]
+    [JsonPropertyName("path")]
+    string? Path { get; set; }
+    [DataMember(Name = "value")]
+    [JsonPropertyName("value")]
+    string? Value { get; set; }
+
+  class Related : RelatedFieldSet
+    Related()
+
+  abstract class RelatedFieldSet
+    protected RelatedFieldSet()
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    string[]? Hash { get; set; }
+    [DataMember(Name = "hosts")]
+    [JsonPropertyName("hosts")]
+    string[]? Hosts { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string[]? Ip { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    string[]? User { get; set; }
+
+  class Risk : RiskFieldSet
+    Risk()
+
+  abstract class RiskFieldSet
+    protected RiskFieldSet()
+    [DataMember(Name = "calculated_level")]
+    [JsonPropertyName("calculated_level")]
+    string? CalculatedLevel { get; set; }
+    [DataMember(Name = "calculated_score")]
+    [JsonPropertyName("calculated_score")]
+    float? CalculatedScore { get; set; }
+    [DataMember(Name = "calculated_score_norm")]
+    [JsonPropertyName("calculated_score_norm")]
+    float? CalculatedScoreNorm { get; set; }
+    [DataMember(Name = "static_level")]
+    [JsonPropertyName("static_level")]
+    string? StaticLevel { get; set; }
+    [DataMember(Name = "static_score")]
+    [JsonPropertyName("static_score")]
+    float? StaticScore { get; set; }
+    [DataMember(Name = "static_score_norm")]
+    [JsonPropertyName("static_score_norm")]
+    float? StaticScoreNorm { get; set; }
+
+  class Rule : RuleFieldSet
+    Rule()
+
+  abstract class RuleFieldSet
+    protected RuleFieldSet()
+    [DataMember(Name = "author")]
+    [JsonPropertyName("author")]
+    string[]? Author { get; set; }
+    [DataMember(Name = "category")]
+    [JsonPropertyName("category")]
+    string? Category { get; set; }
+    [DataMember(Name = "description")]
+    [JsonPropertyName("description")]
+    string? Description { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "license")]
+    [JsonPropertyName("license")]
+    string? License { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "reference")]
+    [JsonPropertyName("reference")]
+    string? Reference { get; set; }
+    [DataMember(Name = "ruleset")]
+    [JsonPropertyName("ruleset")]
+    string? Ruleset { get; set; }
+    [DataMember(Name = "uuid")]
+    [JsonPropertyName("uuid")]
+    string? Uuid { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class Server : ServerFieldSet, IAs, IGeo, IUser
+    Server()
+    [DataMember(Name = "as")]
+    [JsonPropertyName("as")]
+    As? As { get; set; }
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    User? User { get; set; }
+
+  abstract class ServerFieldSet
+    protected ServerFieldSet()
+    [DataMember(Name = "address")]
+    [JsonPropertyName("address")]
+    string? Address { get; set; }
+    [DataMember(Name = "bytes")]
+    [JsonPropertyName("bytes")]
+    long? Bytes { get; set; }
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string? Ip { get; set; }
+    [DataMember(Name = "mac")]
+    [JsonPropertyName("mac")]
+    string? Mac { get; set; }
+    [DataMember(Name = "nat.ip")]
+    [JsonPropertyName("nat.ip")]
+    string? NatIp { get; set; }
+    [DataMember(Name = "nat.port")]
+    [JsonPropertyName("nat.port")]
+    long? NatPort { get; set; }
+    [DataMember(Name = "packets")]
+    [JsonPropertyName("packets")]
+    long? Packets { get; set; }
+    [DataMember(Name = "port")]
+    [JsonPropertyName("port")]
+    long? Port { get; set; }
+    [DataMember(Name = "registered_domain")]
+    [JsonPropertyName("registered_domain")]
+    string? RegisteredDomain { get; set; }
+    [DataMember(Name = "subdomain")]
+    [JsonPropertyName("subdomain")]
+    string? Subdomain { get; set; }
+    [DataMember(Name = "top_level_domain")]
+    [JsonPropertyName("top_level_domain")]
+    string? TopLevelDomain { get; set; }
+
+  class Service : ServiceFieldSet, IEntity, IServiceOrigin, IServiceTarget
+    Service()
+    [DataMember(Name = "entity")]
+    [JsonPropertyName("entity")]
+    Entity? Entity { get; set; }
+    [DataMember(Name = "origin")]
+    [JsonPropertyName("origin")]
+    ServiceOrigin? Origin { get; set; }
+    [DataMember(Name = "target")]
+    [JsonPropertyName("target")]
+    ServiceTarget? Target { get; set; }
+
+  abstract class ServiceFieldSet
+    protected ServiceFieldSet()
+    [DataMember(Name = "address")]
+    [JsonPropertyName("address")]
+    string? Address { get; set; }
+    [DataMember(Name = "environment")]
+    [JsonPropertyName("environment")]
+    string? Environment { get; set; }
+    [DataMember(Name = "ephemeral_id")]
+    [JsonPropertyName("ephemeral_id")]
+    string? EphemeralId { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "node.name")]
+    [JsonPropertyName("node.name")]
+    string? NodeName { get; set; }
+    [DataMember(Name = "node.role")]
+    [JsonPropertyName("node.role")]
+    string? NodeRole { get; set; }
+    [DataMember(Name = "node.roles")]
+    [JsonPropertyName("node.roles")]
+    string[]? NodeRoles { get; set; }
+    [DataMember(Name = "state")]
+    [JsonPropertyName("state")]
+    string? State { get; set; }
+    [DataMember(Name = "type")]
+    [JsonPropertyName("type")]
+    string? Type { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class ServiceOrigin : ServiceFieldSet
+    ServiceOrigin()
+
+  class ServiceTarget : ServiceFieldSet
+    ServiceTarget()
+
+  class Source : SourceFieldSet, IAs, IGeo, IUser
+    Source()
+    [DataMember(Name = "as")]
+    [JsonPropertyName("as")]
+    As? As { get; set; }
+    [DataMember(Name = "geo")]
+    [JsonPropertyName("geo")]
+    Geo? Geo { get; set; }
+    [DataMember(Name = "user")]
+    [JsonPropertyName("user")]
+    User? User { get; set; }
+
+  abstract class SourceFieldSet
+    protected SourceFieldSet()
+    [DataMember(Name = "address")]
+    [JsonPropertyName("address")]
+    string? Address { get; set; }
+    [DataMember(Name = "bytes")]
+    [JsonPropertyName("bytes")]
+    long? Bytes { get; set; }
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "ip")]
+    [JsonPropertyName("ip")]
+    string? Ip { get; set; }
+    [DataMember(Name = "mac")]
+    [JsonPropertyName("mac")]
+    string? Mac { get; set; }
+    [DataMember(Name = "nat.ip")]
+    [JsonPropertyName("nat.ip")]
+    string? NatIp { get; set; }
+    [DataMember(Name = "nat.port")]
+    [JsonPropertyName("nat.port")]
+    long? NatPort { get; set; }
+    [DataMember(Name = "packets")]
+    [JsonPropertyName("packets")]
+    long? Packets { get; set; }
+    [DataMember(Name = "port")]
+    [JsonPropertyName("port")]
+    long? Port { get; set; }
+    [DataMember(Name = "registered_domain")]
+    [JsonPropertyName("registered_domain")]
+    string? RegisteredDomain { get; set; }
+    [DataMember(Name = "subdomain")]
+    [JsonPropertyName("subdomain")]
+    string? Subdomain { get; set; }
+    [DataMember(Name = "top_level_domain")]
+    [JsonPropertyName("top_level_domain")]
+    string? TopLevelDomain { get; set; }
+
+  class Threat : ThreatFieldSet, IIndicatorX509, IIndicatorAs, IIndicatorFile, IIndicatorGeo, IIndicatorRegistry, IIndicatorUrl
+    Threat()
+    [DataMember(Name = "indicator.as")]
+    [JsonPropertyName("indicator.as")]
+    As? IndicatorAs { get; set; }
+    [DataMember(Name = "indicator.file")]
+    [JsonPropertyName("indicator.file")]
+    File? IndicatorFile { get; set; }
+    [DataMember(Name = "indicator.geo")]
+    [JsonPropertyName("indicator.geo")]
+    Geo? IndicatorGeo { get; set; }
+    [DataMember(Name = "indicator.registry")]
+    [JsonPropertyName("indicator.registry")]
+    Registry? IndicatorRegistry { get; set; }
+    [DataMember(Name = "indicator.url")]
+    [JsonPropertyName("indicator.url")]
+    Url? IndicatorUrl { get; set; }
+    [DataMember(Name = "indicator.x509")]
+    [JsonPropertyName("indicator.x509")]
+    X509? IndicatorX509 { get; set; }
+
+  class ThreatEnrichments
+    ThreatEnrichments()
+    [DataMember(Name = "indicator")]
+    [JsonPropertyName("indicator")]
+    object? Indicator { get; set; }
+    [DataMember(Name = "indicator.as")]
+    [JsonPropertyName("indicator.as")]
+    As? IndicatorAs { get; set; }
+    [DataMember(Name = "indicator.confidence")]
+    [JsonPropertyName("indicator.confidence")]
+    string? IndicatorConfidence { get; set; }
+    [DataMember(Name = "indicator.description")]
+    [JsonPropertyName("indicator.description")]
+    string? IndicatorDescription { get; set; }
+    [DataMember(Name = "indicator.email.address")]
+    [JsonPropertyName("indicator.email.address")]
+    string? IndicatorEmailAddress { get; set; }
+    [DataMember(Name = "indicator.file")]
+    [JsonPropertyName("indicator.file")]
+    File? IndicatorFile { get; set; }
+    [DataMember(Name = "indicator.first_seen")]
+    [JsonPropertyName("indicator.first_seen")]
+    DateTimeOffset? IndicatorFirstSeen { get; set; }
+    [DataMember(Name = "indicator.geo")]
+    [JsonPropertyName("indicator.geo")]
+    Geo? IndicatorGeo { get; set; }
+    [DataMember(Name = "indicator.ip")]
+    [JsonPropertyName("indicator.ip")]
+    string? IndicatorIp { get; set; }
+    [DataMember(Name = "indicator.last_seen")]
+    [JsonPropertyName("indicator.last_seen")]
+    DateTimeOffset? IndicatorLastSeen { get; set; }
+    [DataMember(Name = "indicator.marking.tlp")]
+    [JsonPropertyName("indicator.marking.tlp")]
+    string? IndicatorMarkingTlp { get; set; }
+    [DataMember(Name = "indicator.marking.tlp_version")]
+    [JsonPropertyName("indicator.marking.tlp_version")]
+    string? IndicatorMarkingTlpVersion { get; set; }
+    [DataMember(Name = "indicator.modified_at")]
+    [JsonPropertyName("indicator.modified_at")]
+    DateTimeOffset? IndicatorModifiedAt { get; set; }
+    [DataMember(Name = "indicator.name")]
+    [JsonPropertyName("indicator.name")]
+    string? IndicatorName { get; set; }
+    [DataMember(Name = "indicator.port")]
+    [JsonPropertyName("indicator.port")]
+    long? IndicatorPort { get; set; }
+    [DataMember(Name = "indicator.provider")]
+    [JsonPropertyName("indicator.provider")]
+    string? IndicatorProvider { get; set; }
+    [DataMember(Name = "indicator.reference")]
+    [JsonPropertyName("indicator.reference")]
+    string? IndicatorReference { get; set; }
+    [DataMember(Name = "indicator.registry")]
+    [JsonPropertyName("indicator.registry")]
+    Registry? IndicatorRegistry { get; set; }
+    [DataMember(Name = "indicator.scanner_stats")]
+    [JsonPropertyName("indicator.scanner_stats")]
+    long? IndicatorScannerStats { get; set; }
+    [DataMember(Name = "indicator.sightings")]
+    [JsonPropertyName("indicator.sightings")]
+    long? IndicatorSightings { get; set; }
+    [DataMember(Name = "indicator.type")]
+    [JsonPropertyName("indicator.type")]
+    string? IndicatorType { get; set; }
+    [DataMember(Name = "indicator.url")]
+    [JsonPropertyName("indicator.url")]
+    Url? IndicatorUrl { get; set; }
+    [DataMember(Name = "indicator.x509")]
+    [JsonPropertyName("indicator.x509")]
+    X509? IndicatorX509 { get; set; }
+    [DataMember(Name = "matched.atomic")]
+    [JsonPropertyName("matched.atomic")]
+    string? MatchedAtomic { get; set; }
+    [DataMember(Name = "matched.field")]
+    [JsonPropertyName("matched.field")]
+    string? MatchedField { get; set; }
+    [DataMember(Name = "matched.id")]
+    [JsonPropertyName("matched.id")]
+    string? MatchedId { get; set; }
+    [DataMember(Name = "matched.index")]
+    [JsonPropertyName("matched.index")]
+    string? MatchedIndex { get; set; }
+    [DataMember(Name = "matched.occurred")]
+    [JsonPropertyName("matched.occurred")]
+    DateTimeOffset? MatchedOccurred { get; set; }
+    [DataMember(Name = "matched.type")]
+    [JsonPropertyName("matched.type")]
+    string? MatchedType { get; set; }
+
+  abstract class ThreatFieldSet
+    protected ThreatFieldSet()
+    [DataMember(Name = "enrichments")]
+    [JsonPropertyName("enrichments")]
+    ThreatEnrichments[]? Enrichments { get; set; }
+    [DataMember(Name = "feed.dashboard_id")]
+    [JsonPropertyName("feed.dashboard_id")]
+    string? FeedDashboardId { get; set; }
+    [DataMember(Name = "feed.description")]
+    [JsonPropertyName("feed.description")]
+    string? FeedDescription { get; set; }
+    [DataMember(Name = "feed.name")]
+    [JsonPropertyName("feed.name")]
+    string? FeedName { get; set; }
+    [DataMember(Name = "feed.reference")]
+    [JsonPropertyName("feed.reference")]
+    string? FeedReference { get; set; }
+    [DataMember(Name = "framework")]
+    [JsonPropertyName("framework")]
+    string? Framework { get; set; }
+    [DataMember(Name = "group.alias")]
+    [JsonPropertyName("group.alias")]
+    string[]? GroupAlias { get; set; }
+    [DataMember(Name = "group.id")]
+    [JsonPropertyName("group.id")]
+    string? GroupId { get; set; }
+    [DataMember(Name = "group.name")]
+    [JsonPropertyName("group.name")]
+    string? GroupName { get; set; }
+    [DataMember(Name = "group.reference")]
+    [JsonPropertyName("group.reference")]
+    string? GroupReference { get; set; }
+    [DataMember(Name = "indicator.confidence")]
+    [JsonPropertyName("indicator.confidence")]
+    string? IndicatorConfidence { get; set; }
+    [DataMember(Name = "indicator.description")]
+    [JsonPropertyName("indicator.description")]
+    string? IndicatorDescription { get; set; }
+    [DataMember(Name = "indicator.email.address")]
+    [JsonPropertyName("indicator.email.address")]
+    string? IndicatorEmailAddress { get; set; }
+    [DataMember(Name = "indicator.first_seen")]
+    [JsonPropertyName("indicator.first_seen")]
+    DateTimeOffset? IndicatorFirstSeen { get; set; }
+    [DataMember(Name = "indicator.id")]
+    [JsonPropertyName("indicator.id")]
+    string[]? IndicatorId { get; set; }
+    [DataMember(Name = "indicator.ip")]
+    [JsonPropertyName("indicator.ip")]
+    string? IndicatorIp { get; set; }
+    [DataMember(Name = "indicator.last_seen")]
+    [JsonPropertyName("indicator.last_seen")]
+    DateTimeOffset? IndicatorLastSeen { get; set; }
+    [DataMember(Name = "indicator.marking.tlp")]
+    [JsonPropertyName("indicator.marking.tlp")]
+    string? IndicatorMarkingTlp { get; set; }
+    [DataMember(Name = "indicator.marking.tlp_version")]
+    [JsonPropertyName("indicator.marking.tlp_version")]
+    string? IndicatorMarkingTlpVersion { get; set; }
+    [DataMember(Name = "indicator.modified_at")]
+    [JsonPropertyName("indicator.modified_at")]
+    DateTimeOffset? IndicatorModifiedAt { get; set; }
+    [DataMember(Name = "indicator.name")]
+    [JsonPropertyName("indicator.name")]
+    string? IndicatorName { get; set; }
+    [DataMember(Name = "indicator.port")]
+    [JsonPropertyName("indicator.port")]
+    long? IndicatorPort { get; set; }
+    [DataMember(Name = "indicator.provider")]
+    [JsonPropertyName("indicator.provider")]
+    string? IndicatorProvider { get; set; }
+    [DataMember(Name = "indicator.reference")]
+    [JsonPropertyName("indicator.reference")]
+    string? IndicatorReference { get; set; }
+    [DataMember(Name = "indicator.scanner_stats")]
+    [JsonPropertyName("indicator.scanner_stats")]
+    long? IndicatorScannerStats { get; set; }
+    [DataMember(Name = "indicator.sightings")]
+    [JsonPropertyName("indicator.sightings")]
+    long? IndicatorSightings { get; set; }
+    [DataMember(Name = "indicator.type")]
+    [JsonPropertyName("indicator.type")]
+    string? IndicatorType { get; set; }
+    [DataMember(Name = "software.alias")]
+    [JsonPropertyName("software.alias")]
+    string[]? SoftwareAlias { get; set; }
+    [DataMember(Name = "software.id")]
+    [JsonPropertyName("software.id")]
+    string? SoftwareId { get; set; }
+    [DataMember(Name = "software.name")]
+    [JsonPropertyName("software.name")]
+    string? SoftwareName { get; set; }
+    [DataMember(Name = "software.platforms")]
+    [JsonPropertyName("software.platforms")]
+    string[]? SoftwarePlatforms { get; set; }
+    [DataMember(Name = "software.reference")]
+    [JsonPropertyName("software.reference")]
+    string? SoftwareReference { get; set; }
+    [DataMember(Name = "software.type")]
+    [JsonPropertyName("software.type")]
+    string? SoftwareType { get; set; }
+    [DataMember(Name = "tactic.id")]
+    [JsonPropertyName("tactic.id")]
+    string[]? TacticId { get; set; }
+    [DataMember(Name = "tactic.name")]
+    [JsonPropertyName("tactic.name")]
+    string[]? TacticName { get; set; }
+    [DataMember(Name = "tactic.reference")]
+    [JsonPropertyName("tactic.reference")]
+    string[]? TacticReference { get; set; }
+    [DataMember(Name = "technique.id")]
+    [JsonPropertyName("technique.id")]
+    string[]? TechniqueId { get; set; }
+    [DataMember(Name = "technique.name")]
+    [JsonPropertyName("technique.name")]
+    string[]? TechniqueName { get; set; }
+    [DataMember(Name = "technique.reference")]
+    [JsonPropertyName("technique.reference")]
+    string[]? TechniqueReference { get; set; }
+    [DataMember(Name = "technique.subtechnique.id")]
+    [JsonPropertyName("technique.subtechnique.id")]
+    string[]? TechniqueSubtechniqueId { get; set; }
+    [DataMember(Name = "technique.subtechnique.name")]
+    [JsonPropertyName("technique.subtechnique.name")]
+    string[]? TechniqueSubtechniqueName { get; set; }
+    [DataMember(Name = "technique.subtechnique.reference")]
+    [JsonPropertyName("technique.subtechnique.reference")]
+    string[]? TechniqueSubtechniqueReference { get; set; }
+
+  class Tls : TlsFieldSet, IClientX509, IServerX509
+    Tls()
+    [DataMember(Name = "client.x509")]
+    [JsonPropertyName("client.x509")]
+    X509? ClientX509 { get; set; }
+    [DataMember(Name = "server.x509")]
+    [JsonPropertyName("server.x509")]
+    X509? ServerX509 { get; set; }
+
+  abstract class TlsFieldSet
+    protected TlsFieldSet()
+    [DataMember(Name = "cipher")]
+    [JsonPropertyName("cipher")]
+    string? Cipher { get; set; }
+    [DataMember(Name = "client.certificate")]
+    [JsonPropertyName("client.certificate")]
+    string? ClientCertificate { get; set; }
+    [DataMember(Name = "client.certificate_chain")]
+    [JsonPropertyName("client.certificate_chain")]
+    string[]? ClientCertificateChain { get; set; }
+    [DataMember(Name = "client.hash.md5")]
+    [JsonPropertyName("client.hash.md5")]
+    string? ClientHashMd5 { get; set; }
+    [DataMember(Name = "client.hash.sha1")]
+    [JsonPropertyName("client.hash.sha1")]
+    string? ClientHashSha1 { get; set; }
+    [DataMember(Name = "client.hash.sha256")]
+    [JsonPropertyName("client.hash.sha256")]
+    string? ClientHashSha256 { get; set; }
+    [DataMember(Name = "client.issuer")]
+    [JsonPropertyName("client.issuer")]
+    string? ClientIssuer { get; set; }
+    [DataMember(Name = "client.ja3")]
+    [JsonPropertyName("client.ja3")]
+    string? ClientJa3 { get; set; }
+    [DataMember(Name = "client.not_after")]
+    [JsonPropertyName("client.not_after")]
+    DateTimeOffset? ClientNotAfter { get; set; }
+    [DataMember(Name = "client.not_before")]
+    [JsonPropertyName("client.not_before")]
+    DateTimeOffset? ClientNotBefore { get; set; }
+    [DataMember(Name = "client.server_name")]
+    [JsonPropertyName("client.server_name")]
+    string? ClientServerName { get; set; }
+    [DataMember(Name = "client.subject")]
+    [JsonPropertyName("client.subject")]
+    string? ClientSubject { get; set; }
+    [DataMember(Name = "client.supported_ciphers")]
+    [JsonPropertyName("client.supported_ciphers")]
+    string[]? ClientSupportedCiphers { get; set; }
+    [DataMember(Name = "curve")]
+    [JsonPropertyName("curve")]
+    string? Curve { get; set; }
+    [DataMember(Name = "established")]
+    [JsonPropertyName("established")]
+    bool? Established { get; set; }
+    [DataMember(Name = "next_protocol")]
+    [JsonPropertyName("next_protocol")]
+    string? NextProtocol { get; set; }
+    [DataMember(Name = "resumed")]
+    [JsonPropertyName("resumed")]
+    bool? Resumed { get; set; }
+    [DataMember(Name = "server.certificate")]
+    [JsonPropertyName("server.certificate")]
+    string? ServerCertificate { get; set; }
+    [DataMember(Name = "server.certificate_chain")]
+    [JsonPropertyName("server.certificate_chain")]
+    string[]? ServerCertificateChain { get; set; }
+    [DataMember(Name = "server.hash.md5")]
+    [JsonPropertyName("server.hash.md5")]
+    string? ServerHashMd5 { get; set; }
+    [DataMember(Name = "server.hash.sha1")]
+    [JsonPropertyName("server.hash.sha1")]
+    string? ServerHashSha1 { get; set; }
+    [DataMember(Name = "server.hash.sha256")]
+    [JsonPropertyName("server.hash.sha256")]
+    string? ServerHashSha256 { get; set; }
+    [DataMember(Name = "server.issuer")]
+    [JsonPropertyName("server.issuer")]
+    string? ServerIssuer { get; set; }
+    [DataMember(Name = "server.ja3s")]
+    [JsonPropertyName("server.ja3s")]
+    string? ServerJa3s { get; set; }
+    [DataMember(Name = "server.not_after")]
+    [JsonPropertyName("server.not_after")]
+    DateTimeOffset? ServerNotAfter { get; set; }
+    [DataMember(Name = "server.not_before")]
+    [JsonPropertyName("server.not_before")]
+    DateTimeOffset? ServerNotBefore { get; set; }
+    [DataMember(Name = "server.subject")]
+    [JsonPropertyName("server.subject")]
+    string? ServerSubject { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+    [DataMember(Name = "version_protocol")]
+    [JsonPropertyName("version_protocol")]
+    string? VersionProtocol { get; set; }
+
+  class Url : UrlFieldSet
+    Url()
+
+  abstract class UrlFieldSet
+    protected UrlFieldSet()
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "extension")]
+    [JsonPropertyName("extension")]
+    string? Extension { get; set; }
+    [DataMember(Name = "fragment")]
+    [JsonPropertyName("fragment")]
+    string? Fragment { get; set; }
+    [DataMember(Name = "full")]
+    [JsonPropertyName("full")]
+    string? Full { get; set; }
+    [DataMember(Name = "original")]
+    [JsonPropertyName("original")]
+    string? Original { get; set; }
+    [DataMember(Name = "password")]
+    [JsonPropertyName("password")]
+    string? Password { get; set; }
+    [DataMember(Name = "path")]
+    [JsonPropertyName("path")]
+    string? Path { get; set; }
+    [DataMember(Name = "port")]
+    [JsonPropertyName("port")]
+    long? Port { get; set; }
+    [DataMember(Name = "query")]
+    [JsonPropertyName("query")]
+    string? Query { get; set; }
+    [DataMember(Name = "registered_domain")]
+    [JsonPropertyName("registered_domain")]
+    string? RegisteredDomain { get; set; }
+    [DataMember(Name = "scheme")]
+    [JsonPropertyName("scheme")]
+    string? Scheme { get; set; }
+    [DataMember(Name = "subdomain")]
+    [JsonPropertyName("subdomain")]
+    string? Subdomain { get; set; }
+    [DataMember(Name = "top_level_domain")]
+    [JsonPropertyName("top_level_domain")]
+    string? TopLevelDomain { get; set; }
+    [DataMember(Name = "username")]
+    [JsonPropertyName("username")]
+    string? Username { get; set; }
+
+  class User : UserFieldSet, IEntity, IRisk, IGroup, IUserTarget, IUserEffective, IUserChanges
+    User()
+    [DataMember(Name = "changes")]
+    [JsonPropertyName("changes")]
+    UserChanges? Changes { get; set; }
+    [DataMember(Name = "effective")]
+    [JsonPropertyName("effective")]
+    UserEffective? Effective { get; set; }
+    [DataMember(Name = "entity")]
+    [JsonPropertyName("entity")]
+    Entity? Entity { get; set; }
+    [DataMember(Name = "group")]
+    [JsonPropertyName("group")]
+    Group? Group { get; set; }
+    [DataMember(Name = "risk")]
+    [JsonPropertyName("risk")]
+    Risk? Risk { get; set; }
+    [DataMember(Name = "target")]
+    [JsonPropertyName("target")]
+    UserTarget? Target { get; set; }
+
+  class UserAgent : UserAgentFieldSet, IOs
+    UserAgent()
+    [DataMember(Name = "os")]
+    [JsonPropertyName("os")]
+    Os? Os { get; set; }
+
+  abstract class UserAgentFieldSet
+    protected UserAgentFieldSet()
+    [DataMember(Name = "device.name")]
+    [JsonPropertyName("device.name")]
+    string? DeviceName { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "original")]
+    [JsonPropertyName("original")]
+    string? Original { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string? Version { get; set; }
+
+  class UserChanges : UserFieldSet
+    UserChanges()
+
+  class UserEffective : UserFieldSet
+    UserEffective()
+
+  abstract class UserFieldSet
+    protected UserFieldSet()
+    [DataMember(Name = "domain")]
+    [JsonPropertyName("domain")]
+    string? Domain { get; set; }
+    [DataMember(Name = "email")]
+    [JsonPropertyName("email")]
+    string? Email { get; set; }
+    [DataMember(Name = "full_name")]
+    [JsonPropertyName("full_name")]
+    string? FullName { get; set; }
+    [DataMember(Name = "hash")]
+    [JsonPropertyName("hash")]
+    string? Hash { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+    [DataMember(Name = "roles")]
+    [JsonPropertyName("roles")]
+    string[]? Roles { get; set; }
+
+  class UserTarget : UserFieldSet
+    UserTarget()
+
+  class Vlan : VlanFieldSet
+    Vlan()
+
+  abstract class VlanFieldSet
+    protected VlanFieldSet()
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "name")]
+    [JsonPropertyName("name")]
+    string? Name { get; set; }
+
+  class Volume : VolumeFieldSet
+    Volume()
+
+  abstract class VolumeFieldSet
+    protected VolumeFieldSet()
+    [DataMember(Name = "bus_type")]
+    [JsonPropertyName("bus_type")]
+    string? BusType { get; set; }
+    [DataMember(Name = "default_access")]
+    [JsonPropertyName("default_access")]
+    string? DefaultAccess { get; set; }
+    [DataMember(Name = "device_name")]
+    [JsonPropertyName("device_name")]
+    string? DeviceName { get; set; }
+    [DataMember(Name = "device_type")]
+    [JsonPropertyName("device_type")]
+    string? DeviceType { get; set; }
+    [DataMember(Name = "dos_name")]
+    [JsonPropertyName("dos_name")]
+    string? DosName { get; set; }
+    [DataMember(Name = "file_system_type")]
+    [JsonPropertyName("file_system_type")]
+    string? FileSystemType { get; set; }
+    [DataMember(Name = "mount_name")]
+    [JsonPropertyName("mount_name")]
+    string? MountName { get; set; }
+    [DataMember(Name = "nt_name")]
+    [JsonPropertyName("nt_name")]
+    string? NtName { get; set; }
+    [DataMember(Name = "product_id")]
+    [JsonPropertyName("product_id")]
+    string? ProductId { get; set; }
+    [DataMember(Name = "product_name")]
+    [JsonPropertyName("product_name")]
+    string? ProductName { get; set; }
+    [DataMember(Name = "removable")]
+    [JsonPropertyName("removable")]
+    bool? Removable { get; set; }
+    [DataMember(Name = "serial_number")]
+    [JsonPropertyName("serial_number")]
+    string? SerialNumber { get; set; }
+    [DataMember(Name = "size")]
+    [JsonPropertyName("size")]
+    long? Size { get; set; }
+    [DataMember(Name = "vendor_id")]
+    [JsonPropertyName("vendor_id")]
+    string? VendorId { get; set; }
+    [DataMember(Name = "vendor_name")]
+    [JsonPropertyName("vendor_name")]
+    string? VendorName { get; set; }
+    [DataMember(Name = "writable")]
+    [JsonPropertyName("writable")]
+    bool? Writable { get; set; }
+
+  class Vulnerability : VulnerabilityFieldSet
+    Vulnerability()
+
+  abstract class VulnerabilityFieldSet
+    protected VulnerabilityFieldSet()
+    [DataMember(Name = "category")]
+    [JsonPropertyName("category")]
+    string[]? Category { get; set; }
+    [DataMember(Name = "classification")]
+    [JsonPropertyName("classification")]
+    string? Classification { get; set; }
+    [DataMember(Name = "description")]
+    [JsonPropertyName("description")]
+    string? Description { get; set; }
+    [DataMember(Name = "enumeration")]
+    [JsonPropertyName("enumeration")]
+    string? Enumeration { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string? Id { get; set; }
+    [DataMember(Name = "reference")]
+    [JsonPropertyName("reference")]
+    string? Reference { get; set; }
+    [DataMember(Name = "report_id")]
+    [JsonPropertyName("report_id")]
+    string? ReportId { get; set; }
+    [DataMember(Name = "scanner.vendor")]
+    [JsonPropertyName("scanner.vendor")]
+    string? ScannerVendor { get; set; }
+    [DataMember(Name = "score.base")]
+    [JsonPropertyName("score.base")]
+    float? ScoreBase { get; set; }
+    [DataMember(Name = "score.environmental")]
+    [JsonPropertyName("score.environmental")]
+    float? ScoreEnvironmental { get; set; }
+    [DataMember(Name = "score.temporal")]
+    [JsonPropertyName("score.temporal")]
+    float? ScoreTemporal { get; set; }
+    [DataMember(Name = "score.version")]
+    [JsonPropertyName("score.version")]
+    string? ScoreVersion { get; set; }
+    [DataMember(Name = "severity")]
+    [JsonPropertyName("severity")]
+    string? Severity { get; set; }
+
+  class X509 : X509FieldSet
+    X509()
+
+  abstract class X509FieldSet
+    protected X509FieldSet()
+    [DataMember(Name = "alternative_names")]
+    [JsonPropertyName("alternative_names")]
+    string[]? AlternativeNames { get; set; }
+    [DataMember(Name = "issuer.common_name")]
+    [JsonPropertyName("issuer.common_name")]
+    string[]? IssuerCommonName { get; set; }
+    [DataMember(Name = "issuer.country")]
+    [JsonPropertyName("issuer.country")]
+    string[]? IssuerCountry { get; set; }
+    [DataMember(Name = "issuer.distinguished_name")]
+    [JsonPropertyName("issuer.distinguished_name")]
+    string? IssuerDistinguishedName { get; set; }
+    [DataMember(Name = "issuer.locality")]
+    [JsonPropertyName("issuer.locality")]
+    string[]? IssuerLocality { get; set; }
+    [DataMember(Name = "issuer.organization")]
+    [JsonPropertyName("issuer.organization")]
+    string[]? IssuerOrganization { get; set; }
+    [DataMember(Name = "issuer.organizational_unit")]
+    [JsonPropertyName("issuer.organizational_unit")]
+    string[]? IssuerOrganizationalUnit { get; set; }
+    [DataMember(Name = "issuer.state_or_province")]
+    [JsonPropertyName("issuer.state_or_province")]
+    string[]? IssuerStateOrProvince { get; set; }
+    [DataMember(Name = "not_after")]
+    [JsonPropertyName("not_after")]
+    DateTimeOffset? NotAfter { get; set; }
+    [DataMember(Name = "not_before")]
+    [JsonPropertyName("not_before")]
+    DateTimeOffset? NotBefore { get; set; }
+    [DataMember(Name = "public_key_algorithm")]
+    [JsonPropertyName("public_key_algorithm")]
+    string? PublicKeyAlgorithm { get; set; }
+    [DataMember(Name = "public_key_curve")]
+    [JsonPropertyName("public_key_curve")]
+    string? PublicKeyCurve { get; set; }
+    [DataMember(Name = "public_key_exponent")]
+    [JsonPropertyName("public_key_exponent")]
+    long? PublicKeyExponent { get; set; }
+    [DataMember(Name = "public_key_size")]
+    [JsonPropertyName("public_key_size")]
+    long? PublicKeySize { get; set; }
+    [DataMember(Name = "serial_number")]
+    [JsonPropertyName("serial_number")]
+    string? SerialNumber { get; set; }
+    [DataMember(Name = "signature_algorithm")]
+    [JsonPropertyName("signature_algorithm")]
+    string? SignatureAlgorithm { get; set; }
+    [DataMember(Name = "subject.common_name")]
+    [JsonPropertyName("subject.common_name")]
+    string[]? SubjectCommonName { get; set; }
+    [DataMember(Name = "subject.country")]
+    [JsonPropertyName("subject.country")]
+    string[]? SubjectCountry { get; set; }
+    [DataMember(Name = "subject.distinguished_name")]
+    [JsonPropertyName("subject.distinguished_name")]
+    string? SubjectDistinguishedName { get; set; }
+    [DataMember(Name = "subject.locality")]
+    [JsonPropertyName("subject.locality")]
+    string[]? SubjectLocality { get; set; }
+    [DataMember(Name = "subject.organization")]
+    [JsonPropertyName("subject.organization")]
+    string[]? SubjectOrganization { get; set; }
+    [DataMember(Name = "subject.organizational_unit")]
+    [JsonPropertyName("subject.organizational_unit")]
+    string[]? SubjectOrganizationalUnit { get; set; }
+    [DataMember(Name = "subject.state_or_province")]
+    [JsonPropertyName("subject.state_or_province")]
+    string[]? SubjectStateOrProvince { get; set; }
+    [DataMember(Name = "version_number")]
+    [JsonPropertyName("version_number")]
+    string? VersionNumber { get; set; }
+
+namespace Elastic.CommonSchema.Elasticsearch
+  static class IndexComponents
+    static string Agent { get; }
+    static string Base { get; }
+    static string Client { get; }
+    static string Cloud { get; }
+    static IReadOnlyDictionary<string, string> Components { get; }
+    static string Container { get; }
+    static string DataStream { get; }
+    static string Destination { get; }
+    static string Device { get; }
+    static string Dll { get; }
+    static string Dns { get; }
+    static string Ecs { get; }
+    static string Email { get; }
+    static string Entity { get; }
+    static string Error { get; }
+    static string Event { get; }
+    static string Faas { get; }
+    static string File { get; }
+    static string GenAi { get; }
+    static string Group { get; }
+    static string Host { get; }
+    static string Http { get; }
+    static string Log { get; }
+    static string Network { get; }
+    static string Observer { get; }
+    static string Orchestrator { get; }
+    static string Organization { get; }
+    static string Package { get; }
+    static string Process { get; }
+    static string Registry { get; }
+    static string Related { get; }
+    static string Rule { get; }
+    static string Server { get; }
+    static string Service { get; }
+    static string Source { get; }
+    static string Threat { get; }
+    static string Tls { get; }
+    static string Tracing { get; }
+    static string Url { get; }
+    static string User { get; }
+    static string UserAgent { get; }
+    static string Volume { get; }
+    static string Vulnerability { get; }
+
+  static class IndexTemplates
+    static string GetIndexTemplateForElasticsearchComposable(string indexPattern = "ecs-*", string[] additionalComponents = null)
+    static string GetIndexTemplateForElasticsearchLegacy(string indexPattern = "ecs-*")
+
+namespace Elastic.CommonSchema.Serialization
+  class EcsDocumentJsonConverter : EcsDocumentJsonConverter<EcsDocument>
+    EcsDocumentJsonConverter()
+
+  class EcsDocumentJsonConverterFactory : JsonConverterFactory
+    EcsDocumentJsonConverterFactory()
+    override bool CanConvert(Type typeToConvert)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL2092:DynamicallyAccessedMemberTypes", Justification = "More concrete then override")]
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    override JsonConverter CreateConverter([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type typeToConvert, JsonSerializerOptions options)
+
+  class EcsDocumentJsonConverterFactory<T> : JsonConverterFactory where T : EcsDocument, new()
+    EcsDocumentJsonConverterFactory()
+    override bool CanConvert(Type typeToConvert)
+    override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options)
+
+  class EcsDocumentJsonConverter<TBase> : EcsJsonConverterBase<TBase> where TBase : EcsDocument, new()
+    EcsDocumentJsonConverter()
+    override TBase? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    override void Write(Utf8JsonWriter writer, TBase value, JsonSerializerOptions options)
+
+  class EcsEntityJsonConverter : PropertiesReaderJsonConverterBase<Ecs>
+    EcsEntityJsonConverter()
+    protected override bool ReadProperties(ref Utf8JsonReader reader, Ecs ecsEvent, JsonSerializerOptions options)
+    override void Write(Utf8JsonWriter writer, Ecs value, JsonSerializerOptions options)
+
+  static class EcsJsonConfiguration
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    static readonly EcsDocumentJsonConverter DefaultEcsDocumentJsonConverter
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    static JsonSerializerOptions SerializerOptions { get; }
+
+  [JsonSerializable(typeof(Elastic.CommonSchema.Agent))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.As))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Client))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Cloud))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.CodeSignature))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Container))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.DataStream))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Destination))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Device))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Dll))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Dns))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Ecs))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.EcsDocument))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Elf))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Email))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Entity))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Error))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Event))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Faas))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.File))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.GenAi))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Geo))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Group))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Hash))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Host))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Http))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Interface))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Labels))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Log))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Macho))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Network))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Observer))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Orchestrator))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Organization))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Os))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Package))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Pe))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Process))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Registry))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Related))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Risk))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Rule))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Serialization.ParserIntermediary/LogFileOriginInvalid))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Serialization.ParserIntermediary/LogOriginInvalid))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Server))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Service))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Source))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Threat))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Tls))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Url))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.User))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.UserAgent))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Vlan))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Volume))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.Vulnerability))]
+  [JsonSerializable(typeof(Elastic.CommonSchema.X509))]
+  [JsonSourceGenerationOptions(DefaultIgnoreCondition = (JsonIgnoreCondition)3)]
+  class EcsJsonContext : JsonSerializerContext, IJsonTypeInfoResolver
+    EcsJsonContext()
+    EcsJsonContext(JsonSerializerOptions options)
+    JsonTypeInfo<Agent> Agent { get; }
+    JsonTypeInfo<As> As { get; }
+    JsonTypeInfo<bool> Boolean { get; }
+    JsonTypeInfo<Client> Client { get; }
+    JsonTypeInfo<Cloud> Cloud { get; }
+    JsonTypeInfo<CloudOrigin> CloudOrigin { get; }
+    JsonTypeInfo<CloudTarget> CloudTarget { get; }
+    JsonTypeInfo<CodeSignature> CodeSignature { get; }
+    JsonTypeInfo<Container> Container { get; }
+    JsonTypeInfo<ContainerLabels> ContainerLabels { get; }
+    JsonTypeInfo<DataStream> DataStream { get; }
+    JsonTypeInfo<DateTimeOffset> DateTimeOffset { get; }
+    static EcsJsonContext Default { get; }
+    JsonTypeInfo<Destination> Destination { get; }
+    JsonTypeInfo<Device> Device { get; }
+    JsonTypeInfo<Dll> Dll { get; }
+    JsonTypeInfo<Dns> Dns { get; }
+    JsonTypeInfo<DnsAnswers> DnsAnswers { get; }
+    JsonTypeInfo<DnsAnswers[]> DnsAnswersArray { get; }
+    JsonTypeInfo<double> Double { get; }
+    JsonTypeInfo<Ecs> Ecs { get; }
+    JsonTypeInfo<EcsDocument> EcsDocument { get; }
+    JsonTypeInfo<Elf> Elf { get; }
+    JsonTypeInfo<ElfSections> ElfSections { get; }
+    JsonTypeInfo<ElfSections[]> ElfSectionsArray { get; }
+    JsonTypeInfo<ElfSegments> ElfSegments { get; }
+    JsonTypeInfo<ElfSegments[]> ElfSegmentsArray { get; }
+    JsonTypeInfo<Email> Email { get; }
+    JsonTypeInfo<EmailAttachments> EmailAttachments { get; }
+    JsonTypeInfo<EmailAttachments[]> EmailAttachmentsArray { get; }
+    JsonTypeInfo<Entity> Entity { get; }
+    JsonTypeInfo<EntityAttributes> EntityAttributes { get; }
+    JsonTypeInfo<EntityBehavior> EntityBehavior { get; }
+    JsonTypeInfo<EntityLifecycle> EntityLifecycle { get; }
+    JsonTypeInfo<EntityMetrics> EntityMetrics { get; }
+    JsonTypeInfo<EntityRaw> EntityRaw { get; }
+    JsonTypeInfo<EntityTarget> EntityTarget { get; }
+    JsonTypeInfo<Error> Error { get; }
+    JsonTypeInfo<Event> Event { get; }
+    JsonTypeInfo<Faas> Faas { get; }
+    JsonTypeInfo<File> File { get; }
+    JsonTypeInfo<GenAi> GenAi { get; }
+    protected override JsonSerializerOptions? GeneratedSerializerOptions { get; }
+    JsonTypeInfo<Geo> Geo { get; }
+    JsonTypeInfo<Group> Group { get; }
+    JsonTypeInfo<Group[]> GroupArray { get; }
+    JsonTypeInfo<Hash> Hash { get; }
+    JsonTypeInfo<Host> Host { get; }
+    JsonTypeInfo<HostTarget> HostTarget { get; }
+    JsonTypeInfo<Http> Http { get; }
+    JsonTypeInfo<int> Int32 { get; }
+    JsonTypeInfo<long> Int64 { get; }
+    JsonTypeInfo<Interface> Interface { get; }
+    JsonTypeInfo<Labels> Labels { get; }
+    JsonTypeInfo<Location> Location { get; }
+    JsonTypeInfo<Log> Log { get; }
+    JsonTypeInfo<ParserIntermediary.LogFileOriginInvalid> LogFileOriginInvalid { get; }
+    JsonTypeInfo<ParserIntermediary.LogOriginInvalid> LogOriginInvalid { get; }
+    JsonTypeInfo<Macho> Macho { get; }
+    JsonTypeInfo<MachoSections> MachoSections { get; }
+    JsonTypeInfo<MachoSections[]> MachoSectionsArray { get; }
+    JsonTypeInfo<Network> Network { get; }
+    JsonTypeInfo<NetworkInner> NetworkInner { get; }
+    JsonTypeInfo<bool?> NullableBoolean { get; }
+    JsonTypeInfo<DateTimeOffset?> NullableDateTimeOffset { get; }
+    JsonTypeInfo<int?> NullableInt32 { get; }
+    JsonTypeInfo<long?> NullableInt64 { get; }
+    JsonTypeInfo<float?> NullableSingle { get; }
+    JsonTypeInfo<object> Object { get; }
+    JsonTypeInfo<object[]> ObjectArray { get; }
+    JsonTypeInfo<Observer> Observer { get; }
+    JsonTypeInfo<ObserverEgress> ObserverEgress { get; }
+    JsonTypeInfo<ObserverIngress> ObserverIngress { get; }
+    JsonTypeInfo<Orchestrator> Orchestrator { get; }
+    JsonTypeInfo<Organization> Organization { get; }
+    JsonTypeInfo<Os> Os { get; }
+    JsonTypeInfo<Package> Package { get; }
+    JsonTypeInfo<Pe> Pe { get; }
+    JsonTypeInfo<PeSections> PeSections { get; }
+    JsonTypeInfo<PeSections[]> PeSectionsArray { get; }
+    JsonTypeInfo<Process> Process { get; }
+    JsonTypeInfo<ProcessEntryLeader> ProcessEntryLeader { get; }
+    JsonTypeInfo<ProcessEntryLeaderParent> ProcessEntryLeaderParent { get; }
+    JsonTypeInfo<ProcessEntryLeaderParentSessionLeader> ProcessEntryLeaderParentSessionLeader { get; }
+    JsonTypeInfo<ProcessGroupLeader> ProcessGroupLeader { get; }
+    JsonTypeInfo<ProcessIo> ProcessIo { get; }
+    JsonTypeInfo<ProcessParent> ProcessParent { get; }
+    JsonTypeInfo<ProcessParentGroupLeader> ProcessParentGroupLeader { get; }
+    JsonTypeInfo<ProcessPrevious> ProcessPrevious { get; }
+    JsonTypeInfo<ProcessPrevious[]> ProcessPreviousArray { get; }
+    JsonTypeInfo<ProcessResponsible> ProcessResponsible { get; }
+    JsonTypeInfo<ProcessSessionLeader> ProcessSessionLeader { get; }
+    JsonTypeInfo<ProcessSessionLeaderParent> ProcessSessionLeaderParent { get; }
+    JsonTypeInfo<ProcessSessionLeaderParentSessionLeader> ProcessSessionLeaderParentSessionLeader { get; }
+    JsonTypeInfo<ProcessTty> ProcessTty { get; }
+    JsonTypeInfo<Registry> Registry { get; }
+    JsonTypeInfo<Related> Related { get; }
+    JsonTypeInfo<Risk> Risk { get; }
+    JsonTypeInfo<Rule> Rule { get; }
+    JsonTypeInfo<Server> Server { get; }
+    JsonTypeInfo<Service> Service { get; }
+    JsonTypeInfo<ServiceOrigin> ServiceOrigin { get; }
+    JsonTypeInfo<ServiceTarget> ServiceTarget { get; }
+    JsonTypeInfo<float> Single { get; }
+    JsonTypeInfo<Source> Source { get; }
+    JsonTypeInfo<string> String { get; }
+    JsonTypeInfo<string[]> StringArray { get; }
+    JsonTypeInfo<Threat> Threat { get; }
+    JsonTypeInfo<ThreatEnrichments> ThreatEnrichments { get; }
+    JsonTypeInfo<ThreatEnrichments[]> ThreatEnrichmentsArray { get; }
+    JsonTypeInfo<Tls> Tls { get; }
+    JsonTypeInfo<Url> Url { get; }
+    JsonTypeInfo<User> User { get; }
+    JsonTypeInfo<UserAgent> UserAgent { get; }
+    JsonTypeInfo<UserChanges> UserChanges { get; }
+    JsonTypeInfo<UserEffective> UserEffective { get; }
+    JsonTypeInfo<UserTarget> UserTarget { get; }
+    JsonTypeInfo<Vlan> Vlan { get; }
+    JsonTypeInfo<Volume> Volume { get; }
+    JsonTypeInfo<Vulnerability> Vulnerability { get; }
+    JsonTypeInfo<X509> X509 { get; }
+    override JsonTypeInfo? GetTypeInfo(Type type)
+
+  abstract class EcsJsonConverterBase<T> : JsonConverter<T>
+    protected EcsJsonConverterBase()
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    protected static JsonConverter<DateTimeOffset> GetDateTimeOffsetConverter(JsonSerializerOptions options)
+    protected static bool ReadDateTime(ref Utf8JsonReader reader, ref DateTimeOffset? dateTime, JsonSerializerOptions options)
+    protected static bool ReadProp<TValue>(ref Utf8JsonReader reader, string key, T b, Action<T, TValue?> set, JsonSerializerOptions options) where TValue : class
+    protected static bool ReadProp<TValue>(ref Utf8JsonReader reader, string key, JsonTypeInfo<TValue> typeInfo, T b, Action<T, TValue?> set) where TValue : class
+    protected static bool ReadPropLong(ref Utf8JsonReader reader, string key, T b, Action<T, long?> set)
+    protected static bool ReadPropString(ref Utf8JsonReader reader, string key, T b, Action<T, string?> set)
+    protected static bool ReadString(ref Utf8JsonReader reader, ref string? stringProp)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    protected static void WriteProp<TValue>(Utf8JsonWriter writer, string key, TValue value, JsonSerializerOptions options)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    protected static void WriteProp<TValue>(Utf8JsonWriter writer, string key, TValue value, JsonTypeInfo<TValue> typeInfo, JsonSerializerOptions options)
+    protected static void WritePropLong(Utf8JsonWriter writer, string key, long? value)
+    protected static void WritePropString(Utf8JsonWriter writer, string key, string? value)
+
+  static class EcsSerializerFactory<TEcsDocument> where TEcsDocument : EcsDocument, new()
+    static TEcsDocument? Deserialize(Stream stream)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    static TEcsDocument? Deserialize(ReadOnlySpan<byte> json)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    static TEcsDocument? Deserialize(string json)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    static ValueTask<TEcsDocument?> DeserializeAsync(Stream stream, CancellationToken ctx = default)
+
+  class LogEntityJsonConverter : PropertiesReaderJsonConverterBase<Log>
+    LogEntityJsonConverter()
+    protected override bool ReadProperties(ref Utf8JsonReader reader, Log ecsEvent, JsonSerializerOptions options)
+    override void Write(Utf8JsonWriter writer, Log value, JsonSerializerOptions options)
+
+  class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
+    MetadataDictionaryConverter()
+    override MetadataDictionary? Read(ref Utf8JsonReader reader, Type? typeToConvert, JsonSerializerOptions options)
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    override void Write(Utf8JsonWriter writer, MetadataDictionary value, JsonSerializerOptions options)
+
+  class ParserIntermediary
+    ParserIntermediary()
+    class LogFileOriginInvalid
+      LogFileOriginInvalid()
+      [DataMember(Name = "line")]
+      [JsonPropertyName("line")]
+      int? Line { get; set; }
+      [DataMember(Name = "name")]
+      [JsonPropertyName("name")]
+      string? Name { get; set; }
+    class LogOriginInvalid
+      LogOriginInvalid()
+      [DataMember(Name = "file")]
+      [JsonPropertyName("file")]
+      ParserIntermediary.LogFileOriginInvalid? File { get; set; }
+      [DataMember(Name = "function")]
+      [JsonPropertyName("function")]
+      string? Function { get; set; }
+
+  abstract class PropertiesReaderJsonConverterBase<T> : EcsJsonConverterBase<T> where T : new()
+    protected PropertiesReaderJsonConverterBase()
+    override T? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    protected abstract bool ReadProperties(ref Utf8JsonReader reader, T ecsEvent, JsonSerializerOptions options)
+
+  class SnakeCaseJsonNamingPolicy : JsonNamingPolicy
+    SnakeCaseJsonNamingPolicy()
+    override string ConvertName(string name)
+    static string ToSnakeCase(string s)

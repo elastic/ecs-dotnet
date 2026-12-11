@@ -1,0 +1,29 @@
+name: pr-labels
+
+# The release drafter sorts a pull request by its labels, so a pull request needs one of them. More than one is fine.
+on:
+  pull_request:
+    types: [opened, reopened, labeled, unlabeled, synchronize]
+
+permissions: {}
+
+jobs:
+  release-label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: At least one release label
+        shell: bash
+        env:
+          ALLOWED: breaking,feature,enhancement,bug,documentation,performance,chore,dependencies,ci,Infra,changelog:skip
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          found=$(jq -r --arg allowed "$ALLOWED" '
+            ($allowed | split(",")) as $a | map(select(. as $l | $a | index($l))) | join(",")' <<<"$PR_LABELS")
+          if [ -n "$found" ]; then
+            echo "release label: $found"
+            exit 0
+          fi
+          echo "::error::add a release label: ${ALLOWED//,/, }"
+          exit 1

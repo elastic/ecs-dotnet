@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +32,9 @@ namespace NLog.Targets
 		/// <inheritdoc />
 		public override Layout Layout { get => _layout; set => _layout = value as EcsLayout ?? _layout; }
 		private EcsLayout _layout = new EcsLayout();
-		private IBufferedChannel<NLogEcsDocument>? _channel;
+		private IngestChannel<NLogEcsDocument>? _channel;
+		// the configuration of the transport this target created, disposed when the target closes
+		private IDisposable? _ownedConfiguration;
 
 		/// <summary>
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
@@ -73,11 +79,11 @@ namespace NLog.Targets
 		public Layout? IndexOffsetHours { get; set; }
 
 		/// <summary>
-		/// Control the operation header for each bulk operation. Default value is Auto.
-		///
-		/// <para> Can explicit specify Auto, Index or Create</para>
+		/// No longer used. Elastic.Ingest.Elasticsearch 1.0 chooses the operation of each document: a document with an
+		/// <see cref="IndexEventId"/> is written with an <c>index</c> operation, one without with <c>create</c>.
 		/// </summary>
-		public OperationMode IndexOperation { get; set; }
+		[Obsolete("Elastic.Ingest.Elasticsearch 1.0 chooses the bulk operation: index for a document with an IndexEventId, create for one without.")]
+		public string? IndexOperation { get; set; }
 
 		/// <summary>
 		/// Gets or sets the optional override of the per document `_id`.
@@ -185,9 +191,9 @@ namespace NLog.Targets
 		public Layout? ProxyPassword { get; set; }
 
 		/// <summary>
-		/// Provide callbacks to further configure <see cref="DataStreamChannelOptions{TEvent}"/>
+		/// Provide callbacks to further configure <see cref="IngestChannelOptionsBase{TEvent}"/>
 		/// </summary>
-		public Action<ElasticsearchChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
+		public Action<IngestChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
 
 		/// <summary> Provide a <see cref="IRequestInvoker"/> to the <see cref="ITransport{TConfiguration}"/> this target uses</summary>
 		public IRequestInvoker? RequestInvoker { get; set; }
@@ -202,42 +208,25 @@ namespace NLog.Targets
 			var indexOffsetHours = IndexOffsetHours?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var indexOffset = string.IsNullOrEmpty(indexOffsetHours) ? default(TimeSpan?) : TimeSpan.FromHours(int.Parse(indexOffsetHours));
 
-			var connectionPool = CreateNodePool();
-			var config = new TransportConfigurationDescriptor(
-				connectionPool,
-				productRegistration: ElasticsearchProductRegistration.Default,
-				invoker: RequestInvoker
-			);
-			// Cloud sets authentication as required parameter in the constructor
-			if (NodePoolType != ElasticPoolType.Cloud)
-				config = SetAuthenticationOnTransport(config);
-
-			if (EnableDebugMode)
-				config = config.EnableDebugMode();
-
-			var proxyUrl = ProxyUrl?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			if (!string.IsNullOrEmpty(proxyUrl))
+			TransportConfigurationDescriptor config;
+			try
 			{
-				var proxyUserName = ProxyUsername?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-				var proxyPassword = ProxyPassword?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-				if (!string.IsNullOrEmpty(proxyUserName) || !string.IsNullOrEmpty(proxyPassword))
-					config = config.Proxy(new Uri(proxyUrl), proxyUserName, proxyPassword);
-				else
-					config = config.Proxy(new Uri(proxyUrl));
+				config = CreateTransportSettings().CreateConfiguration();
+			}
+			catch (InvalidOperationException e)
+			{
+				throw new NLogConfigurationException($"ElasticSearch {e.Message}", e);
 			}
 
-			var certificateFingerprint = CertificateFingerprint?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			if (!string.IsNullOrEmpty(certificateFingerprint))
-				config = config.CertificateFingerprint(certificateFingerprint);
-
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
+			_ownedConfiguration = config;
 			if (!string.IsNullOrEmpty(indexFormat))
-				_channel = CreateIndexChannel(transport, indexFormat, indexOffset, IndexOperation);
+				_channel = CreateIndexChannel(transport, indexFormat, indexOffset);
 			else
 				_channel = CreateDataStreamChannel(transport);
 		}
 
-		private void SetupChannelOptions(ElasticsearchChannelOptionsBase<NLogEcsDocument> channelOptions)
+		private void SetupChannelOptions(IngestChannelOptionsBase<NLogEcsDocument> channelOptions)
 		{
 			if (InboundBufferMaxSize > 0)
 				channelOptions.BufferOptions.InboundBufferMaxSize = InboundBufferMaxSize;
@@ -258,30 +247,32 @@ namespace NLog.Targets
 			var dataStreamType = DataStreamType?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var dataStreamSet = DataStreamSet?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var dataStreamNamespace = DataStreamNamespace?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var channelOptions = new DataStreamChannelOptions<NLogEcsDocument>(transport)
+			var channelOptions = new EcsDataStreamChannelOptions<NLogEcsDocument>(
+				transport,
+				new DataStreamName(dataStreamType, dataStreamSet, dataStreamNamespace))
 			{
-				DataStream = new DataStreamName(dataStreamType, dataStreamSet, dataStreamNamespace),
+				IlmPolicy = ilmPolicy,
+				BootstrapMethod = BootstrapMethod,
 				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
 			};
 			SetupChannelOptions(channelOptions);
-			var channel = new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
-			channel.BootstrapElasticsearch(BootstrapMethod, ilmPolicy);
-			return channel;
+			// the channel registers the templates, when asked to, before its first export: initializing the target does not wait for Elasticsearch
+			return new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
 		}
 
-		private EcsIndexChannel<NLogEcsDocument> CreateIndexChannel(DistributedTransport<ITransportConfiguration> transport, string indexFormat, TimeSpan? indexOffset, OperationMode indexOperation)
+		private EcsIndexChannel<NLogEcsDocument> CreateIndexChannel(DistributedTransport<ITransportConfiguration> transport, string indexFormat, TimeSpan? indexOffset)
 		{
-			var indexChannelOptions = new IndexChannelOptions<NLogEcsDocument>(transport)
+#pragma warning disable CS0618 // IndexOperation is kept so that an existing configuration still loads
+			if (!string.IsNullOrEmpty(IndexOperation))
+				Common.InternalLogger.Warn("ElasticSearch - IndexOperation is no longer used: a document with an IndexEventId is written with an index operation, one without with create");
+#pragma warning restore CS0618
+
+			var indexChannelOptions = new EcsIndexChannelOptions<NLogEcsDocument>(transport, indexFormat)
 			{
-				IndexFormat = indexFormat,
 				IndexOffset = indexOffset,
-				TimestampLookup = l => l.Timestamp,
-				OperationMode = indexOperation,
+				Id = _hasIndexEventId ? logEvent => logEvent.Event?.Id : null,
 				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
 			};
-
-			if (_hasIndexEventId) indexChannelOptions.BulkOperationIdLookup = (logEvent) => (logEvent.Event?.Id)!;
-
 			SetupChannelOptions(indexChannelOptions);
 			return new EcsIndexChannel<NLogEcsDocument>(indexChannelOptions);
 		}
@@ -289,7 +280,24 @@ namespace NLog.Targets
 		/// <inheritdoc />
 		protected override void CloseTarget()
 		{
-			_channel?.Dispose();
+			try
+			{
+				// the channel first: it can still be exporting through the transport
+				if (_channel != null)
+				{
+					// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
+					try
+					{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
+					catch (Exception e) when (e is not OutOfMemoryException)
+					{ Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"); }
+					_channel.Dispose();
+				}
+			}
+			finally
+			{
+				_ownedConfiguration?.Dispose();
+				_ownedConfiguration = null;
+			}
 			base.CloseTarget();
 		}
 
@@ -314,61 +322,38 @@ namespace NLog.Targets
 			}
 		}
 
-		private NodePool CreateNodePool()
+		private ElasticTransportSettings CreateTransportSettings()
 		{
-			var nodeUris = NodeUris?.Render(LogEventInfo.CreateNullEvent()).Split(new[] { ',' }).Select(uri => uri.Trim()).Where(uri => !string.IsNullOrEmpty(uri)).Select(uri => new Uri(uri)).ToArray() ?? Array.Empty<Uri>();
-			if (nodeUris.Length == 0 && NodePoolType != ElasticPoolType.Cloud)
-				return new SingleNodePool(new Uri("http://localhost:9200"));
-			if (NodePoolType == ElasticPoolType.SingleNode || NodePoolType == ElasticPoolType.Unknown && nodeUris.Length == 1)
-				return new SingleNodePool(nodeUris[0]);
+			string Render(Layout? layout) => layout?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 
-			switch (NodePoolType)
+			var nodeUris = Render(NodeUris).Split(new[] { ',' }).Select(uri => uri.Trim()).Where(uri => !string.IsNullOrEmpty(uri)).Select(uri => new Uri(uri)).ToArray();
+			var proxyUrl = Render(ProxyUrl);
+			return new ElasticTransportSettings
 			{
-				case ElasticPoolType.Unknown:
-				case ElasticPoolType.Sniffing:
-					return new SniffingNodePool(nodeUris);
-				case ElasticPoolType.Static:
-					return new StaticNodePool(nodeUris);
-				case ElasticPoolType.Sticky:
-					return new StickyNodePool(nodeUris);
-				case ElasticPoolType.Cloud:
-					var cloudId = CloudId?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					if (string.IsNullOrEmpty(cloudId))
-						throw new NLogConfigurationException($"ElasticSearch Cloud {nameof(CloudNodePool)} requires '{nameof(CloudId)}' to be provided as well");
-
-					var apiKey = ApiKey?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					if (!string.IsNullOrEmpty(apiKey))
-					{
-						var apiKeyCredentials = new ApiKey(apiKey);
-						return new CloudNodePool(cloudId, apiKeyCredentials);
-					}
-
-					var username = Username?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					var password = Password?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-					if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
-					{
-						var basicAuthCredentials = new BasicAuthentication(username, password);
-						return new CloudNodePool(cloudId, basicAuthCredentials);
-					}
-
-					throw new NLogConfigurationException($"ElasticSearch Cloud requires either '{nameof(ApiKey)}' or"
-						+ $"'{nameof(Username)}' and '{nameof(Password)}");
-				//case ElasticPoolType.StickySniffing:
-				default:
-					throw new NLogConfigurationException($"Unrecognised ElasticSearch connection pool type '{NodePoolType}' specified in the configuration.");
-			}
-		}
-
-		private TransportConfigurationDescriptor SetAuthenticationOnTransport(TransportConfigurationDescriptor config)
-		{
-			var apiKey = ApiKey?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var username = Username?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var password = Password?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			if (!string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password))
-				config = config.Authentication(new BasicAuthentication(username, password));
-			else if (!string.IsNullOrEmpty(apiKey))
-				config = config.Authentication(new ApiKey(apiKey));
-			return config;
+				Nodes = nodeUris,
+				NodePool = NodePoolType switch
+				{
+					ElasticPoolType.Unknown => ElasticNodePoolKind.Auto,
+					ElasticPoolType.SingleNode => ElasticNodePoolKind.Single,
+					ElasticPoolType.Sniffing => ElasticNodePoolKind.Sniffing,
+					ElasticPoolType.Static => ElasticNodePoolKind.Static,
+					ElasticPoolType.Sticky => ElasticNodePoolKind.Sticky,
+					ElasticPoolType.StickySniffing => ElasticNodePoolKind.StickySniffing,
+					ElasticPoolType.Cloud => ElasticNodePoolKind.Cloud,
+					_ => throw new NLogConfigurationException($"Unrecognised ElasticSearch connection pool type '{NodePoolType}' specified in the configuration.")
+				},
+				CloudId = Render(CloudId),
+				ApiKey = Render(ApiKey),
+				Username = Render(Username),
+				Password = Render(Password),
+				RequestInvoker = RequestInvoker,
+				OnNodeStateChanged = change => Common.InternalLogger.Warn("ElasticSearch - {0}", ElasticTransportSettings.Describe(change)),
+				EnableDebugMode = EnableDebugMode,
+				Proxy = string.IsNullOrEmpty(proxyUrl) ? null : new Uri(proxyUrl),
+				ProxyUsername = Render(ProxyUsername),
+				ProxyPassword = Render(ProxyPassword),
+				CertificateFingerprint = Render(CertificateFingerprint)
+			};
 		}
 	}
 
@@ -390,10 +375,16 @@ namespace NLog.Targets
 		public Action? InboundChannelStartedCallback { get; }
 		public Action? ExportBufferCallback { get; }
 		public Action<int>? ExportRetryableCountCallback { get; }
+		public Action<TNLogEcsDocument, long>? ItemExceedsBytesBudgetCallback { get; }
+		public Action<long>? ItemsAbandonedCallback { get; }
 		// ReSharper enable UnassignedGetOnlyAutoProperty
 
 		public InternalLoggerCallbackListener()
 		{
+			ItemExceedsBytesBudgetCallback = (_, bytes) =>
+				Common.InternalLogger.Error("ElasticSearch - An event of {0} bytes is larger than the size budget of a bulk request and is dropped", bytes);
+			ItemsAbandonedCallback = count =>
+				Common.InternalLogger.Error("ElasticSearch - {0} events were abandoned: the target was closed before they were exported", count);
 			ExportExceptionCallback = ex =>
 			{
 				Common.InternalLogger.Error(ex, "ElasticSearch - Export Exception");

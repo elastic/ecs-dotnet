@@ -27,7 +27,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 		// ReSharper disable once UnusedMember.Global
 		/// <summary> Exports benchmark results to Elasticsearch </summary>
 		public ElasticsearchBenchmarkExporter(string cloudId, string apiKey)
-			: this(new ElasticsearchBenchmarkExporterOptions(cloudId) { ApiKey = apiKey}) { }
+			: this(new ElasticsearchBenchmarkExporterOptions(cloudId) { ApiKey = apiKey }) { }
 
 		/// <summary> Exports benchmark results to Elasticsearch </summary>
 		public ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions options)
@@ -61,34 +61,35 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 
 			var benchmarksCount = summary.Reports.Length;
 			Exception observedException = null;
-			var options = new DataStreamChannelOptions<BenchmarkDocument>(Transport)
+			var options = new EcsDataStreamChannelOptions<BenchmarkDocument>(
+				Transport,
+				new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace))
 			{
-				DataStream = new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace),
+				BootstrapMethod = Options.BootstrapMethod,
 				BufferOptions = new BufferOptions
 				{
 					WaitHandle = waitHandle,
 					OutboundBufferMaxSize = benchmarksCount,
 					OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
-				},
-				SerializerContext = EcsJsonContext.Default,
-				ExportExceptionCallback = e => observedException ??= e,
-				ExportResponseCallback = (response, _) =>
-				{
-					var errorItems = response.Items.Where(i => i.Status >= 300).ToList();
-					if (response.TryGetElasticsearchServerError(out var error))
-						logger.WriteError(error.ToString());
-					else if (errorItems.Count == 0)
-						logger.WriteLine("Successfully indexed benchmark results");
-					foreach (var errorItem in errorItems)
-						logger.WriteError($"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
-
 				}
+			};
+			options.ExportExceptionCallback = e => observedException ??= e;
+			options.ExportResponseCallback = (response, _) =>
+			{
+				var errorItems = response.Items.Where(i => i.Status >= 300).ToList();
+				if (response.TryGetElasticsearchServerError(out var error))
+					logger.WriteError(error.ToString());
+				else if (errorItems.Count == 0)
+					logger.WriteLine("Successfully indexed benchmark results");
+				foreach (var errorItem in errorItems)
+					logger.WriteError($"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
 			};
 			Options.ChannelOptionsCallback?.Invoke(options);
 			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
 			if (channel.DiagnosticsListener != null)
 				Options.ChannelDiagnosticsCallback?.Invoke(channel.DiagnosticsListener);
-			if (!channel.BootstrapElasticsearch(Options.BootstrapMethod)) return;
+			// the channel registers the templates, when asked to, before its first export:
+			// BootstrapMethod.Failure fails that export, and ExportExceptionCallback sees it.
 
 			var benchmarks = CreateBenchmarkDocuments(summary);
 			var writeResult = benchmarks.Select(b => channel.TryWrite(b)).All(b => b);
@@ -167,8 +168,8 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 						Description = r.BenchmarkCase.Descriptor.WorkloadMethodDisplayInfo,
 						Action = r.BenchmarkCase.Descriptor.WorkloadMethod.Name,
 						Module = r.BenchmarkCase.Descriptor.Type.Namespace,
-						Category = new [] { summary.Title },
-						Type = new [] { FullNameProvider.GetTypeName(r.BenchmarkCase.Descriptor.Type) },
+						Category = new[] { summary.Title },
+						Type = new[] { FullNameProvider.GetTypeName(r.BenchmarkCase.Descriptor.Type) },
 						Duration = summary.TotalTime.Ticks * 100,
 						Original = r.BenchmarkCase.DisplayInfo,
 						JobConfig = jobConfig,

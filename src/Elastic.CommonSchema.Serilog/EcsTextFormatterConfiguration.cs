@@ -32,7 +32,7 @@ namespace Elastic.CommonSchema.Serilog
 		/// <summary>
 		/// Stop certain keys to be persisted as <see cref="EcsDocument.Metadata"/> or <see cref="BaseFieldSet.Labels"/>
 		/// </summary>
-		ISet<string>? LogEventPropertiesToFilter { get;set; }
+		ISet<string>? LogEventPropertiesToFilter { get; set; }
 
 		/// <summary>
 		/// Provide a <see cref="IFormatProvider"/> to <see cref="LogEvent.RenderMessage(System.IO.TextWriter,System.IFormatProvider)"/>

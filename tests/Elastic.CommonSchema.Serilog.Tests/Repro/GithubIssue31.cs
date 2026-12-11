@@ -1,17 +1,20 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System.IO;
 using System.Linq;
 using System.Text;
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests.Repro
 {
 	public class GithubIssue31 : LogTestsBase
 	{
-		public GithubIssue31(ITestOutputHelper output) : base(output) { }
+		public GithubIssue31() : base() { }
 
-		[Fact]
+		[Test]
 		public void Reproduce() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Язык {@Data}", new { Значение = "Русский" });

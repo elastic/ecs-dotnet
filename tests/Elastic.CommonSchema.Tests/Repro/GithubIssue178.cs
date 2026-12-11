@@ -1,17 +1,21 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests.Repro
 {
 	public class GithubIssue178
 	{
-		[Fact]
+		[Test]
 		public void Reproduce()
 		{
 			var x = new EcsDocument
 			{
-				Timestamp = DateTime.UtcNow,
+				Timestamp = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
 				Organization = new Organization { Id = Guid.NewGuid().ToString() }
 			};
 
