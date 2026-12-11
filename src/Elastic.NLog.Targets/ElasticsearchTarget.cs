@@ -335,6 +335,7 @@ namespace NLog.Targets
 				Username = Render(Username),
 				Password = Render(Password),
 				RequestInvoker = RequestInvoker,
+				OnNodeStateChanged = change => Common.InternalLogger.Warn("ElasticSearch - {0}", ElasticTransportSettings.Describe(change)),
 				EnableDebugMode = EnableDebugMode,
 				Proxy = string.IsNullOrEmpty(proxyUrl) ? null : new Uri(proxyUrl),
 				ProxyUsername = Render(ProxyUsername),

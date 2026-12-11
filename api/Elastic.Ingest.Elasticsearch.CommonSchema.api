@@ -5,8 +5,8 @@ using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
-using Elastic.Transport: IRequestInvoker, ITransport, NodePool, TransportConfigurationDescriptor
-using System: Func<,>, Uri
+using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
+using System: Action<>, Func<,>, Uri
 using struct System: DateTimeOffset, TimeSpan
 using System.Collections.Generic: ICollection<>
 
@@ -47,6 +47,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     int? MaximumRetries { get; set; }
     ElasticNodePoolKind NodePool { get; set; }
     Uri[]? Nodes { get; set; }
+    Action<NodeStateChange>? OnNodeStateChanged { get; set; }
     string? Password { get; set; }
     TimeSpan? PingTimeout { get; set; }
     Uri? Proxy { get; set; }
@@ -62,3 +63,4 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     string? Username { get; set; }
     TransportConfigurationDescriptor CreateConfiguration()
     NodePool CreateNodePool()
+    static string Describe(NodeStateChange change)
