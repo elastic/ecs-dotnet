@@ -7,8 +7,8 @@ using BenchmarkDotNet.Reports: Summary
 using BenchmarkDotNet.Running: BenchmarkCase
 using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
 using Elastic.CommonSchema: Agent, EcsDocument, Event, Host
+using Elastic.Ingest.Elasticsearch: IngestChannelOptions<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
-using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamChannelOptions<>
 using Elastic.Transport: TransportConfiguration
 using struct Perfolizer.Mathematics.Common: ConfidenceInterval, ConfidenceLevel
 using System: Action<,>, Action<>, Func<,>, Type, Uri
@@ -31,7 +31,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
     string ApiKey { get; set; }
     BootstrapMethod BootstrapMethod { get; set; }
     Action<IChannelDiagnosticsListener> ChannelDiagnosticsCallback { get; set; }
-    Action<DataStreamChannelOptions<BenchmarkDocument>> ChannelOptionsCallback { get; set; }
+    Action<IngestChannelOptions<BenchmarkDocument>> ChannelOptionsCallback { get; set; }
     string CloudId { get; set; }
     string DataStreamNamespace { get; set; }
     bool EnableDebugMode { get; set; }

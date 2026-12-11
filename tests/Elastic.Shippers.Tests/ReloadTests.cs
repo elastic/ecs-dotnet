@@ -47,7 +47,7 @@ public class ReloadTests
 
 	private sealed class ExportEveryEvent : IChannelSetup
 	{
-		public void ConfigureChannel(ElasticsearchChannelOptionsBase<Elastic.Extensions.Logging.LogEvent> channelOptions) =>
+		public void ConfigureChannel(IngestChannelOptionsBase<Elastic.Extensions.Logging.LogEvent> channelOptions) =>
 			channelOptions.BufferOptions.OutboundBufferMaxSize = 1;
 	}
 

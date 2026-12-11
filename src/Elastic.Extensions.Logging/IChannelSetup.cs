@@ -7,13 +7,13 @@ using Elastic.Ingest.Elasticsearch;
 namespace Elastic.Extensions.Logging
 {
 	/// <summary>
-	/// Provide callbacks to further configure <see cref="ElasticsearchChannelOptionsBase{TEvent}"/>
+	/// Provide callbacks to further configure <see cref="IngestChannelOptionsBase{TEvent}"/>
 	/// </summary>
 	public interface IChannelSetup
 	{
 		/// <summary>
-		/// Provide callbacks to further configure <see cref="ElasticsearchChannelOptionsBase{TEvent}"/>
+		/// Provide callbacks to further configure <see cref="IngestChannelOptionsBase{TEvent}"/>
 		/// </summary>
-		void ConfigureChannel(ElasticsearchChannelOptionsBase<LogEvent> channelOptions);
+		void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions);
 	}
 }

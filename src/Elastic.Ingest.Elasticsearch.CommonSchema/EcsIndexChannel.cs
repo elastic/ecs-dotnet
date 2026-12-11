@@ -1,12 +1,15 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Globalization;
+using Elastic.Channels.Diagnostics;
+using Elastic.Ingest.Elasticsearch.Serialization;
 using Elastic.CommonSchema;
-using Elastic.CommonSchema.Elasticsearch;
 using Elastic.CommonSchema.Serialization;
-using Elastic.Ingest.Elasticsearch.Indices;
+using Elastic.Ingest.Elasticsearch.CommonSchema.Steps;
+using Elastic.Ingest.Elasticsearch.Strategies;
+using Elastic.Mapping;
+using Elastic.Transport;
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
 {
@@ -14,92 +17,75 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 	/// An channel implementation that allows you to push ECS data to Elasticsearch indices
 	/// <para>Note for timeseries data <see cref="EcsDataStreamChannel{TEcsDocument}"/> ships with better defaults</para>
 	/// </summary>
-	public class EcsIndexChannel<TEcsDocument> : IndexChannel<TEcsDocument>
+	public class EcsIndexChannel<TEcsDocument> : IngestChannel<TEcsDocument>
 		where TEcsDocument : EcsDocument
 	{
 		/// <inheritdoc cref="EcsIndexChannel{TEcsDocument}"/>
-		public EcsIndexChannel(IndexChannelOptions<TEcsDocument> options) : base(options) { }
+		public EcsIndexChannel(IngestChannelOptions<TEcsDocument> options) : this(options, null) { }
+
+		/// <inheritdoc cref="EcsIndexChannel{TEcsDocument}"/>
+		public EcsIndexChannel(
+			IngestChannelOptions<TEcsDocument> options,
+			ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners
+		) : base(options, callbackListeners) { }
 
 		/// <summary>
-		/// Bootstrap the target index. Will register the appropriate index and component templates
+		/// Create the options of a channel that writes to the index <paramref name="indexFormat"/> formats from the timestamp of a document.
 		/// </summary>
-		/// <param name="bootstrapMethod">Either None (no bootstrapping), Silent (quiet exit), Failure (throw exceptions)</param>
+		/// <param name="transport">The transport the channel sends its bulk requests over</param>
+		/// <param name="indexFormat">The index name, with the timestamp of the document as <c>{0}</c>: <c>logs-{0:yyyy.MM.dd}</c></param>
+		/// <param name="indexOffset">The offset of the timestamp the index name is formatted from. Null is the local offset, use "00:00" for UTC.</param>
+		/// <param name="id">
+		/// A per document <c>_id</c>. A document with an id is written with an <c>index</c> operation, one without with <c>create</c>.
+		/// </param>
+		/// <param name="timestamp">A per document timestamp to format the index name from. The default is the <c>@timestamp</c> of the document.</param>
 		/// <param name="ilmPolicy">Registers a component template that ensures the template is managed by this ilm policy</param>
-		public override bool BootstrapElasticsearch(BootstrapMethod bootstrapMethod, string? ilmPolicy = null)
+		/// <param name="bootstrapMethod">
+		/// Either None (the default: the templates are not registered), Silent (quiet exit), Failure (throw exceptions).
+		/// The channel registers the templates before its first export.
+		/// </param>
+		public static IngestChannelOptions<TEcsDocument> CreateOptions(
+			ITransport transport,
+			string indexFormat,
+			TimeSpan? indexOffset = null,
+			Func<TEcsDocument, string?>? id = null,
+			Func<TEcsDocument, DateTimeOffset?>? timestamp = null,
+			string? ilmPolicy = null,
+			BootstrapMethod bootstrapMethod = BootstrapMethod.None
+		)
 		{
-			if (bootstrapMethod == BootstrapMethod.None)
-				return true;
+			if (transport is null)
+				throw new ArgumentNullException(nameof(transport));
+			if (string.IsNullOrEmpty(indexFormat))
+				throw new ArgumentNullException(nameof(indexFormat));
 
-			var name = $"{TemplateName}-{EcsDocument.Version}";
-			var match = TemplateWildcard;
-			// the asynchronous bootstrap registers the template without the ECS version in its name: either one is the template
-			if (IndexTemplateExists(name) || IndexTemplateExists(TemplateName))
-				return false;
+			// the name of the template: the format with a placeholder where the date goes, and its pattern with a wildcard
+			var unversioned = string.Format(CultureInfo.InvariantCulture, indexFormat, "template");
+			var wildcard = string.Format(CultureInfo.InvariantCulture, indexFormat, "*");
 
-			foreach (var kv in IndexComponents.Components)
+			var context = new ElasticsearchTypeContext(
+				() => "{}", () => "{}", () => "{}", string.Empty, string.Empty, string.Empty,
+				null, null, Elastic.Mapping.EntityTarget.Index
+			)
 			{
-				if (!PutComponentTemplate(bootstrapMethod, kv.Key, kv.Value))
-					return false;
-			}
-
-			var additionalComponents = new List<string>();
-			if (!string.IsNullOrEmpty(ilmPolicy))
+				GetTimestamp = d => Timestamp(timestamp?.Invoke((TEcsDocument)d) ?? ((EcsDocument)d).Timestamp ?? DateTimeOffset.UtcNow, indexOffset),
+				GetId = id is null ? null : d => id((TEcsDocument)d)
+			};
+			var strategy = new IngestStrategy<TEcsDocument>(
+				EcsBootstrap.Versioned(unversioned),
+				wildcard,
+				EcsBootstrap.Plan(unversioned, ilmPolicy, dataStream: false),
+				IngestTarget.Index<TEcsDocument>(context, indexFormat, IngestChannelDefaults.BulkPathAndQuery),
+				new NoAliasStrategy()
+			);
+			return new IngestChannelOptions<TEcsDocument>(transport, strategy)
 			{
-				// create a component template that sets index.lifecycle.name
-				var (settingsName, settingsBody) = GetDefaultComponentSettings(bootstrapMethod, name, ilmPolicy);
-				if (!PutComponentTemplate(bootstrapMethod, settingsName, settingsBody))
-					return false;
-				additionalComponents.Add(settingsName);
-			}
-
-			var template = IndexTemplates.GetIndexTemplateForElasticsearchComposable(match, additionalComponents.ToArray());
-			if (!PutIndexTemplate(bootstrapMethod, name, template))
-				return false;
-
-			return true;
+				BootstrapMethod = bootstrapMethod,
+				SerializerContext = EcsJsonContext.Default
+			};
 		}
 
-		/// <summary>
-		/// Bootstrap the target index. Will register the appropriate index and component templates
-		/// </summary>
-		/// <param name="bootstrapMethod">Either None (no bootstrapping), Silent (quiet exit), Failure (throw exceptions)</param>
-		/// <param name="ilmPolicy">Registers a component template that ensures the template is managed by this ilm policy</param>
-		/// <param name="ctx"></param>
-		public override async Task<bool> BootstrapElasticsearchAsync(BootstrapMethod bootstrapMethod, string? ilmPolicy = null, CancellationToken ctx = default)
-		{
-			if (bootstrapMethod == BootstrapMethod.None)
-				return true;
-
-			var name = TemplateName;
-			var match = TemplateWildcard;
-			// the synchronous bootstrap registers the template with the ECS version in its name: either one is the template
-			if (await IndexTemplateExistsAsync(name, ctx).ConfigureAwait(false)
-				|| await IndexTemplateExistsAsync($"{name}-{EcsDocument.Version}", ctx).ConfigureAwait(false))
-				return false;
-
-			foreach (var kv in IndexComponents.Components)
-			{
-				if (!await PutComponentTemplateAsync(bootstrapMethod, kv.Key, kv.Value, ctx).ConfigureAwait(false))
-					return false;
-			}
-			var additionalComponents = new List<string>();
-			if (!string.IsNullOrEmpty(ilmPolicy))
-			{
-				// create a component template that sets  index.lifecycle.name
-				var (settingsName, settingsBody) = GetDefaultComponentSettings(bootstrapMethod, name, ilmPolicy);
-				if (!await PutComponentTemplateAsync(bootstrapMethod, settingsName, settingsBody, ctx).ConfigureAwait(false))
-					return false;
-				additionalComponents.Add(settingsName);
-			}
-
-			var template = IndexTemplates.GetIndexTemplateForElasticsearchComposable(match, additionalComponents.ToArray());
-			//hack but this would setup the target as a datastream
-			template = template.Replace("\"data_stream\": {},", "");
-			if (!await PutIndexTemplateAsync(bootstrapMethod, name, template, ctx).ConfigureAwait(false))
-				return false;
-
-			return true;
-		}
-
+		private static DateTimeOffset Timestamp(DateTimeOffset timestamp, TimeSpan? offset) =>
+			offset is { } o ? timestamp.ToOffset(o) : timestamp.ToLocalTime();
 	}
 }

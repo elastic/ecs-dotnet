@@ -72,10 +72,10 @@ sealed class FakeBulk : IRequestInvoker
 	}
 }
 
-sealed class Setup(int concurrency, Action<ElasticsearchChannelOptionsBase<LogEvent>>? more = null) : IChannelSetup
+sealed class Setup(int concurrency, Action<IngestChannelOptionsBase<LogEvent>>? more = null) : IChannelSetup
 {
 	public long Exported;
-	public void ConfigureChannel(ElasticsearchChannelOptionsBase<LogEvent> o)
+	public void ConfigureChannel(IngestChannelOptionsBase<LogEvent> o)
 	{
 		o.BufferOptions.ExportMaxConcurrency = concurrency;
 		o.ExportItemsAttemptCallback = (_, count) => Interlocked.Add(ref Exported, count);
@@ -120,7 +120,7 @@ static class P
 		});
 	}
 
-	static (ElasticsearchLoggerProvider provider, FakeBulk bulk, Setup setup, Monitor monitor, ElasticsearchLoggerOptions options) Make(int delayMs, int concurrency, BootstrapMethod bootstrap = BootstrapMethod.None, Action<ElasticsearchChannelOptionsBase<LogEvent>>? more = null)
+	static (ElasticsearchLoggerProvider provider, FakeBulk bulk, Setup setup, Monitor monitor, ElasticsearchLoggerOptions options) Make(int delayMs, int concurrency, BootstrapMethod bootstrap = BootstrapMethod.None, Action<IngestChannelOptionsBase<LogEvent>>? more = null)
 	{
 		var bulk = new FakeBulk(delayMs);
 		var cfg = UseHttp

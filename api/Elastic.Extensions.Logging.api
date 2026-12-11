@@ -4,7 +4,7 @@ using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
 using interface Elastic.CommonSchema: IEcsDocumentCreationOptions
 using Elastic.Extensions.Logging: LogEvent
 using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILogEventCreationOptions<>
-using Elastic.Ingest.Elasticsearch: ElasticsearchChannelOptionsBase<>
+using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
 using Elastic.Transport: ITransport
@@ -19,8 +19,8 @@ using System.Collections.Generic: IEnumerable<>
 
 namespace Elastic.Extensions.Logging
   class ChannelSetup : IChannelSetup
-    ChannelSetup(Action<ElasticsearchChannelOptionsBase<LogEvent>> configureChannel)
-    void ConfigureChannel(ElasticsearchChannelOptionsBase<LogEvent> channelOptions)
+    ChannelSetup(Action<IngestChannelOptionsBase<LogEvent>> configureChannel)
+    void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions)
 
   class ElasticsearchLogger : ILogger
     IChannelDiagnosticsListener? DiagnosticsListener { get; }
@@ -38,17 +38,17 @@ namespace Elastic.Extensions.Logging
     void SetScopeProvider(IExternalScopeProvider scopeProvider)
 
   interface IChannelSetup
-    void ConfigureChannel(ElasticsearchChannelOptionsBase<LogEvent> channelOptions)
+    void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions)
 
   static class LoggingBuilderExtensions
     static ILoggingBuilder AddElasticCloud(this ILoggingBuilder builder, string cloudId, string username, string password)
     static ILoggingBuilder AddElasticCloud(this ILoggingBuilder builder, string cloudId, string apiKey)
-    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, ITransport transport, Action<ElasticsearchLoggerOptions>? configure = null, Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null)
-    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure, Action<ElasticsearchChannelOptionsBase<LogEvent>> configureChannel)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, ITransport transport, Action<ElasticsearchLoggerOptions>? configure = null, Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure, Action<IngestChannelOptionsBase<LogEvent>> configureChannel)
     static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure)
-    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Func<IServiceProvider, ITransport> transportFactory, Action<ElasticsearchLoggerOptions>? configure = null, Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null)
+    static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Func<IServiceProvider, ITransport> transportFactory, Action<ElasticsearchLoggerOptions>? configure = null, Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null)
     static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder)
-    static ILoggingBuilder AddElasticsearchWithRegisteredTransport(this ILoggingBuilder builder, object? serviceKey = null, Action<ElasticsearchLoggerOptions>? configure = null, Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null)
+    static ILoggingBuilder AddElasticsearchWithRegisteredTransport(this ILoggingBuilder builder, object? serviceKey = null, Action<ElasticsearchLoggerOptions>? configure = null, Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null)
 
 namespace Elastic.Extensions.Logging.Options
   class DataStreamNameOptions

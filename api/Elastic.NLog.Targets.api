@@ -1,14 +1,13 @@
 assembly Elastic.NLog.Targets
 using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
 using Elastic.CommonSchema.NLog: NLogEcsDocument
-using Elastic.Ingest.Elasticsearch: ElasticsearchChannelOptionsBase<>
+using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
-using struct Elastic.Ingest.Elasticsearch.Indices: OperationMode
 using Elastic.Transport: IRequestInvoker
 using struct NLog.Common: AsyncLogEventInfo
 using NLog.Layouts: Layout
 using NLog.Targets: TargetAttribute, TargetWithLayout
-using System: Action<>
+using System: Action<>, ObsoleteAttribute
 
 namespace NLog.Targets
   enum ElasticPoolType
@@ -27,7 +26,7 @@ namespace NLog.Targets
     BootstrapMethod BootstrapMethod { get; set; }
     Layout? CertificateFingerprint { get; set; }
     Layout? CloudId { get; set; }
-    Action<ElasticsearchChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
+    Action<IngestChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
     Layout? DataStreamNamespace { get; set; }
     Layout? DataStreamSet { get; set; }
     Layout? DataStreamType { get; set; }
@@ -40,7 +39,8 @@ namespace NLog.Targets
     Layout? IndexEventId { get; set; }
     Layout? IndexFormat { get; set; }
     Layout? IndexOffsetHours { get; set; }
-    OperationMode IndexOperation { get; set; }
+    [Obsolete("Elastic.Ingest.Elasticsearch 1.0 chooses the bulk operation: index for a document with an IndexEventId, create for one without.")]
+    string? IndexOperation { get; set; }
     override Layout Layout { get; set; }
     ElasticPoolType NodePoolType { get; set; }
     Layout? NodeUris { get; set; }

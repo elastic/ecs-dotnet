@@ -31,7 +31,6 @@ namespace NLog.Targets
 		private IBufferedChannel<NLogEcsDocument>? _channel;
 		// the configuration of the transport this target created, disposed when the target closes
 		private IDisposable? _ownedConfiguration;
-		private System.Threading.CancellationTokenSource _bootstrapCancellation = new();
 
 		/// <summary>
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
@@ -76,11 +75,11 @@ namespace NLog.Targets
 		public Layout? IndexOffsetHours { get; set; }
 
 		/// <summary>
-		/// Control the operation header for each bulk operation. Default value is Auto.
-		///
-		/// <para> Can explicit specify Auto, Index or Create</para>
+		/// No longer used. Elastic.Ingest.Elasticsearch 1.0 chooses the operation of each document: a document with an
+		/// <see cref="IndexEventId"/> is written with an <c>index</c> operation, one without with <c>create</c>.
 		/// </summary>
-		public OperationMode IndexOperation { get; set; }
+		[Obsolete("Elastic.Ingest.Elasticsearch 1.0 chooses the bulk operation: index for a document with an IndexEventId, create for one without.")]
+		public string? IndexOperation { get; set; }
 
 		/// <summary>
 		/// Gets or sets the optional override of the per document `_id`.
@@ -188,9 +187,9 @@ namespace NLog.Targets
 		public Layout? ProxyPassword { get; set; }
 
 		/// <summary>
-		/// Provide callbacks to further configure <see cref="DataStreamChannelOptions{TEvent}"/>
+		/// Provide callbacks to further configure <see cref="IngestChannelOptionsBase{TEvent}"/>
 		/// </summary>
-		public Action<ElasticsearchChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
+		public Action<IngestChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
 
 		/// <summary> Provide a <see cref="IRequestInvoker"/> to the <see cref="ITransport{TConfiguration}"/> this target uses</summary>
 		public IRequestInvoker? RequestInvoker { get; set; }
@@ -217,14 +216,13 @@ namespace NLog.Targets
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
 			_ownedConfiguration = config;
-			_bootstrapCancellation = new System.Threading.CancellationTokenSource();
 			if (!string.IsNullOrEmpty(indexFormat))
-				_channel = CreateIndexChannel(transport, indexFormat, indexOffset, IndexOperation);
+				_channel = CreateIndexChannel(transport, indexFormat, indexOffset);
 			else
 				_channel = CreateDataStreamChannel(transport);
 		}
 
-		private void SetupChannelOptions(ElasticsearchChannelOptionsBase<NLogEcsDocument> channelOptions)
+		private void SetupChannelOptions(IngestChannelOptionsBase<NLogEcsDocument> channelOptions)
 		{
 			if (InboundBufferMaxSize > 0)
 				channelOptions.BufferOptions.InboundBufferMaxSize = InboundBufferMaxSize;
@@ -245,46 +243,32 @@ namespace NLog.Targets
 			var dataStreamType = DataStreamType?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var dataStreamSet = DataStreamSet?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var dataStreamNamespace = DataStreamNamespace?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
-			var channelOptions = new DataStreamChannelOptions<NLogEcsDocument>(transport)
-			{
-				DataStream = new DataStreamName(dataStreamType, dataStreamSet, dataStreamNamespace),
-				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
-			};
+			var channelOptions = EcsDataStreamChannel<NLogEcsDocument>.CreateOptions(
+				transport,
+				new DataStreamName(dataStreamType, dataStreamSet, dataStreamNamespace),
+				ilmPolicy,
+				BootstrapMethod
+			);
+			channelOptions.SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default];
 			SetupChannelOptions(channelOptions);
-			var channel = new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
-			// registering the templates is a request to Elasticsearch: it runs in the background, not on the thread that initializes the target
-			var bootstrapMethod = BootstrapMethod;
-			if (bootstrapMethod != BootstrapMethod.None)
-				_ = System.Threading.Tasks.Task.Run(() => BootstrapAsync(channel, bootstrapMethod, ilmPolicy));
-			return channel;
+			// the channel registers the templates, when asked to, before its first export: initializing the target does not wait for Elasticsearch
+			return new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
 		}
 
-		private async System.Threading.Tasks.Task BootstrapAsync(EcsDataStreamChannel<NLogEcsDocument> channel, BootstrapMethod method, string? ilmPolicy)
+		private EcsIndexChannel<NLogEcsDocument> CreateIndexChannel(DistributedTransport<ITransportConfiguration> transport, string indexFormat, TimeSpan? indexOffset)
 		{
-			try
-			{ await channel.BootstrapElasticsearchAsync(method, ilmPolicy, _bootstrapCancellation.Token).ConfigureAwait(false); }
-			catch (OperationCanceledException) when (_bootstrapCancellation.IsCancellationRequested)
-			{ }
-			catch (Exception e)
-			{
-				Common.InternalLogger.Error(e, "ElasticSearch - Failed to bootstrap the templates");
-			}
-		}
+#pragma warning disable CS0618 // IndexOperation is kept so that an existing configuration still loads
+			if (!string.IsNullOrEmpty(IndexOperation))
+				Common.InternalLogger.Warn("ElasticSearch - IndexOperation is no longer used: a document with an IndexEventId is written with an index operation, one without with create");
+#pragma warning restore CS0618
 
-		private EcsIndexChannel<NLogEcsDocument> CreateIndexChannel(DistributedTransport<ITransportConfiguration> transport, string indexFormat, TimeSpan? indexOffset, OperationMode indexOperation)
-		{
-			var indexChannelOptions = new IndexChannelOptions<NLogEcsDocument>(transport)
-			{
-				IndexFormat = indexFormat,
-				IndexOffset = indexOffset,
-				TimestampLookup = l => l.Timestamp,
-				OperationMode = indexOperation,
-				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
-			};
-
-			if (_hasIndexEventId)
-				indexChannelOptions.BulkOperationIdLookup = (logEvent) => (logEvent.Event?.Id)!;
-
+			var indexChannelOptions = EcsIndexChannel<NLogEcsDocument>.CreateOptions(
+				transport,
+				indexFormat,
+				indexOffset,
+				_hasIndexEventId ? logEvent => logEvent.Event?.Id : null
+			);
+			indexChannelOptions.SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default];
 			SetupChannelOptions(indexChannelOptions);
 			return new EcsIndexChannel<NLogEcsDocument>(indexChannelOptions);
 		}
@@ -292,7 +276,6 @@ namespace NLog.Targets
 		/// <inheritdoc />
 		protected override void CloseTarget()
 		{
-			_bootstrapCancellation.Cancel();
 			try
 			{
 				// the channel first: it can still be exporting through the transport
@@ -379,10 +362,16 @@ namespace NLog.Targets
 		public Action? InboundChannelStartedCallback { get; }
 		public Action? ExportBufferCallback { get; }
 		public Action<int>? ExportRetryableCountCallback { get; }
+		public Action<TNLogEcsDocument, long>? ItemExceedsBytesBudgetCallback { get; }
+		public Action<long>? ItemsAbandonedCallback { get; }
 		// ReSharper enable UnassignedGetOnlyAutoProperty
 
 		public InternalLoggerCallbackListener()
 		{
+			ItemExceedsBytesBudgetCallback = (_, bytes) =>
+				Common.InternalLogger.Error("ElasticSearch - An event of {0} bytes is larger than the size budget of a bulk request and is dropped", bytes);
+			ItemsAbandonedCallback = count =>
+				Common.InternalLogger.Error("ElasticSearch - {0} events were abandoned: the target was closed before they were exported", count);
 			ExportExceptionCallback = ex =>
 			{
 				Common.InternalLogger.Error(ex, "ElasticSearch - Export Exception");

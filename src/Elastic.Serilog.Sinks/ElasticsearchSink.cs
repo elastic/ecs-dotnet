@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Elastic.Channels;
 using Elastic.Channels.Buffers;
 using Elastic.Channels.Diagnostics;
@@ -97,7 +95,7 @@ namespace Elastic.Serilog.Sinks
 		/// <summary>
 		/// Allows you to configure the <see cref="EcsDataStreamChannel{TEcsDocument}"/> used by the sink to send data to Elasticsearch
 		/// </summary>
-		public Action<DataStreamChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
+		public Action<IngestChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
 
 		/// <summary>
 		/// Allows programmatic access to active channel diagnostics listener when its created.
@@ -142,7 +140,6 @@ namespace Elastic.Serilog.Sinks
 		private readonly EcsTextFormatterConfiguration<TEcsDocument> _formatterConfiguration;
 		private readonly EcsDataStreamChannel<TEcsDocument> _channel;
 		private readonly IDisposable? _ownedConfiguration;
-		private readonly CancellationTokenSource _bootstrapCancellation = new();
 		private ILoggingFailureListener _failureListener = SelfLog.FailureListener;
 
 		/// <inheritdoc cref="IElasticsearchSinkOptions"/>
@@ -154,31 +151,13 @@ namespace Elastic.Serilog.Sinks
 			Options = options;
 			_ownedConfiguration = options.OwnedConfiguration;
 			_formatterConfiguration = options.TextFormatting;
-			var channelOptions = new DataStreamChannelOptions<TEcsDocument>(options.Transport)
-			{
-				DataStream = options.DataStream,
-				ExportMaxRetriesCallback = EmitExportFailures,
-				SerializerContext = EcsJsonContext.Default,
-			};
+			var channelOptions = EcsDataStreamChannel<TEcsDocument>.CreateOptions(options.Transport, options.DataStream, options.IlmPolicy, options.BootstrapMethod);
+			channelOptions.ExportMaxRetriesCallback = EmitExportFailures;
 			options.ConfigureChannel?.Invoke(channelOptions);
+			// the channel registers the templates, when asked to, before its first export: nothing here waits for Elasticsearch
 			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new[] { new SelfLogCallbackListener<TEcsDocument>(options) });
 			if (_channel.DiagnosticsListener != null)
 				options.ChannelDiagnosticsCallback?.Invoke(_channel.DiagnosticsListener);
-			// registering the templates is a request to Elasticsearch: it runs in the background, not on the thread that builds the sink
-			if (options.BootstrapMethod != BootstrapMethod.None)
-				_ = Task.Run(() => BootstrapAsync(options.BootstrapMethod, options.IlmPolicy));
-		}
-
-		private async Task BootstrapAsync(BootstrapMethod method, string? ilmPolicy)
-		{
-			try
-			{ await _channel.BootstrapElasticsearchAsync(method, ilmPolicy, _bootstrapCancellation.Token).ConfigureAwait(false); }
-			catch (OperationCanceledException) when (_bootstrapCancellation.IsCancellationRequested)
-			{ }
-			catch (Exception e)
-			{
-				_failureListener.OnLoggingFailed(this, LoggingFailureKind.Permanent, "Failure to bootstrap the Elasticsearch templates.", Array.Empty<LogEvent>(), e);
-			}
 		}
 
 		private void EmitExportFailures(IReadOnlyCollection<TEcsDocument> documents)
@@ -215,7 +194,6 @@ namespace Elastic.Serilog.Sinks
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
 		public void Dispose()
 		{
-			_bootstrapCancellation.Cancel();
 			// the channel first: it can still be exporting through the transport
 			try
 			{ _channel.Dispose(); }
@@ -245,10 +223,16 @@ namespace Elastic.Serilog.Sinks
 		public Action? PublishToOutboundChannelFailureCallback { get; }
 		public Action? ExportBufferCallback { get; }
 		public Action<int>? ExportRetryableCountCallback { get; }
+		public Action<TEcsDocument, long>? ItemExceedsBytesBudgetCallback { get; }
+		public Action<long>? ItemsAbandonedCallback { get; }
 		// ReSharper enable UnassignedGetOnlyAutoProperty
 
 		public SelfLogCallbackListener(ElasticsearchSinkOptions<TEcsDocument> options)
 		{
+			ItemExceedsBytesBudgetCallback = (_, bytes) =>
+				SelfLog.WriteLine("An event of {0} bytes is larger than the size budget of a bulk request to {1} and is dropped", bytes, options.DataStream);
+			ItemsAbandonedCallback = count =>
+				SelfLog.WriteLine("{0} events were abandoned: the sink was disposed before they were exported to {1}", count, options.DataStream);
 			ExportExceptionCallback = e =>
 			{
 				SelfLog.WriteLine("Observed an exception while writing to {0}", options.DataStream);

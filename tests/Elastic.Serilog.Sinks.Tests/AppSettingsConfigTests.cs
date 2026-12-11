@@ -68,7 +68,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		formatterConfig.IncludeUser.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeUser);
 		formatterConfig.IncludeProcess.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeProcess);
 
-		channel.Options.DataStream.ToString().Should().Be("logs-myapplication-default");
+		channel.Options.Strategy.Target.BulkUrl.Should().StartWith("logs-myapplication-default/");
 
 		channel.Options.BufferOptions.ExportMaxRetries.Should().Be(2);
 		channel.Options.BufferOptions.ExportMaxConcurrency.Should().Be(20);
@@ -131,7 +131,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		formatterConfig.IncludeUser.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeUser);
 		formatterConfig.IncludeProcess.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeProcess);
 
-		channel.Options.DataStream.ToString().Should().Be("logs-myapplication-default");
+		channel.Options.Strategy.Target.BulkUrl.Should().StartWith("logs-myapplication-default/");
 
 		channel.Options.BufferOptions.ExportMaxRetries.Should().Be(2);
 		channel.Options.BufferOptions.ExportMaxConcurrency.Should().Be(20);

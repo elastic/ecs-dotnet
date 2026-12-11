@@ -28,25 +28,21 @@ public class IndexIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var indexPrefix = $"catalog-data-{suffix}-";
 		var slim = new CountdownEvent(1);
-		var options = new IndexChannelOptions<CatalogDocument>(Client.Transport)
+		var options = EcsIndexChannel<CatalogDocument>.CreateOptions(
+			Client.Transport, indexPrefix + "{0:yyyy.MM.dd}", id: c => c.Id, timestamp: c => c.Created, ilmPolicy: "7-days-default"
+		);
+		options.BufferOptions = new BufferOptions
 		{
-			IndexFormat = indexPrefix + "{0:yyyy.MM.dd}",
-			BulkOperationIdLookup = c => c.Id!,
-			TimestampLookup = c => c.Created,
-			BufferOptions = new BufferOptions
-			{
-				WaitHandle = slim, ExportMaxConcurrency = 1,
-				// the default lifetime (10s) is also the test's wait: flush a single document promptly
-				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
-			},
-			SerializerContext = EcsJsonContext.Default,
+			WaitHandle = slim, ExportMaxConcurrency = 1,
+			// the default lifetime (10s) is also the test's wait: flush a single document promptly
+			OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
 		};
 		var channel = new EcsIndexChannel<CatalogDocument>(options);
-		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure, "7-days-default");
+		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
 		bootstrapped.Should().BeTrue("Expected to be able to bootstrap index channel");
 
 		var date = DateTimeOffset.Now;
-		var indexName = string.Format(options.IndexFormat, date);
+		var indexName = string.Format(indexPrefix + "{0:yyyy.MM.dd}", date);
 
 		var index = await Client.Indices.GetAsync(new GetIndexRequest(indexName));
 		index.Indices.Should().BeNullOrEmpty();
@@ -84,27 +80,24 @@ public class IndexIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var indexPrefix = $"custom-catalog-data-{suffix}-";
 		var slim = new CountdownEvent(1);
-		var options = new IndexChannelOptions<CatalogDocument>(Client.Transport)
+		// the document is dated in UTC: the index of its day, whatever the local offset
+		var options = EcsIndexChannel<CatalogDocument>.CreateOptions(
+			Client.Transport, indexPrefix + "{0:yyyy.MM.dd}", TimeSpan.Zero, id: c => c.Id, timestamp: c => c.Created, ilmPolicy: "7-days-default"
+		);
+		options.BufferOptions = new BufferOptions
 		{
-			IndexFormat = indexPrefix + "{0:yyyy.MM.dd}",
-			BulkOperationIdLookup = c => c.Id!,
-			TimestampLookup = c => c.Created,
-			BufferOptions = new BufferOptions
-			{
-				WaitHandle = slim, ExportMaxConcurrency = 1,
-				// the default lifetime (10s) is also the test's wait: flush a single document promptly
-				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
-			},
-			SerializerContext = EcsJsonContext.Default,
-			EventWriter = new CustomEventWriter<CatalogDocument>()
+			WaitHandle = slim, ExportMaxConcurrency = 1,
+			// the default lifetime (10s) is also the test's wait: flush a single document promptly
+			OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1),
 		};
+		options.EventWriter = new CustomEventWriter<CatalogDocument>();
 		var channel = new EcsIndexChannel<CatalogDocument>(options);
 
-		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure, "7-days-default");
+		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
 		bootstrapped.Should().BeTrue("Expected to be able to bootstrap index channel");
 
 		var date = DateTimeOffset.Parse("2024-05-27T23:56:15.785Z");
-		var indexName = string.Format(options.IndexFormat, date);
+		var indexName = string.Format(indexPrefix + "{0:yyyy.MM.dd}", date);
 
 		var index = await Client.Indices.GetAsync(new GetIndexRequest(indexName));
 		index.Indices.Should().BeNullOrEmpty();

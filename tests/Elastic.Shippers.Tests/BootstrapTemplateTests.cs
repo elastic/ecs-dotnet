@@ -16,8 +16,9 @@ using TUnit.Core;
 namespace Elastic.Shippers.Tests;
 
 /// <summary>
-/// The synchronous bootstrap names its template with the ECS version, the asynchronous one does not. Whichever of the two
-/// is there already is the template: registering the other would overlap its index pattern, which Elasticsearch rejects.
+/// The channel registers the template of ECS documents under a name with the ECS version. An older release registered it
+/// without the version, in the asynchronous bootstrap. Whichever of the two is there already is the template:
+/// registering the other would overlap its index pattern, which Elasticsearch rejects.
 /// </summary>
 public class BootstrapTemplateTests
 {
@@ -32,59 +33,88 @@ public class BootstrapTemplateTests
 	[Test]
 	[Arguments(Kind.DataStream)]
 	[Arguments(Kind.Index)]
-	public void SynchronousBootstrapRespectsATemplateOfTheAsynchronousOne(Kind kind)
+	public async Task RespectsATemplateWithoutTheEcsVersion(Kind kind)
 	{
 		var cluster = new TemplateCluster(Plain(kind));
 
-		var registered = Bootstrap(kind, cluster, async: false);
+		var registered = await BootstrapAsync(kind, cluster);
 
-		registered.Should().BeFalse("the template exists");
+		registered.Should().BeTrue("a template that is there already is a bootstrap that succeeded");
 		cluster.Puts.Should().BeEmpty();
 	}
 
 	[Test]
 	[Arguments(Kind.DataStream)]
 	[Arguments(Kind.Index)]
-	public async Task AsynchronousBootstrapRespectsATemplateOfTheSynchronousOne(Kind kind)
+	public async Task RespectsATemplateWithTheEcsVersion(Kind kind)
 	{
 		var cluster = new TemplateCluster(Versioned(kind));
 
 		var registered = await BootstrapAsync(kind, cluster);
 
-		registered.Should().BeFalse("the template exists");
+		registered.Should().BeTrue();
 		cluster.Puts.Should().BeEmpty();
 	}
 
 	[Test]
 	[Arguments(Kind.DataStream)]
 	[Arguments(Kind.Index)]
-	public async Task BothRegisterTheTemplatesOfAnEmptyCluster(Kind kind)
+	public async Task RegistersTheTemplateWithTheEcsVersionOnAnEmptyCluster(Kind kind)
 	{
-		var sync = new TemplateCluster();
-		var async = new TemplateCluster();
+		var cluster = new TemplateCluster();
 
-		Bootstrap(kind, sync, async: false).Should().BeTrue();
-		(await BootstrapAsync(kind, async)).Should().BeTrue();
+		(await BootstrapAsync(kind, cluster)).Should().BeTrue();
 
-		sync.Puts.Should().NotBeEmpty();
-		async.Puts.Should().NotBeEmpty();
+		cluster.Puts.Should().Contain($"_index_template/{Versioned(kind)}");
+		cluster.Puts.Where(p => p.StartsWith("_component_template/", StringComparison.Ordinal)).Should().NotBeEmpty();
+		cluster.Puts.Should().NotContain($"_index_template/{Plain(kind)}");
 	}
 
-	private static bool Bootstrap(Kind kind, TemplateCluster cluster, bool async) =>
+	[Test]
+	[Arguments(Kind.DataStream)]
+	[Arguments(Kind.Index)]
+	public async Task NoneSendsNothing(Kind kind)
+	{
+		var cluster = new TemplateCluster();
+
+		(await BootstrapAsync(kind, cluster, BootstrapMethod.None)).Should().BeTrue();
+
+		cluster.Requests.Should().BeEmpty();
+	}
+
+	[Test]
+	[Arguments(Kind.DataStream)]
+	[Arguments(Kind.Index)]
+	public async Task AnIlmPolicyGetsItsOwnComponentTemplate(Kind kind)
+	{
+		var cluster = new TemplateCluster();
+
+		(await BootstrapAsync(kind, cluster, ilmPolicy: "my-policy")).Should().BeTrue();
+
+		cluster.Puts.Should().Contain($"_component_template/{Versioned(kind)}-settings");
+		cluster.Bodies[$"_component_template/{Versioned(kind)}-settings"].Should().Contain("\"index.lifecycle.name\": \"my-policy\"");
+		cluster.Bodies[$"_index_template/{Versioned(kind)}"].Should().Contain($"{Versioned(kind)}-settings");
+	}
+
+	[Test]
+	public async Task OnlyADataStreamTemplateIsADataStream()
+	{
+		var stream = new TemplateCluster();
+		var index = new TemplateCluster();
+
+		await BootstrapAsync(Kind.DataStream, stream);
+		await BootstrapAsync(Kind.Index, index);
+
+		stream.Bodies[$"_index_template/{Versioned(Kind.DataStream)}"].Should().Contain("\"data_stream\"");
+		index.Bodies[$"_index_template/{Versioned(Kind.Index)}"].Should().NotContain("\"data_stream\"");
+	}
+
+	private static Task<bool> BootstrapAsync(Kind kind, TemplateCluster cluster, BootstrapMethod method = BootstrapMethod.Failure, string? ilmPolicy = null) =>
 		kind == Kind.DataStream
-			? CreateDataStream(cluster).BootstrapElasticsearch(BootstrapMethod.Failure)
-			: CreateIndex(cluster).BootstrapElasticsearch(BootstrapMethod.Failure);
-
-	private static Task<bool> BootstrapAsync(Kind kind, TemplateCluster cluster) =>
-		kind == Kind.DataStream
-			? CreateDataStream(cluster).BootstrapElasticsearchAsync(BootstrapMethod.Failure)
-			: CreateIndex(cluster).BootstrapElasticsearchAsync(BootstrapMethod.Failure);
-
-	private static EcsDataStreamChannel<EcsDocument> CreateDataStream(TemplateCluster cluster) =>
-		new(new DataStreamChannelOptions<EcsDocument>(Transport(cluster)) { DataStream = Stream, SerializerContext = EcsJsonContext.Default });
-
-	private static EcsIndexChannel<EcsDocument> CreateIndex(TemplateCluster cluster) =>
-		new(new IndexChannelOptions<EcsDocument>(Transport(cluster)) { IndexFormat = IndexFormat, SerializerContext = EcsJsonContext.Default });
+			? new EcsDataStreamChannel<EcsDocument>(EcsDataStreamChannel<EcsDocument>.CreateOptions(Transport(cluster), Stream, ilmPolicy))
+				.BootstrapElasticsearchAsync(method)
+			: new EcsIndexChannel<EcsDocument>(EcsIndexChannel<EcsDocument>.CreateOptions(Transport(cluster), IndexFormat, ilmPolicy: ilmPolicy))
+				.BootstrapElasticsearchAsync(method);
 
 	private static ITransport Transport(TemplateCluster cluster) =>
 		new DistributedTransport(new TransportConfigurationDescriptor(
@@ -99,20 +129,38 @@ public class BootstrapTemplateTests
 		private readonly InMemoryRequestInvoker _missing = new([], statusCode: 404);
 
 		public List<string> Puts { get; } = [];
+		public List<string> Requests { get; } = [];
+		public Dictionary<string, string> Bodies { get; } = [];
 
 		public ResponseFactory ResponseFactory => _found.ResponseFactory;
 
 		public TResponse Request<TResponse>(Endpoint endpoint, BoundConfiguration boundConfiguration, PostData? postData)
-			where TResponse : TransportResponse, new() =>
-			Invoker(endpoint).Request<TResponse>(endpoint, boundConfiguration, postData);
+			where TResponse : TransportResponse, new()
+		{
+			Record(endpoint, boundConfiguration, postData);
+			return Invoker(endpoint).Request<TResponse>(endpoint, boundConfiguration, postData);
+		}
 
 		public Task<TResponse> RequestAsync<TResponse>(Endpoint endpoint, BoundConfiguration boundConfiguration, PostData? postData, CancellationToken cancellationToken)
-			where TResponse : TransportResponse, new() =>
-			Invoker(endpoint).RequestAsync<TResponse>(endpoint, boundConfiguration, postData, cancellationToken);
+			where TResponse : TransportResponse, new()
+		{
+			Record(endpoint, boundConfiguration, postData);
+			return Invoker(endpoint).RequestAsync<TResponse>(endpoint, boundConfiguration, postData, cancellationToken);
+		}
+
+		private void Record(Endpoint endpoint, BoundConfiguration boundConfiguration, PostData? postData)
+		{
+			if (endpoint.Method != Elastic.Transport.HttpMethod.PUT || postData is null)
+				return;
+			using var stream = new MemoryStream();
+			postData.Write(stream, boundConfiguration.ConnectionSettings, false);
+			Bodies[endpoint.Uri.AbsolutePath.TrimStart('/')] = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+		}
 
 		private InMemoryRequestInvoker Invoker(Endpoint endpoint)
 		{
 			var path = endpoint.Uri.AbsolutePath.TrimStart('/');
+			Requests.Add($"{endpoint.Method} {path}");
 			if (endpoint.Method == Elastic.Transport.HttpMethod.HEAD)
 				return templates.Any(t => path == $"_index_template/{t}") ? _found : _missing;
 			if (endpoint.Method == Elastic.Transport.HttpMethod.PUT)
