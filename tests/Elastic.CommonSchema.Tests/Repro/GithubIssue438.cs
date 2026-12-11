@@ -1,12 +1,12 @@
 using System;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests.Repro
 {
 	public class GithubIssue438
 	{
-		[Fact]
+		[Test]
 		public void Reproduce()
 		{
 			// language=json

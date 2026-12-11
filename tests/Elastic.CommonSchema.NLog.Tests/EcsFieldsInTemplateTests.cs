@@ -3,17 +3,16 @@
 // See the LICENSE file in the project root for more information
 
 using System.Linq;
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.NLog.Tests
 {
 	public class EcsFieldsInTemplateTests : LogTestsBase
 	{
-		public EcsFieldsInTemplateTests(ITestOutputHelper output) : base(output) { }
+		public EcsFieldsInTemplateTests() : base() { }
 
-		[Fact]
+		[Test]
 		public void CanUseEcsFieldNamesAsTemplateProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info($"Info {{TraceId}}: {{{LogTemplateProperties.FaasColdstart}}}", "my-trace-id", true);

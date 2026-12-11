@@ -5,10 +5,10 @@
 using System;
 using System.Linq;
 using Elastic.Apm.Test.Common;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
 using Serilog.Sinks.InMemory;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Apm.SerilogEnricher.Tests
 {
@@ -16,7 +16,7 @@ namespace Elastic.Apm.SerilogEnricher.Tests
 	{
 		public ServiceInformationTests() => TestApmAgent.Configure();
 
-		[Fact]
+		[Test]
 		public void ServiceIsExposedToSerilog()
 		{
 			var logger = new LoggerConfiguration()

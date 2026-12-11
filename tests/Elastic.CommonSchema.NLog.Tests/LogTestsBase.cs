@@ -10,16 +10,11 @@ using Elastic.CommonSchema.Tests.Specs;
 using NLog;
 using Config=NLog.Config;
 using NLog.Targets;
-using Xunit.Abstractions;
 
 namespace Elastic.CommonSchema.NLog.Tests
 {
 	public abstract class LogTestsBase
 	{
-		protected LogTestsBase(ITestOutputHelper output) => TestOut = output;
-
-		private ITestOutputHelper TestOut { get; }
-
 		protected List<(string Json, EcsDocument Base)> ToEcsEvents(List<string> logEvents) =>
 			logEvents.Select(s => (s, EcsDocument.Deserialize(s)))
 				.ToList();
@@ -55,7 +50,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			{
 				foreach (var log in memoryTarget.Logs)
 				{
-					TestOut.WriteLine(log);
+					Console.WriteLine(log);
 					Spec.Validate(log);
 				}
 

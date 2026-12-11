@@ -6,10 +6,10 @@ using Elastic.Extensions.Logging;
 using Elastic.Extensions.Logging.Options;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Transport;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Shippers.Tests;
 
@@ -17,59 +17,59 @@ public class ElasticTransportSettingsTests
 {
 	private static Uri[] Nodes(int count) => Enumerable.Range(1, count).Select(i => new Uri($"http://node{i}:9200")).ToArray();
 
-	[Fact]
+	[Test]
 	public void NothingConfiguredShipsToLocalhost() =>
 		new ElasticTransportSettings().CreateNodePool().Should().BeOfType<SingleNodePool>()
 			.Which.Nodes.Single().Uri.Should().Be(new Uri("http://localhost:9200"));
 
-	[Fact]
+	[Test]
 	public void UriIsASingleNode() =>
 		new ElasticTransportSettings { Uri = new Uri("http://node1:9200") }.CreateNodePool().Should().BeOfType<SingleNodePool>();
 
-	[Fact]
+	[Test]
 	public void OneNodeIsASingleNodePool() =>
 		new ElasticTransportSettings { Nodes = Nodes(1) }.CreateNodePool().Should().BeOfType<SingleNodePool>();
 
-	[Fact]
+	[Test]
 	public void SeveralNodesSniffByDefault() =>
 		new ElasticTransportSettings { Nodes = Nodes(2) }.CreateNodePool().Should().BeOfType<SniffingNodePool>();
 
-	[Fact]
+	[Test]
 	public void SniffingFalseIsAStaticPool() =>
 		new ElasticTransportSettings { Nodes = Nodes(2), Sniffing = false }.CreateNodePool().Should().BeOfType<StaticNodePool>();
 
-	[Theory]
-	[InlineData(ElasticNodePoolKind.Single, typeof(SingleNodePool))]
-	[InlineData(ElasticNodePoolKind.Sniffing, typeof(SniffingNodePool))]
-	[InlineData(ElasticNodePoolKind.Static, typeof(StaticNodePool))]
-	[InlineData(ElasticNodePoolKind.Sticky, typeof(StickyNodePool))]
+	[Test]
+	[Arguments(ElasticNodePoolKind.Single, typeof(SingleNodePool))]
+	[Arguments(ElasticNodePoolKind.Sniffing, typeof(SniffingNodePool))]
+	[Arguments(ElasticNodePoolKind.Static, typeof(StaticNodePool))]
+	[Arguments(ElasticNodePoolKind.Sticky, typeof(StickyNodePool))]
 	public void AnExplicitKindWins(ElasticNodePoolKind kind, Type expected) =>
 		new ElasticTransportSettings { Nodes = Nodes(2), NodePool = kind }.CreateNodePool().Should().BeOfType(expected);
 
-	[Fact]
+	[Test]
 	public void UriAndNodesTogetherAreRejected()
 	{
 		var settings = new ElasticTransportSettings { Uri = Nodes(1)[0], Nodes = Nodes(2) };
 		settings.Invoking(s => s.CreateNodePool()).Should().Throw<InvalidOperationException>().WithMessage("*'Uri' and 'Nodes'*");
 	}
 
-	[Fact]
+	[Test]
 	public void SniffingContradictingTheKindIsRejected()
 	{
 		var settings = new ElasticTransportSettings { Nodes = Nodes(2), NodePool = ElasticNodePoolKind.Static, Sniffing = true };
 		settings.Invoking(s => s.CreateNodePool()).Should().Throw<InvalidOperationException>();
 	}
 
-	[Fact]
+	[Test]
 	public void ACloudIdAloneIsACloudPool() =>
 		new ElasticTransportSettings { CloudId = CloudId, ApiKey = "key" }.CreateNodePool().Should().BeOfType<CloudNodePool>();
 
-	[Fact]
+	[Test]
 	public void ACloudIdWithoutCredentialsIsRejected() =>
 		new ElasticTransportSettings { CloudId = CloudId }.Invoking(s => s.CreateNodePool())
 			.Should().Throw<InvalidOperationException>().WithMessage("*requires either 'ApiKey' or 'Username' and 'Password'*");
 
-	[Fact]
+	[Test]
 	public void TheSettingsReachTheConfiguration()
 	{
 		var settings = new ElasticTransportSettings
@@ -105,7 +105,7 @@ public class ElasticTransportSettingsTests
 		c.CertificateFingerprint.Should().Be("AB:CD");
 	}
 
-	[Fact]
+	[Test]
 	public void ShipToBindsTheKeysOfTheDependencyInjectionPackage()
 	{
 		// the section of Elastic.Transport.Extensions.DependencyInjection, under the key this logger reads it from
@@ -131,7 +131,7 @@ public class ElasticTransportSettingsTests
 		options.ToTransportSettings().CreateNodePool().Should().BeOfType<StaticNodePool>();
 	}
 
-	[Fact]
+	[Test]
 	public void NodeUrisAndNodesAreTheSameKey()
 	{
 		var options = new ElasticsearchLoggerOptions { ShipTo = new ShipToOptions { NodeUris = Nodes(2), Nodes = Nodes(2) } };
@@ -139,7 +139,7 @@ public class ElasticTransportSettingsTests
 		create.Should().Throw<InvalidOperationException>().WithMessage("*same key*");
 	}
 
-	[Fact]
+	[Test]
 	public void ShipToCertificateFingerprintWinsOverTheTopLevelOne()
 	{
 		var options = new ElasticsearchLoggerOptions { CertificateFingerprint = "TOP", ShipTo = new ShipToOptions { CertificateFingerprint = "SHIPTO" } };

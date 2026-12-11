@@ -3,19 +3,18 @@
 // See the LICENSE file in the project root for more information
 
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Logging;
 using Serilog;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests.ExtensionsLogging
 {
 	public class SerilogWithExtensionsLoggerAdapter : LogTestsBase
 	{
-		public SerilogWithExtensionsLoggerAdapter(ITestOutputHelper output) : base(output) { }
+		public SerilogWithExtensionsLoggerAdapter() : base() { }
 
-		[Fact]
+		[Test]
 		public void EcsFieldsDoNotEndUpAsLabelsOrMetadata() => TestLogger((serilogLogger, getLogEvents) =>
 		{
 			ILoggerFactory loggerFactory = new LoggerFactory();
@@ -33,7 +32,7 @@ namespace Elastic.CommonSchema.Serilog.Tests.ExtensionsLogging
 			info.Faas.Coldstart.Should().BeTrue();
 		});
 
-		[Fact]
+		[Test]
 		public void SupportsEventId() => TestLogger((serilogLogger, getLogEvents) =>
 		{
 			ILoggerFactory loggerFactory = new LoggerFactory();
@@ -52,7 +51,7 @@ namespace Elastic.CommonSchema.Serilog.Tests.ExtensionsLogging
 			error.Event.Code.Should().Be("123");
 			error.Metadata.Should().BeNull();
 		});
-		[Fact]
+		[Test]
 		public void SupportsStructureCapturing() => TestLogger((serilogLogger, getLogEvents) =>
 		{
 			ILoggerFactory loggerFactory = new LoggerFactory();
