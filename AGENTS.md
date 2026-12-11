@@ -55,6 +55,6 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
   labels of merged pull requests: `breaking` is a major release, `feature` and `enhancement` a minor one, anything else a
   patch. `.claude/skills/breaking-changes` says what is breaking. `scripts/sync-labels.sh` makes the repository's labels
   match `.github/labels.tsv`.
-- **Nothing is released from a pull request.** Publishing the draft releases: it creates the tag, and `release.yml` pushes
+- **Nothing is released from a pull request.** Publishing the draft releases: it creates the tag, and `ci.yml` pushes
   the packages to nuget.org. `.claude/skills/releasing` says how: publish the latest draft with `gh`, and only when the
   user asks. Do not create tags or releases by hand.

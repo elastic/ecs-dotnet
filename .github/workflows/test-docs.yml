@@ -1,10 +1,10 @@
-# This workflow sets the 'test' status check to success in case it's a docs only PR and e2e.yml is not triggered
+# This workflow sets the test status checks to success in case it's a docs only PR and ci.yml is not triggered
 # https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/defining-the-mergeability-of-pull-requests/troubleshooting-required-status-checks#handling-skipped-but-required-checks
-name: test # The name must be the same as in test.yml
+name: ci # The name must be the same as in ci.yml
 
 on:
     pull_request:
-        paths-ignore: # This expression needs to match the paths ignored on e2e.yml.
+        paths-ignore: # This expression needs to match the paths ignored on ci.yml.
             - '**'
             - '!*.md'
             - '!*.asciidoc'
@@ -16,7 +16,7 @@ permissions:
 ## Concurrency only allowed in the main branch.
 ## So old builds running for old commits within the same Pull Request are cancelled
 concurrency:
-    # Not ${{ github.workflow }}: this workflow has the same name as test.yml (the required check), so the two would share a
+    # Not ${{ github.workflow }}: this workflow has the same name as ci.yml (the required checks), so the two would share a
     # group and cancel each other's runs when a pull request triggers both.
     group: test-docs-${{ github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}

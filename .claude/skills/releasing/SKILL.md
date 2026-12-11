@@ -26,9 +26,9 @@ Publishing is irreversible (it pushes to nuget.org), so only do it when the user
    gh release edit <version> -R elastic/ecs-dotnet --draft=false
    ```
 
-That creates the tag on `main` (the bare version, never `v1.2.0`) and starts `release.yml` (`release: published`): it builds
+That creates the tag on `main` (the bare version, never `v1.2.0`) and starts `ci.yml` (`release: published`): it builds
 and validates the packages of the tag, pushes the packages to nuget.org (short-lived key from trusted publishing), and adds the public API changes to the release body. Watch it with
-`gh run list -R elastic/ecs-dotnet --workflow release.yml --limit 1`.
+`gh run list -R elastic/ecs-dotnet --workflow ci.yml --limit 1`.
 
 ## If the draft is wrong
 
