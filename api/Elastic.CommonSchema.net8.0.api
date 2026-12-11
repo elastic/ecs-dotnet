@@ -2,6 +2,7 @@ assembly Elastic.CommonSchema
 using System: Action<,>, Exception, IFormatProvider, Type
 using struct System: DateTimeOffset, ReadOnlySpan<>
 using interface System: IEquatable<>
+using System.Buffers: IBufferWriter<>
 using System.Collections.Generic: Dictionary<,>, HashSet<>, IDictionary<,>, IReadOnlyDictionary<,>
 using System.Diagnostics.CodeAnalysis: DynamicallyAccessedMembersAttribute, UnconditionalSuppressMessageAttribute
 using System.IO: Stream
@@ -643,6 +644,9 @@ namespace Elastic.CommonSchema
     [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
     [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
     string Serialize()
+    [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+    void Serialize(IBufferWriter<byte> buffer)
     [UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
     [UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
     void Serialize(Stream stream)

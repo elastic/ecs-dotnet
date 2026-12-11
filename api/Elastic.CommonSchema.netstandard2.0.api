@@ -2,6 +2,7 @@ assembly Elastic.CommonSchema
 using System: Action<,>, Exception, IFormatProvider, Type
 using struct System: DateTimeOffset, ReadOnlySpan<>
 using interface System: IEquatable<>
+using System.Buffers: IBufferWriter<>
 using System.Collections.Generic: Dictionary<,>, HashSet<>, IDictionary<,>, IReadOnlyDictionary<,>
 using System.IO: Stream
 using System.Runtime.Serialization: DataMemberAttribute
@@ -640,6 +641,7 @@ namespace Elastic.CommonSchema
     static ValueTask<EcsDocument?> DeserializeAsync(Stream stream, CancellationToken ctx = default)
     protected internal virtual bool ReceiveProperty(string propertyName, object value)
     string Serialize()
+    void Serialize(IBufferWriter<byte> buffer)
     void Serialize(Stream stream)
     StringBuilder Serialize(StringBuilder stringBuilder)
     Task SerializeAsync(Stream stream, CancellationToken ctx = default)

@@ -64,6 +64,7 @@
   <Folder Name="/tools/">
     <Project Path="tools/Elastic.CommonSchema.Benchmarks/Elastic.CommonSchema.Benchmarks.csproj" />
     <Project Path="tools/Elastic.CommonSchema.Generator/Elastic.CommonSchema.Generator.csproj" />
+    <Project Path="tools/Elastic.Shippers.Probe/Elastic.Shippers.Probe.csproj" />
   </Folder>
   <Folder Name="/_solution/">
     <File Path=".editorconfig" />

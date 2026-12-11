@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information
 
 using System;
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
@@ -107,6 +108,50 @@ namespace Elastic.CommonSchema
 		[UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
 		[UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
 		internal void Serialize(Utf8JsonWriter writer) => JsonSerializer.Serialize(writer, this, SerializerOptions);
+
+		private static readonly JsonWriterOptions BufferWriterOptions = new() { Encoder = SerializerOptions.Encoder, Indented = false };
+
+		[ThreadStatic]
+		private static Utf8JsonWriter? _bufferWriter;
+
+		/// <summary>
+		/// Serialize this <see cref="EcsDocument"/> instance straight into <paramref name="buffer"/>. The bytes are those of
+		/// <see cref="SerializeToUtf8Bytes"/>, without the array and the copy, and the <see cref="Utf8JsonWriter"/> is reused per thread.
+		/// </summary>
+		[UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+		[UnconditionalSuppressMessage("AotAnalysis", "IL3050:RequiresDynamicCode", Justification = "We always provide a static JsonTypeInfoResolver")]
+		public void Serialize(IBufferWriter<byte> buffer)
+		{
+			if (buffer is null)
+				throw new ArgumentNullException(nameof(buffer));
+
+			var writer = _bufferWriter;
+			if (writer is null)
+				_bufferWriter = writer = new Utf8JsonWriter(buffer, BufferWriterOptions);
+			else
+				writer.Reset(buffer);
+
+			try
+			{
+				JsonSerializer.Serialize(writer, this, GetType(), SerializerOptions);
+				writer.Flush();
+			}
+			finally
+			{
+				// a thread static must not keep the buffer of the last request alive
+				writer.Reset(DiscardBuffer.Instance);
+			}
+		}
+
+		private sealed class DiscardBuffer : IBufferWriter<byte>
+		{
+			public static readonly DiscardBuffer Instance = new();
+			private readonly byte[] _scratch = new byte[256];
+
+			public void Advance(int count) { }
+			public Memory<byte> GetMemory(int sizeHint = 0) => _scratch;
+			public Span<byte> GetSpan(int sizeHint = 0) => _scratch;
+		}
 
 		/// <summary> Serialize this <see cref="EcsDocument"/> instance to a Stream asynchronously</summary>
 		[UnconditionalSuppressMessage("ReflectionAnalysis", "IL2026:RequiresUnreferencedCode", Justification = "We always provide a static JsonTypeInfoResolver")]

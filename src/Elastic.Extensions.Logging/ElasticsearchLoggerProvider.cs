@@ -42,13 +42,7 @@ namespace Elastic.Extensions.Logging
 		{
 			WriteToStreamAsync = static async (stream, logEvent, ctx) => await logEvent.SerializeAsync(stream, ctx).ConfigureAwait(false),
 #if NETSTANDARD2_1_OR_GREATER || NET8_0_OR_GREATER
-			WriteToArrayBuffer = static (arrayBufferWriter, logEvent) =>
-			{
-				var serialized = logEvent.SerializeToUtf8Bytes(); // TODO - Performance optimisation to avoid array allocation
-				var span = arrayBufferWriter.GetSpan(serialized.Length);
-				serialized.AsSpan().CopyTo(span);
-				arrayBufferWriter.Advance(serialized.Length);
-			}
+			WriteToArrayBuffer = static (arrayBufferWriter, logEvent) => logEvent.Serialize(arrayBufferWriter)
 #endif
 		};
 
