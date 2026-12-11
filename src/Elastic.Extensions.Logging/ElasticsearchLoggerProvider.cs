@@ -36,6 +36,16 @@ namespace Elastic.Extensions.Logging
 		private readonly IOptionsMonitor<ElasticsearchLoggerOptions> _options;
 		private readonly IDisposable? _optionsReloadToken;
 		private IExternalScopeProvider? _scopeProvider;
+
+		// The lifecycle: Running until Dispose, then Disposed for good. A reload builds its shipper without the lock and installs it
+		// under the lock, and only while Running: one that finishes after Dispose is retired instead of installed. Both a reload and
+		// Dispose hand the shipper they replace to Retire, which disposes it off the calling thread and remembers the work, so that
+		// Dispose does not return while a shipper is still exporting what it accepted.
+		private enum State { Running, Disposed }
+
+		private readonly object _gate = new();
+		private readonly HashSet<Task> _retiring = [];
+		private State _state = State.Running;
 		private Shipper _shipper;
 
 		private static readonly LogEventWriter LogEventWriterInstance = new()
@@ -77,8 +87,25 @@ namespace Elastic.Extensions.Logging
 		/// <inheritdoc cref="IDisposable.Dispose"/>
 		public void Dispose()
 		{
+			Shipper current;
+			lock (_gate)
+			{
+				if (_state == State.Disposed)
+					return;
+				_state = State.Disposed;
+				current = _shipper;
+			}
+
 			_optionsReloadToken?.Dispose();
-			_shipper.Dispose();
+			DisposeShipper(current);
+
+			Task[] pending;
+			lock (_gate)
+				pending = [.. _retiring];
+			try
+			{ Task.WaitAll(pending); }
+			catch (AggregateException)
+			{ /* each retirement reports its own failure */ }
 		}
 
 		/// <inheritdoc cref="ISupportExternalScope.SetScopeProvider"/>
@@ -117,22 +144,50 @@ namespace Elastic.Extensions.Logging
 
 		private void ReloadShipper(ElasticsearchLoggerOptions loggerOptions)
 		{
-			var newShipper = CreateShipper(loggerOptions);
-			var oldShipper = Interlocked.Exchange(ref _shipper, newShipper);
-			if (oldShipper != null)
+			lock (_gate)
 			{
-				// Disposing a channel waits for its export to finish, which takes seconds when the endpoint hangs. That must not
-				// hold up the thread that raised the options change.
-				_ = Task.Run(() =>
+				if (_state == State.Disposed)
+					return;
+			}
+
+			var newShipper = CreateShipper(loggerOptions);
+			Shipper replaced;
+			lock (_gate)
+			{
+				if (_state == State.Disposed)
+					replaced = newShipper; // Dispose won the race: nobody owns this shipper, retire it
+				else
 				{
-					try
-					{ oldShipper.Dispose(); }
-					catch (Exception e) when (e is not OutOfMemoryException)
-					{
-						// nobody is waiting for this: the old shipper is already out of use
-						System.Diagnostics.Debug.WriteLine($"Disposing the replaced Elasticsearch shipper failed: {e}");
-					}
-				});
+					replaced = _shipper;
+					_shipper = newShipper;
+				}
+			}
+
+			Retire(replaced);
+		}
+
+		// Disposing a channel waits for its export to finish, which takes seconds when the endpoint hangs. That must not hold up the
+		// thread that raised the options change.
+		private void Retire(Shipper shipper)
+		{
+			var retirement = Task.Run(() => DisposeShipper(shipper));
+			lock (_gate)
+				_retiring.Add(retirement);
+			_ = retirement.ContinueWith(done =>
+			{
+				lock (_gate)
+					_retiring.Remove(done);
+			}, TaskScheduler.Default);
+		}
+
+		private static void DisposeShipper(Shipper shipper)
+		{
+			try
+			{ shipper.Dispose(); }
+			catch (Exception e) when (e is not OutOfMemoryException)
+			{
+				// nobody is waiting for this: the shipper is already out of use
+				System.Diagnostics.Debug.WriteLine($"Disposing the Elasticsearch shipper failed: {e}");
 			}
 		}
 
