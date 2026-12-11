@@ -29,9 +29,8 @@ A channel can be created to push data to the `logs-dotnet-default` data stream.
 
 ```csharp
 var dataStream = new DataStreamName("logs", "dotnet");
-var options = EcsDataStreamChannel<EcsDocument>.CreateOptions(transport, dataStream);
-options.BufferOptions = new BufferOptions { };
-var channel = new EcsDataStreamChannel<EcsDocument>(options);
+var channel = new EcsDataStreamChannel<EcsDocument>(
+    EcsDataStreamChannel<EcsDocument>.CreateOptions(transport, dataStream));
 ```
 
 ::::{tip}
