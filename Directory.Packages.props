@@ -44,7 +44,7 @@
     <PackageVersion Include="NLog" Version="6.1.0" />
     <PackageVersion Include="NLog.Extensions.Logging" Version="6.1.1" />
     <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.1" />
-    <PackageVersion Include="Octokit" Version="7.1.0" />
+    <PackageVersion Include="Octokit" Version="14.0.0" />
     <PackageVersion Include="RazorLight" Version="2.3.0" />
     <PackageVersion Include="Runna.Fs" Version="0.2.1" />
     <PackageVersion Include="PolySharp" Version="1.15.0" />
