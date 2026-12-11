@@ -1,0 +1,19 @@
+name: License headers
+
+on: [pull_request]
+
+# nothing by default: each job asks for what it needs
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check the license headers
+        run: ./scripts/check-license-headers.sh

@@ -3,10 +3,10 @@
 // See the LICENSE file in the project root for more information
 
 using Elastic.Apm.Test.Common;
-using FluentAssertions;
+using AwesomeAssertions;
 using NLog;
 using NLog.Targets;
-using Xunit;
+using TUnit.Core;
 
 namespace Elastic.Apm.NLog.Tests
 {
@@ -34,7 +34,7 @@ namespace Elastic.Apm.NLog.Tests
 		/// Creates 1 simple transaction and span and makes sure that the log line created within the transaction and span have
 		/// the transaction, trace and span ids, and logs prior to and after the transaction do not have those.
 		/// </summary>
-		[Fact]
+		[Test]
 		public void NLogWithTransaction()
 		{
 			var target = new MemoryTarget();
@@ -73,7 +73,7 @@ namespace Elastic.Apm.NLog.Tests
 			target.Logs[3].Should().Be("|||PostTransaction");
 		}
 
-		[Fact]
+		[Test]
 		public void NLogWithServiceName()
 		{
 			var target = new MemoryTarget();

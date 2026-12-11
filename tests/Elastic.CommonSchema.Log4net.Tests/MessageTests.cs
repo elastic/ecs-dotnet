@@ -5,16 +5,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using log4net;
 using log4net.Core;
-using Xunit;
+using TUnit.Core;
+using GlobalContext = log4net.GlobalContext;
 
 namespace Elastic.CommonSchema.Log4net.Tests;
 
 public class MessageTests : LogTestsBase
 {
-	[Fact]
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesBaseFields() => TestLogger((log, getLogEvents) =>
 	{
 		log.Info("DummyText");
@@ -26,12 +27,12 @@ public class MessageTests : LogTestsBase
 
 		info.Should().NotBeNull();
 
-		info.Timestamp.Should().BeWithin(TimeSpan.FromSeconds(5));
+		info.Timestamp.Should().BeAfter(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero));
 		info.Ecs.Version.Should().Be(EcsDocument.Version);
 		info.Message.Should().Be("DummyText");
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesLogField() => TestLogger((log, getLogEvents) =>
 	{
 		log.Info("DummyText");
@@ -48,7 +49,7 @@ public class MessageTests : LogTestsBase
 		info.Log.OriginFunction.Should().NotBeNullOrEmpty();
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesEventField() => TestLogger((log, getLogEvents) =>
 	{
 		log.Info("DummyText");
@@ -59,11 +60,11 @@ public class MessageTests : LogTestsBase
 		var (_, info) = ToEcsEvents(logEvents).First();
 
 		info.Event.Should().NotBeNull();
-		info.Event.Created.Should().BeWithin(TimeSpan.FromSeconds(5));
+		info.Event.Created.Should().BeAfter(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero));
 		info.Event.Timezone.Should().Be(TimeZoneInfo.Local.StandardName);
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesProcessField() => TestLogger((log, getLogEvents) =>
 	{
 		var loggingEvent = new LoggingEvent(GetType(), log.Logger.Repository, log.Logger.Name, Level.Info, "DummyText", null);
@@ -81,7 +82,7 @@ public class MessageTests : LogTestsBase
 			info.Process.ThreadName.Should().Be(loggingEvent.ThreadName);
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesHostField() => TestLogger((log, getLogEvents) =>
 	{
 		var loggingEvent = new LoggingEvent(GetType(), log.Logger.Repository, log.Logger.Name, Level.Info, "DummyText", null);
@@ -98,7 +99,7 @@ public class MessageTests : LogTestsBase
 		info.Host.Hostname.Should().StartWithEquivalentOf(fqdn.Split('.', StringSplitOptions.None).First());
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithException_PopulatesErrorField() => TestLogger((log, getLogEvents) =>
 	{
 		var innerException = new ArgumentException("Wrong argument");
@@ -133,7 +134,7 @@ public class MessageTests : LogTestsBase
 		}
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithFormat_LabelsContainTemplateAndArgs() => TestLogger((log, getLogEvents) =>
 	{
 		log.InfoFormat("Log with {0}", "format");
@@ -150,7 +151,7 @@ public class MessageTests : LogTestsBase
 		info.Labels["0"].Should().Be("format");
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithFormat_LabelsContainTemplateAndTwoArgs() => TestLogger((log, getLogEvents) =>
 	{
 		log.InfoFormat("Log with {0} {1}", "healthy", "format");
@@ -168,7 +169,7 @@ public class MessageTests : LogTestsBase
 		info.Labels["1"].Should().Be("format");
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesMetadataAndLabelsFieldsWithoutLog4netProperties() => TestLogger((log, getLogEvents) =>
 	{
 		log.Info("DummyText");
@@ -192,7 +193,7 @@ public class MessageTests : LogTestsBase
 		}
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithGlobalContextProperty_PopulatesLabelsField() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "global-prop";
@@ -217,7 +218,7 @@ public class MessageTests : LogTestsBase
 		}
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithThreadContextStack_PopulatesLabelsField() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "thread-context-stack-prop";
@@ -235,7 +236,7 @@ public class MessageTests : LogTestsBase
 		info.Labels[property].Should().Be(propertyValue);
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithThreadContextProperty_PopulatesLabelsField() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "thread-context-prop";
@@ -260,7 +261,7 @@ public class MessageTests : LogTestsBase
 		}
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventInLogicalThreadContextStack_PopulatesLabelsField() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "logical-thread-context-stack-prop";
@@ -281,7 +282,7 @@ public class MessageTests : LogTestsBase
 		info.Labels[property].Should().Be(propertyValue);
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithLogicalThreadContextProperty_PopulatesLabelsAndMetadataFields() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "logical-thread-context-prop";
@@ -310,7 +311,7 @@ public class MessageTests : LogTestsBase
 		}
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventWithProperties_PopulatesLabelsField() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "additional-prop";
@@ -329,7 +330,7 @@ public class MessageTests : LogTestsBase
 		info.Labels[property].Should().Be(propertyValue);
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventsInMultipleThreadContextStacks_PopulatesLabelsFieldWithLatestValue() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "thread-context-stack-prop";
@@ -360,7 +361,7 @@ public class MessageTests : LogTestsBase
 		}
 	});
 
-	[Fact]
+	[Test]
 	public void ToEcs_EventsInLogicalThreadContextStacks_PopulatesLabelsFieldWithLatestValue() => TestLogger((log, getLogEvents) =>
 	{
 		const string property = "logical-thread-context-stack-prop";

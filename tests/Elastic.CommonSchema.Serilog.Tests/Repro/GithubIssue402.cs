@@ -1,15 +1,18 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System;
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog.Context;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests.Repro;
 
 public class GithubIssue402 : LogTestsBase
 {
-	public GithubIssue402(ITestOutputHelper output) : base(output) { }
+	public GithubIssue402() : base() { }
 
 	private void Setup<T>(string key, T value, Action<EcsDocument, T> assert) => TestLogger((logger, getLogEvents) =>
 	{
@@ -33,7 +36,7 @@ public class GithubIssue402 : LogTestsBase
 		//info.Metadata["ShipmentAmount"].Should().Be(2.3);
 	});
 
-	[Fact]
+	[Test]
 	public void CanAssignNestedAs() => Setup("client.as.number", 1, (info, v) =>
 	{
 		info.Client.Should().NotBeNull();
@@ -41,14 +44,14 @@ public class GithubIssue402 : LogTestsBase
 		info.Client!.As!.Number.Should().Be(v);
 	});
 
-	[Fact]
+	[Test]
 	public void CanAssignNestedNatIp() => Setup("client.nat.ip", "ip", (info, v) =>
 	{
 		info.Client.Should().NotBeNull();
 		info.Client!.NatIp.Should().Be(v);
 	});
 
-	[Fact]
+	[Test]
 	public void CanAssignDeeplyNestedThreatX509() => Setup("threat.indicator.x509.serial_number", "123", (info, v) =>
 	{
 		info.Threat.Should().NotBeNull();
@@ -56,7 +59,7 @@ public class GithubIssue402 : LogTestsBase
 		info.Threat!.IndicatorX509!.SerialNumber.Should().Be(v);
 		//info.Threat.IndicatorFile.Pe.Company
 	});
-	[Fact]
+	[Test]
 	public void CanAssignMultipleEntitiesDeep() => Setup("threat.indicator.file.pe.company", "comp", (info, v) =>
 	{
 		info.Threat.Should().NotBeNull();
@@ -65,7 +68,7 @@ public class GithubIssue402 : LogTestsBase
 		info.Threat.IndicatorFile!.Pe!.Company.Should().Be(v);
 	});
 
-	[Fact]
+	[Test]
 	public void CanAssignThreatIndicatorAs() => Setup("threat.indicator.as.number", 123, (info, v) =>
 	{
 		info.Threat.Should().NotBeNull();
@@ -73,7 +76,9 @@ public class GithubIssue402 : LogTestsBase
 		info.Threat!.IndicatorAs!.Number.Should().Be(v);
 	});
 
-	[Fact(Skip = "self referential process parent not (yet) supported")]
+	[Test]
+
+	[Skip("self referential process parent not (yet) supported")]
 	public void CanAssignProcesssParent() => Setup("process.parent.executable", "bin", (info, v) =>
 	{
 		info.Process.Should().NotBeNull();

@@ -1,4 +1,8 @@
-﻿using Elastic.Channels;
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
+using Elastic.Channels;
 using Elastic.CommonSchema;
 using Elastic.CommonSchema.Serialization;
 using Elastic.Elasticsearch.Ephemeral;
@@ -18,7 +22,7 @@ var ctxs = new CancellationTokenSource();
 var parallelOpts = new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount, CancellationToken = ctxs.Token };
 const int numDocs = 1_000_000;
 var bufferOptions = new BufferOptions { };
-var config = new EphemeralClusterConfiguration("9.0.0");
+var config = new EphemeralClusterConfiguration("9.6.1");
 using var cluster = new EphemeralCluster(config);
 using var channel = SetupElasticsearchChannel();
 
@@ -114,12 +118,9 @@ async Task PushToChannel(EcsDataStreamChannel<EcsDocument> c)
 EcsDataStreamChannel<EcsDocument> SetupElasticsearchChannel()
 {
 	var transportConfiguration = new TransportConfiguration(new Uri("http://localhost:9200"));
-	var c = new EcsDataStreamChannel<EcsDocument>(
-		new DataStreamChannelOptions<EcsDocument>(new DistributedTransport(transportConfiguration))
-		{
-			BufferOptions = bufferOptions,
-			SerializerContext = EcsJsonContext.Default
-		});
-
-	return c;
+	var options = new EcsDataStreamChannelOptions<EcsDocument>(new DistributedTransport(transportConfiguration), new DataStreamName("logs", "dotnet"))
+	{
+		BufferOptions = bufferOptions
+	};
+	return new EcsDataStreamChannel<EcsDocument>(options);
 }

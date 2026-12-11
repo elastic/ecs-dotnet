@@ -2,15 +2,15 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests
 {
 	public class Deserializes
 	{
 
-		[Fact]
+		[Test]
 		public void DeserializeEmptyObject()
 		{
 			var serialized = @$"{{}}";
@@ -18,7 +18,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializeNullTimestamp()
 		{
 			var serialized = @$"{{ ""timestamp"": null }}";
@@ -26,7 +26,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesNullAgent()
 		{
 			var serialized = @$"{{ ""agent"": null }}";
@@ -34,7 +34,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesAgentWithUnknownKeys()
 		{
 			var serialized = @$"{{ ""agent"": {{ ""unknown"": ""value"" }} }}";
@@ -43,7 +43,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Agent.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesAgentWithUnknownArray()
 		{
 			var serialized = @$"{{ ""agent"": {{ ""unknown"": [""value""] }} }}";
@@ -52,7 +52,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Agent.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesWithUnknownKeys()
 		{
 			var serialized = @$"{{ ""unknown"": ""value"" }}";
@@ -60,7 +60,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesWithUnknownObject()
 		{
 			var serialized = @$"{{ ""unknown"": {{ ""prop"": ""value"" }} }}";
@@ -68,7 +68,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesWithUnknownObjectBeforeAgent()
 		{
 			var serialized = @$"{{ ""unknown"": {{ ""prop"": ""value"" }}, ""agent"" : {{}} }}";
@@ -77,7 +77,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Agent.Should().NotBeNull();
 		}
 
-		[Fact]
+		[Test]
 		public void DeserializesWithUnknownObjectAfterAgent()
 		{
 			var serialized = @$"{{ ""agent"" : {{}}, ""unknown"": {{ ""prop"": ""value"" }} }}";

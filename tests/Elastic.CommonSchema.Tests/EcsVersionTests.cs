@@ -2,24 +2,20 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using System;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests
 {
 	public class EcsVersionTests
 	{
-		public EcsVersionTests(ITestOutputHelper output) => _output = output;
-
-		private readonly ITestOutputHelper _output;
-
-		[Fact] public void EcsVersionCanBeOverriden()
+		[Test] public void EcsVersionCanBeOverriden()
 		{
 			var b = new EcsDocument { Ecs = new Ecs { Version = "x"} };
 
 			var serialized = b.Serialize();
-			_output.WriteLine(serialized);
+			Console.WriteLine(serialized);
 			serialized.Should().NotBeNullOrWhiteSpace();
 			serialized.Should().Be(@$"{{""ecs.version"":""x""}}");
 
@@ -28,7 +24,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Ecs.Version.Should().Be("x");
 		}
 
-		[Fact] public void DeserializesFromNestedLevel()
+		[Test] public void DeserializesFromNestedLevel()
 		{
 			var json = "{\"ecs\": { \"version\":\"1.2.9\"} }";
 
@@ -36,7 +32,7 @@ namespace Elastic.CommonSchema.Tests
 			deserialized.Ecs.Should().NotBeNull();
 			deserialized.Ecs.Version.Should().Be("1.2.9");
 		}
-		[Fact] public void DeserializesFromBoth()
+		[Test] public void DeserializesFromBoth()
 		{
 			var json = "{\"ecs.version\": \"1.2.8\", \"ecs\": { \"version\":\"1.2.9\"} }";
 

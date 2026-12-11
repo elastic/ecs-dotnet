@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 module Paths
 
 open System
@@ -5,8 +9,8 @@ open System.IO
 
 let ToolName = "ecs-dotnet"
 let Repository = sprintf "elastic/%s" ToolName
-let MainTFM = "netstandard2.0"
-let Netstandard21TFM = "netstandard2.1"
+let MainTFM = "net8.0"
+let FallbackTFM = "net10.0"
 let SignKey = "069ca2728db333c1"
 
 let ValidateAssemblyName = false

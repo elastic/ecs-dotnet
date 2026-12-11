@@ -3,11 +3,10 @@
 // See the LICENSE file in the project root for more information
 
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Extensions.Logging;
 using Serilog;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace Elastic.CommonSchema.Serilog.Tests.ExtensionsLogging;
@@ -20,9 +19,11 @@ public static partial class GeneratedLogs
 
 public class SerilogWithExtensionsLoggerGenerated : LogTestsBase
 {
-	public SerilogWithExtensionsLoggerGenerated(ITestOutputHelper output) : base(output) { }
+	public SerilogWithExtensionsLoggerGenerated() : base() { }
 
-	[Fact(Skip = "Need to update solution to net8.0 and use LogProperties attribute on generated log messages to preserve object")]
+	[Test]
+
+	[Skip("Need to update solution to net8.0 and use LogProperties attribute on generated log messages to preserve object")]
 	public void CanSpecifyEventInGeneratedLogger() => TestLogger((serilogLogger, getLogEvents) =>
 	{
 		ILoggerFactory loggerFactory = new LoggerFactory();
@@ -43,7 +44,7 @@ public class SerilogWithExtensionsLoggerGenerated : LogTestsBase
 		info.Labels.Should().HaveCount(1).And.NotContainKey("event");
 	});
 
-	[Fact]
+	[Test]
 	public void CanSpecifyEventInLogger() => TestLogger((serilogLogger, getLogEvents) =>
 	{
 		ILoggerFactory loggerFactory = new LoggerFactory();

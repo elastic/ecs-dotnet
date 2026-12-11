@@ -10,13 +10,13 @@ namespace Elastic.Extensions.Logging
 	/// <inheritdoc cref="IChannelSetup"/>
 	public class ChannelSetup : IChannelSetup
 	{
-		private readonly Action<ElasticsearchChannelOptionsBase<LogEvent>> _configureChannel;
+		private readonly Action<IngestChannelOptionsBase<LogEvent>> _configureChannel;
 
 		/// <inheritdoc cref="IChannelSetup"/>
-		public ChannelSetup(Action<ElasticsearchChannelOptionsBase<LogEvent>> configureChannel) => _configureChannel = configureChannel;
+		public ChannelSetup(Action<IngestChannelOptionsBase<LogEvent>> configureChannel) => _configureChannel = configureChannel;
 
 		/// <inheritdoc cref="IChannelSetup"/>
-		public void ConfigureChannel(ElasticsearchChannelOptionsBase<LogEvent> channelOptions) =>
+		public void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions) =>
 			_configureChannel(channelOptions);
 	}
 }

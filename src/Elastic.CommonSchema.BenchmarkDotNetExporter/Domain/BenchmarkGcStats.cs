@@ -13,7 +13,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 	public class BenchmarkGcStats
 	{
 		/// <summary></summary>
-		public BenchmarkGcStats() {}
+		public BenchmarkGcStats() { }
 		/// <summary></summary>
 		public BenchmarkGcStats(GcStats statistics, BenchmarkCase benchmarkCase)
 		{

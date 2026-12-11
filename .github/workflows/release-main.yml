@@ -4,11 +4,8 @@ on:
   push:
     branches: [ "main" ]
 
-permissions:
-  contents: read
-
-env:
-  DOTNET_VERSION: '6.0.400'
+# nothing by default: the job asks for what it needs
+permissions: {}
 
 jobs:
   release:
@@ -21,17 +18,25 @@ jobs:
       packages: write
     steps:
     - uses: actions/checkout@v7
-    - name: Bootstrap Action Workspace
-      uses: ./.github/workflows/bootstrap
+      with:
+        fetch-depth: 0 # MinVer reads the tags
+        persist-credentials: false
+
+    - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      with:
+        install_args: dotnet
+        cache: false # this job builds what it pushes: no cache written by a pull request may reach a package
+      env:
+        MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
       
     - name: Generate local nuget packages
-      run: ./build.sh generatepackages -s true
+      run: ./build.sh generate-packages -s
 
     - name: Validate *.npkg files that were created
-      run: ./build.sh validatepackages -s true
+      run: ./build.sh validate-packages -s
 
     - name: Inspect public API change
-      run: ./build.sh generateapichanges -s true
+      run: ./build.sh generate-api-changes -s
 
     - name: generate build provenance
       uses: actions/attest-build-provenance@v4

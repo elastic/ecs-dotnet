@@ -13,7 +13,8 @@ public class SnakeCaseJsonNamingPolicy : JsonNamingPolicy
 	/// Turn string into snake_case
 	public static string ToSnakeCase(string s)
 	{
-		if (string.IsNullOrEmpty(s)) return s;
+		if (string.IsNullOrEmpty(s))
+			return s;
 
 		var sb = new StringBuilder();
 		for (var i = 0; i < s.Length; i++)

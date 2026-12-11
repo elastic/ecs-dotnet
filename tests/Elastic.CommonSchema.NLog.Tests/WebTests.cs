@@ -4,24 +4,23 @@
 
 using System;
 using System.Reflection;
-using FluentAssertions;
+using AwesomeAssertions;
 using NLog;
 using NLog.Config;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.NLog.Tests
 {
 	public class WebTests : LogTestsBase
 	{
-		public WebTests(ITestOutputHelper output) : base(output) { }
+		public WebTests() : base() { }
 
 		private void TestLayout(bool withNLogWeb, Action<EcsLayout> setup, Action<EcsLayout> act)
 		{
 			if (withNLogWeb)
 			{
 				var nlogWebAssemblyName = new AssemblyName("NLog.Web.AspNetCore");
-				var nlogWebAssembly = Assembly.Load(nlogWebAssemblyName);
+				var nlogWebAssembly = System.Reflection.Assembly.Load(nlogWebAssemblyName);
 #pragma warning disable CS0618 // Type or member is obsolete
 				ConfigurationItemFactory.Default.RegisterItemsFromAssembly(nlogWebAssembly);
 #pragma warning restore CS0618 // Type or member is obsolete
@@ -30,18 +29,20 @@ namespace Elastic.CommonSchema.NLog.Tests
 			TestLoggerAndLayout(setup, (layout, logger, events) => act(layout));
 		}
 
-		[Theory]
-		[InlineData(false)]
-		[InlineData(true)]
+		[Test]
+		[Arguments(false)]
+		[Arguments(true)]
 		public void IncludeAspNetPropertiesIsTrueByDefault(bool withNLogWeb) =>
 			TestLayout(withNLogWeb, null, layout =>
 			{
 				layout.IncludeAspNetProperties.Should().BeTrue();
 			});
 
-		[Theory(Skip = "Flakey On CI")]
-		[InlineData(false)]
-		[InlineData(true)]
+		[Test]
+
+		[Skip("Flakey On CI")]
+		[Arguments(false)]
+		[Arguments(true)]
 		public void CanIncludeAspNetPropertiesRequiresNLogWebAspNet(bool withNLogWeb) =>
 			TestLayout(withNLogWeb, null, layout =>
 			{
@@ -57,9 +58,9 @@ namespace Elastic.CommonSchema.NLog.Tests
 				}
 			});
 
-		[Theory]
-		[InlineData(false)]
-		[InlineData(true)]
+		[Test]
+		[Arguments(false)]
+		[Arguments(true)]
 		public void CannotIncludeAspNetPropertiesWhenDisabled(bool withNLogWeb) =>
 			TestLayout(withNLogWeb,
 				layout =>

@@ -1,0 +1,109 @@
+assembly Elastic.CommonSchema.NLog
+using Elastic.CommonSchema: EcsDocument
+using NLog: LogEventInfo
+using NLog.Config: ArrayParameterAttribute, ThreadAgnosticAttribute
+using NLog.Layouts: Layout, LayoutAttribute
+using NLog.Targets: TargetPropertyWithContext
+using System: Action<,>, ObsoleteAttribute, Type
+using System.Collections.Generic: IList<>, ISet<>
+using System.Runtime.Serialization: DataMemberAttribute
+using System.Text: StringBuilder
+using System.Text.Json: JsonSerializerOptions
+using System.Text.Json.Serialization: JsonConverterAttribute, JsonPropertyNameAttribute, JsonSerializableAttribute, JsonSerializerContext, JsonSourceGenerationOptionsAttribute
+using System.Text.Json.Serialization.Metadata: JsonTypeInfo, JsonTypeInfo<>
+using interface System.Text.Json.Serialization.Metadata: IJsonTypeInfoResolver
+
+namespace Elastic.CommonSchema.NLog
+  [ThreadAgnostic]
+  [Layout("EcsLayout")]
+  class EcsLayout : Layout
+    EcsLayout()
+    const string Name = "EcsLayout"
+    Layout AgentId { get; set; }
+    Layout AgentName { get; set; }
+    Layout AgentType { get; set; }
+    Layout AgentVersion { get; set; }
+    Layout ApmServiceName { get; set; }
+    Layout ApmServiceNodeName { get; set; }
+    Layout ApmServiceVersion { get; set; }
+    Layout ApmSpanId { get; set; }
+    Layout ApmTraceId { get; set; }
+    Layout ApmTransactionId { get; set; }
+    Layout DisableThreadAgnostic { get; }
+    Action<EcsDocument, LogEventInfo> EnrichAction { get; set; }
+    Layout EventAction { get; set; }
+    Layout EventCategory { get; set; }
+    Layout EventCode { get; set; }
+    Layout EventDurationMs { get; set; }
+    Layout EventId { get; set; }
+    Layout EventKind { get; set; }
+    Layout EventSeverity { get; set; }
+    ISet<string> ExcludeProperties { get; set; }
+    Layout HostId { get; set; }
+    Layout HostIp { get; set; }
+    Layout HostName { get; set; }
+    Layout HttpRequestId { get; set; }
+    Layout HttpRequestMethod { get; set; }
+    Layout HttpRequestReferrer { get; set; }
+    Layout HttpResponseStatusCode { get; set; }
+    [Obsolete("Replaced by IncludeEventProperties")]
+    bool IncludeAllProperties { get; set; }
+    bool IncludeAspNetProperties { get; set; }
+    bool IncludeEventProperties { get; set; }
+    [Obsolete("Replaced by IncludeScopeProperties")]
+    bool IncludeMdlc { get; set; }
+    bool IncludeScopeProperties { get; set; }
+    [ArrayParameter(typeof(NLog.Targets.TargetPropertyWithContext), "label")]
+    IList<TargetPropertyWithContext> Labels { get; }
+    Layout LogOriginCallSiteFile { get; set; }
+    Layout LogOriginCallSiteLine { get; set; }
+    Layout LogOriginCallSiteMethod { get; set; }
+    Layout MessageTemplate { get; set; }
+    [ArrayParameter(typeof(NLog.Targets.TargetPropertyWithContext), "metadata")]
+    IList<TargetPropertyWithContext> Metadata { get; }
+    Layout ProcessExecutable { get; set; }
+    Layout ProcessId { get; set; }
+    Layout ProcessName { get; set; }
+    Layout ProcessThreadId { get; set; }
+    Layout ProcessThreadName { get; set; }
+    Layout ProcessTitle { get; set; }
+    Layout RequestBodyBytes { get; set; }
+    Layout ServerAddress { get; set; }
+    Layout ServerDomain { get; set; }
+    Layout ServerIp { get; set; }
+    Layout ServerUser { get; set; }
+    Layout ServiceEnvironment { get; set; }
+    [ArrayParameter(typeof(NLog.Targets.TargetPropertyWithContext), "tag")]
+    IList<TargetPropertyWithContext> Tags { get; }
+    Layout UrlDomain { get; set; }
+    Layout UrlPath { get; set; }
+    Layout UrlPort { get; set; }
+    Layout UrlQuery { get; set; }
+    Layout UrlScheme { get; set; }
+    Layout UrlUserName { get; set; }
+    bool CanIncludeAspNetProperties()
+    protected virtual void EnrichEvent(LogEventInfo logEvent, ref EcsDocument ecsEvent)
+    protected override string GetFormattedMessage(LogEventInfo logEvent)
+    protected override void InitializeLayout()
+    NLogEcsDocument RenderEcsDocument(LogEventInfo logEvent)
+    protected override void RenderFormattedMessage(LogEventInfo logEvent, StringBuilder target)
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.EcsDocumentJsonConverterFactory))]
+  class NLogEcsDocument : EcsDocument
+    NLogEcsDocument()
+    [DataMember(Name = "MessageTemplate")]
+    [JsonPropertyName("MessageTemplate")]
+    string MessageTemplate { get; set; }
+    protected override bool ReceiveProperty(string propertyName, object value)
+    protected override bool TryRead(string propertyName, out Type type)
+    protected override void WriteAdditionalProperties(Action<string, object> write)
+
+  [JsonSerializable(typeof(Elastic.CommonSchema.NLog.NLogEcsDocument))]
+  [JsonSourceGenerationOptions(DefaultIgnoreCondition = (JsonIgnoreCondition)3)]
+  class NLogEcsJsonContext : JsonSerializerContext, IJsonTypeInfoResolver
+    NLogEcsJsonContext()
+    NLogEcsJsonContext(JsonSerializerOptions options)
+    static NLogEcsJsonContext Default { get; }
+    protected override JsonSerializerOptions? GeneratedSerializerOptions { get; }
+    JsonTypeInfo<NLogEcsDocument> NLogEcsDocument { get; }
+    override JsonTypeInfo? GetTypeInfo(Type type)

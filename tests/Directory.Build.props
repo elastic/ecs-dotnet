@@ -1,29 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- TUnit on Microsoft.Testing.Platform (test projects are executables), CsCheck and AwesomeAssertions. Versions come from
+     Directory.Packages.props. -->
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"/>
   <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(ProjectName), '^(.*)Tests$'))">
-    <RunSettingsFilePath>$(MSBuildThisFileDirectory)\.runsettings</RunSettingsFilePath>
-    <IsTestProject>True</IsTestProject>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
     <DebugSymbols>embedded</DebugSymbols>
 
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>..\..\build\keys\keypair.snk</AssemblyOriginatorKeyFile>
-    <NoWarn>xUnit1041</NoWarn>
   </PropertyGroup>
   <ItemGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(ProjectName), '^(.*)Tests$'))">
-
-    <PackageReference Include="Nullean.VsTest.Pretty.TestLogger" Version="0.10.0" PrivateAssets="All" />
-
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
-    <PackageReference Include="FluentAssertions" Version="7.2.0" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="GitHubActionsTestLogger" Version="3.0.1">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="GitHubActionsTestLogger" />
+    <!-- Tests share static state (environment variables, NLog and Serilog globals), as they did under xunit's one thread per class:
+         run them one after the other until each is known to be safe in parallel. -->
+    <Compile Include="$(MSBuildThisFileDirectory)SerialExecution.cs" Link="SerialExecution.cs" />
   </ItemGroup>
 </Project>

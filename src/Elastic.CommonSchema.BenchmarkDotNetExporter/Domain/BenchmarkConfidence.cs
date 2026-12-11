@@ -12,7 +12,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 	public class BenchmarkConfidence
 	{
 		/// <summary></summary>
-		public BenchmarkConfidence() {}
+		public BenchmarkConfidence() { }
 		/// <summary></summary>
 		public BenchmarkConfidence(ConfidenceInterval interval)
 		{

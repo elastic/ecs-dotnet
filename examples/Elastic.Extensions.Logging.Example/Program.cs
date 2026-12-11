@@ -1,4 +1,8 @@
-﻿using System;
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
+using System;
 using System.Threading.Tasks;
 using Elastic.Channels;
 using Elastic.Elasticsearch.Ephemeral;
@@ -59,7 +63,7 @@ namespace Elastic.Extensions.Logging.Example
 
 		public static async Task Main(string[] args)
 		{
-			using var cluster = new EphemeralCluster("9.0.0");
+			using var cluster = new EphemeralCluster("9.6.1");
 			var client = CreateClient(cluster);
 			if (!(await client.RootNodeInfoAsync()).IsValid)
 				cluster.Start(TimeSpan.FromMinutes(1));

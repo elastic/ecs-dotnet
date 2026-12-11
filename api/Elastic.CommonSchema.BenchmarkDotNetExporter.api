@@ -1,0 +1,429 @@
+assembly Elastic.CommonSchema.BenchmarkDotNetExporter
+using struct BenchmarkDotNet.Engines: GcStats
+using BenchmarkDotNet.Exporters: ExporterBase
+using BenchmarkDotNet.Loggers: ILogger
+using BenchmarkDotNet.Mathematics: PercentileValues, Statistics
+using BenchmarkDotNet.Reports: Summary
+using BenchmarkDotNet.Running: BenchmarkCase
+using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
+using Elastic.CommonSchema: Agent, EcsDocument, Event, Host
+using Elastic.Ingest.Elasticsearch: IngestChannelOptions<>
+using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
+using Elastic.Transport: TransportConfiguration
+using struct Perfolizer.Mathematics.Common: ConfidenceInterval, ConfidenceLevel
+using System: Action<,>, Action<>, Func<,>, Type, Uri
+using System.Collections.Generic: IEnumerable<>
+using System.Runtime.Serialization: DataMemberAttribute
+using System.Text.Json.Serialization: JsonConstructorAttribute, JsonConverterAttribute, JsonIgnoreAttribute, JsonIncludeAttribute, JsonPropertyNameAttribute
+
+namespace Elastic.CommonSchema.BenchmarkDotNetExporter
+  class ElasticsearchBenchmarkExporter : ExporterBase
+    ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions options, Func<ElasticsearchBenchmarkExporterOptions, TransportConfiguration> configure)
+    ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions options)
+    ElasticsearchBenchmarkExporter(string cloudId, string apiKey)
+    protected override string FileExtension { get; }
+    protected override string FileNameSuffix { get; }
+    override void ExportToLog(Summary summary, ILogger logger)
+
+  class ElasticsearchBenchmarkExporterOptions
+    ElasticsearchBenchmarkExporterOptions(string commaSeparatedListOfUrls)
+    ElasticsearchBenchmarkExporterOptions(params Uri[] nodes)
+    string ApiKey { get; set; }
+    BootstrapMethod BootstrapMethod { get; set; }
+    Action<IChannelDiagnosticsListener> ChannelDiagnosticsCallback { get; set; }
+    Action<IngestChannelOptions<BenchmarkDocument>> ChannelOptionsCallback { get; set; }
+    string CloudId { get; set; }
+    string DataStreamNamespace { get; set; }
+    bool EnableDebugMode { get; set; }
+    string GitBranch { get; set; }
+    string GitCommitMessage { get; set; }
+    string GitCommitSha { get; set; }
+    string GitRepositoryIdentifier { get; set; }
+    Uri[] Nodes { get; }
+    string Password { get; set; }
+    bool UseSniffingNodePool { get; set; }
+    string Username { get; set; }
+
+namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
+  class BenchmarkAgent : Agent
+    BenchmarkAgent()
+    BenchmarkGit Git { get; set; }
+    BenchmarkLanguage Language { get; set; }
+
+  class BenchmarkConfidence
+    BenchmarkConfidence()
+    BenchmarkConfidence(ConfidenceInterval interval)
+    [DataMember(Name = "level")]
+    [JsonPropertyName("level")]
+    ConfidenceLevel Level { get; set; }
+    [DataMember(Name = "lower")]
+    [JsonPropertyName("lower")]
+    double Lower { get; set; }
+    [DataMember(Name = "margin")]
+    [JsonPropertyName("margin")]
+    double Margin { get; set; }
+
+  class BenchmarkData
+    [JsonConstructor]
+    BenchmarkData()
+    BenchmarkData(Statistics statistics, bool success)
+    [DataMember(Name = "all_outliers")]
+    [JsonInclude]
+    [JsonPropertyName("all_outliers")]
+    double[] AllOutliers { get; }
+    [DataMember(Name = "confidence_interval")]
+    [JsonInclude]
+    [JsonPropertyName("confidence_interval")]
+    BenchmarkConfidence ConfidenceInterval { get; }
+    [DataMember(Name = "interquartile_range")]
+    [JsonInclude]
+    [JsonPropertyName("interquartile_range")]
+    double InterquartileRange { get; }
+    [DataMember(Name = "kurtosis")]
+    [JsonInclude]
+    [JsonPropertyName("kurtosis")]
+    double Kurtosis { get; }
+    [DataMember(Name = "lower_fence")]
+    [JsonInclude]
+    [JsonPropertyName("lower_fence")]
+    double LowerFence { get; }
+    [DataMember(Name = "lower_outliers")]
+    [JsonInclude]
+    [JsonPropertyName("lower_outliers")]
+    double[] LowerOutliers { get; }
+    [DataMember(Name = "max")]
+    [JsonInclude]
+    [JsonPropertyName("max")]
+    double Max { get; }
+    [DataMember(Name = "mean")]
+    [JsonInclude]
+    [JsonPropertyName("mean")]
+    double Mean { get; }
+    [DataMember(Name = "median")]
+    [JsonInclude]
+    [JsonPropertyName("median")]
+    double Median { get; }
+    [DataMember(Name = "memory")]
+    [JsonInclude]
+    [JsonPropertyName("memory")]
+    BenchmarkGcStats Memory { get; }
+    [DataMember(Name = "min")]
+    [JsonInclude]
+    [JsonPropertyName("min")]
+    double Min { get; }
+    [DataMember(Name = "n")]
+    [JsonInclude]
+    [JsonPropertyName("n")]
+    int N { get; }
+    [DataMember(Name = "percentiles")]
+    [JsonInclude]
+    [JsonPropertyName("percentiles")]
+    Percentiles Percentiles { get; }
+    [DataMember(Name = "q1")]
+    [JsonInclude]
+    [JsonPropertyName("q1")]
+    double Q1 { get; }
+    [DataMember(Name = "q3")]
+    [JsonInclude]
+    [JsonPropertyName("q3")]
+    double Q3 { get; }
+    [DataMember(Name = "skewness")]
+    [JsonInclude]
+    [JsonPropertyName("skewness")]
+    double Skewness { get; }
+    [DataMember(Name = "standard_deviation")]
+    [JsonInclude]
+    [JsonPropertyName("standard_deviation")]
+    double StandardDeviation { get; }
+    [DataMember(Name = "standard_error")]
+    [JsonInclude]
+    [JsonPropertyName("standard_error")]
+    double StandardError { get; }
+    [DataMember(Name = "success")]
+    [JsonIgnore(Condition = (JsonIgnoreCondition)0)]
+    [JsonInclude]
+    [JsonPropertyName("success")]
+    bool Success { get; }
+    [DataMember(Name = "upper_fence")]
+    [JsonInclude]
+    [JsonPropertyName("upper_fence")]
+    double UpperFence { get; }
+    [DataMember(Name = "upper_outliers")]
+    [JsonInclude]
+    [JsonPropertyName("upper_outliers")]
+    double[] UpperOutliers { get; }
+    [DataMember(Name = "variance")]
+    [JsonInclude]
+    [JsonPropertyName("variance")]
+    double Variance { get; }
+
+  [JsonConverter(typeof(Elastic.CommonSchema.Serialization.EcsDocumentJsonConverterFactory))]
+  class BenchmarkDocument : EcsDocument
+    BenchmarkDocument()
+    [DataMember(Name = "benchmark")]
+    [JsonPropertyName("benchmark")]
+    BenchmarkData Benchmark { get; set; }
+    protected override bool ReceiveProperty(string propertyName, object value)
+    protected override bool TryRead(string propertyName, out Type type)
+    protected override void WriteAdditionalProperties(Action<string, object> write)
+
+  class BenchmarkEvent : Event
+    BenchmarkEvent()
+    [DataMember(Name = "description")]
+    [JsonPropertyName("description")]
+    string Description { get; set; }
+    [DataMember(Name = "job_config")]
+    [JsonPropertyName("job_config")]
+    BenchmarkJobConfig JobConfig { get; set; }
+    [DataMember(Name = "measurement_stages")]
+    [JsonPropertyName("measurement_stages")]
+    IEnumerable<BenchmarkMeasurementStage> MeasurementStages { get; set; }
+    [DataMember(Name = "method")]
+    [JsonPropertyName("method")]
+    string Method { get; set; }
+    [DataMember(Name = "parameters")]
+    [JsonPropertyName("parameters")]
+    string Parameters { get; set; }
+    [DataMember(Name = "repetitions")]
+    [JsonPropertyName("repetitions")]
+    BenchmarkSimplifiedWorkloadCounts Repetitions { get; set; }
+
+  class BenchmarkGcInfo
+    BenchmarkGcInfo()
+    [DataMember(Name = "allow_very_large_objects")]
+    [JsonPropertyName("allow_very_large_objects")]
+    bool AllowVeryLargeObjects { get; set; }
+    [DataMember(Name = "concurrent")]
+    [JsonPropertyName("concurrent")]
+    bool Concurrent { get; set; }
+    [DataMember(Name = "cpu_groups")]
+    [JsonPropertyName("cpu_groups")]
+    bool CpuGroups { get; set; }
+    [DataMember(Name = "force")]
+    [JsonPropertyName("force")]
+    bool Force { get; set; }
+    [DataMember(Name = "heap_affinitize")]
+    [JsonPropertyName("heap_affinitize")]
+    int HeapAffinitizeMask { get; set; }
+    [DataMember(Name = "heap_count")]
+    [JsonPropertyName("heap_count")]
+    int HeapCount { get; set; }
+    [DataMember(Name = "no_affinitize")]
+    [JsonPropertyName("no_affinitize")]
+    bool NoAffinitize { get; set; }
+    [DataMember(Name = "retain_vm")]
+    [JsonPropertyName("retain_vm")]
+    bool RetainVm { get; set; }
+    [DataMember(Name = "server")]
+    [JsonPropertyName("server")]
+    bool Server { get; set; }
+
+  class BenchmarkGcStats
+    BenchmarkGcStats()
+    BenchmarkGcStats(GcStats statistics, BenchmarkCase benchmarkCase)
+    [DataMember(Name = "bytes_allocated_per_operation")]
+    [JsonPropertyName("bytes_allocated_per_operation")]
+    long? BytesAllocatedPerOperation { get; set; }
+    [DataMember(Name = "gen0_collections")]
+    [JsonPropertyName("gen0_collections")]
+    int Gen0Collections { get; set; }
+    [DataMember(Name = "gen1_collections")]
+    [JsonPropertyName("gen1_collections")]
+    int Gen1Collections { get; set; }
+    [DataMember(Name = "gen2_collections")]
+    [JsonPropertyName("gen2_collections")]
+    int Gen2Collections { get; set; }
+    [DataMember(Name = "total_operations")]
+    [JsonPropertyName("total_operations")]
+    long TotalOperations { get; set; }
+
+  class BenchmarkGit
+    BenchmarkGit()
+    [DataMember(Name = "branch")]
+    [JsonPropertyName("branch")]
+    string BranchName { get; set; }
+    [DataMember(Name = "commit_message")]
+    [JsonPropertyName("commit_message")]
+    string CommitMessage { get; set; }
+    [DataMember(Name = "repository")]
+    [JsonPropertyName("repository")]
+    string Repository { get; set; }
+    [DataMember(Name = "sha")]
+    [JsonPropertyName("sha")]
+    string Sha { get; set; }
+
+  class BenchmarkHost : Host
+    BenchmarkHost()
+    [DataMember(Name = "chronometer_frequency_hertz")]
+    [JsonPropertyName("chronometer_frequency_hertz")]
+    double ChronometerFrequencyHertz { get; set; }
+    [DataMember(Name = "hardware_timer_kind")]
+    [JsonPropertyName("hardware_timer_kind")]
+    string HardwareTimerKind { get; set; }
+    [DataMember(Name = "has_attached_debugger")]
+    [JsonPropertyName("has_attached_debugger")]
+    bool HasAttachedDebugger { get; set; }
+    [DataMember(Name = "in_docker")]
+    [JsonPropertyName("in_docker")]
+    bool InDocker { get; set; }
+    [DataMember(Name = "logical_core_count")]
+    [JsonPropertyName("logical_core_count")]
+    int? LogicalCoreCount { get; set; }
+    [DataMember(Name = "physical_core_count")]
+    [JsonPropertyName("physical_core_count")]
+    int? PhysicalCoreCount { get; set; }
+    [DataMember(Name = "physical_processor_count")]
+    [JsonPropertyName("physical_processor_count")]
+    int? PhysicalProcessorCount { get; set; }
+    [DataMember(Name = "processor_name")]
+    [JsonPropertyName("processor_name")]
+    string ProcessorName { get; set; }
+    [DataMember(Name = "vm_hypervisor")]
+    [JsonPropertyName("vm_hypervisor")]
+    string VirtualMachineHypervisor { get; set; }
+
+  class BenchmarkJobConfig
+    BenchmarkJobConfig()
+    [DataMember(Name = "gc")]
+    [JsonPropertyName("gc")]
+    BenchmarkGcInfo Gc { get; set; }
+    [DataMember(Name = "id")]
+    [JsonPropertyName("id")]
+    string Id { get; set; }
+    [DataMember(Name = "jit")]
+    [JsonPropertyName("jit")]
+    string Jit { get; set; }
+    [DataMember(Name = "launch")]
+    [JsonPropertyName("launch")]
+    BenchmarkLaunchInformation Launch { get; set; }
+    [DataMember(Name = "platform")]
+    [JsonPropertyName("platform")]
+    string Platform { get; set; }
+    [DataMember(Name = "runtime")]
+    [JsonPropertyName("runtime")]
+    string RunTime { get; set; }
+
+  class BenchmarkLanguage
+    BenchmarkLanguage()
+    [DataMember(Name = "benchmarkdotnet_caption")]
+    [JsonPropertyName("benchmarkdotnet_caption")]
+    string BenchmarkDotNetCaption { get; set; }
+    [DataMember(Name = "benchmarkdotnet_version")]
+    [JsonPropertyName("benchmarkdotnet_version")]
+    string BenchmarkDotNetVersion { get; set; }
+    [DataMember(Name = "build_configuration")]
+    [JsonPropertyName("build_configuration")]
+    string BuildConfiguration { get; set; }
+    [DataMember(Name = "dotnet_sdk_version")]
+    [JsonPropertyName("dotnet_sdk_version")]
+    string DotNetSdkVersion { get; set; }
+    [DataMember(Name = "has_ryu_jit")]
+    [JsonPropertyName("has_ryu_jit")]
+    bool HasRyuJit { get; set; }
+    [DataMember(Name = "jit_info")]
+    [JsonPropertyName("jit_info")]
+    string JitInfo { get; set; }
+    [DataMember(Name = "jit_modules")]
+    [JsonPropertyName("jit_modules")]
+    string JitModules { get; set; }
+    [DataMember(Name = "version")]
+    [JsonPropertyName("version")]
+    string Version { get; set; }
+
+  class BenchmarkLaunchInformation
+    BenchmarkLaunchInformation()
+    [DataMember(Name = "invocation_count")]
+    [JsonPropertyName("invocation_count")]
+    long InvocationCount { get; set; }
+    [DataMember(Name = "iteration_count")]
+    [JsonPropertyName("iteration_count")]
+    int IterationCount { get; set; }
+    [DataMember(Name = "iteration_time_in_ms")]
+    [JsonPropertyName("iteration_time_in_ms")]
+    double IterationTimeInMilliseconds { get; set; }
+    [DataMember(Name = "launch_count")]
+    [JsonPropertyName("launch_count")]
+    int LaunchCount { get; set; }
+    [DataMember(Name = "max_iteration_count")]
+    [JsonPropertyName("max_iteration_count")]
+    int MaxIterationCount { get; set; }
+    [DataMember(Name = "max_warmup_iteration_count")]
+    [JsonPropertyName("max_warmup_iteration_count")]
+    int MaxWarmupIterationCount { get; set; }
+    [DataMember(Name = "min_iteration_count")]
+    [JsonPropertyName("min_iteration_count")]
+    int MinIterationCount { get; set; }
+    [DataMember(Name = "min_warmup_iteration_count")]
+    [JsonPropertyName("min_warmup_iteration_count")]
+    int MinWarmupIterationCount { get; set; }
+    [DataMember(Name = "run_strategy")]
+    [JsonPropertyName("run_strategy")]
+    string RunStrategy { get; set; }
+    [DataMember(Name = "unroll_factor")]
+    [JsonPropertyName("unroll_factor")]
+    int UnrollFactor { get; set; }
+    [DataMember(Name = "warm_count")]
+    [JsonPropertyName("warm_count")]
+    int WarmCount { get; set; }
+
+  class BenchmarkMeasurementStage
+    BenchmarkMeasurementStage()
+    [DataMember(Name = "iteration_mode")]
+    [JsonPropertyName("iteration_mode")]
+    string IterationMode { get; set; }
+    [DataMember(Name = "iteration_stage")]
+    [JsonPropertyName("iteration_stage")]
+    string IterationStage { get; set; }
+    [DataMember(Name = "operations")]
+    [JsonPropertyName("operations")]
+    long Operations { get; set; }
+
+  class BenchmarkSimplifiedWorkloadCounts
+    BenchmarkSimplifiedWorkloadCounts()
+    [DataMember(Name = "measured")]
+    [JsonPropertyName("measured")]
+    long Measured { get; set; }
+    [DataMember(Name = "warmup")]
+    [JsonPropertyName("warmup")]
+    long Warmup { get; set; }
+
+  class Percentiles
+    [JsonConstructor]
+    Percentiles()
+    Percentiles(PercentileValues values)
+    [DataMember(Name = "p0")]
+    [JsonInclude]
+    [JsonPropertyName("p0")]
+    double P0 { get; }
+    [DataMember(Name = "p100")]
+    [JsonInclude]
+    [JsonPropertyName("p100")]
+    double P100 { get; }
+    [DataMember(Name = "p25")]
+    [JsonInclude]
+    [JsonPropertyName("p25")]
+    double P25 { get; }
+    [DataMember(Name = "p50")]
+    [JsonInclude]
+    [JsonPropertyName("p50")]
+    double P50 { get; }
+    [DataMember(Name = "p67")]
+    [JsonInclude]
+    [JsonPropertyName("p67")]
+    double P67 { get; }
+    [DataMember(Name = "p80")]
+    [JsonInclude]
+    [JsonPropertyName("p80")]
+    double P80 { get; }
+    [DataMember(Name = "p85")]
+    [JsonInclude]
+    [JsonPropertyName("p85")]
+    double P85 { get; }
+    [DataMember(Name = "p90")]
+    [JsonInclude]
+    [JsonPropertyName("p90")]
+    double P90 { get; }
+    [DataMember(Name = "p95")]
+    [JsonInclude]
+    [JsonPropertyName("p95")]
+    double P95 { get; }

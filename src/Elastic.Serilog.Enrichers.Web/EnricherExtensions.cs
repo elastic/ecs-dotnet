@@ -2,11 +2,9 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using Microsoft.AspNetCore.Http;
 using Serilog;
 using Serilog.Configuration;
-#if NET
-using Microsoft.AspNetCore.Http;
-#endif
 
 namespace Elastic.Serilog.Enrichers.Web;
 
@@ -15,7 +13,6 @@ namespace Elastic.Serilog.Enrichers.Web;
 /// </summary>
 public static class EnricherExtensions
 {
-#if NET
 	/// <summary>Include current HTTP context data on any ECS document created</summary>
 	/// <param name="enrichmentConfiguration">Logger enrichment configuration.</param>
 	/// <param name="httpContextAccessor"></param>
@@ -26,15 +23,4 @@ public static class EnricherExtensions
 			throw new ArgumentNullException(nameof(enrichmentConfiguration));
 		return enrichmentConfiguration.With(new HttpContextEnricher(httpContextAccessor));
 	}
-#else
-	/// <summary>Include current HTTP context data on any ECS document created</summary>
-	/// <param name="enrichmentConfiguration">Logger enrichment configuration.</param>
-	/// <returns>Configuration object allowing method chaining.</returns>
-	public static LoggerConfiguration WithEcsHttpContext(this LoggerEnrichmentConfiguration enrichmentConfiguration)
-	{
-		if (enrichmentConfiguration == null)
-			throw new ArgumentNullException(nameof(enrichmentConfiguration));
-		return enrichmentConfiguration.With<HttpContextEnricher>();
-	}
-#endif
 }

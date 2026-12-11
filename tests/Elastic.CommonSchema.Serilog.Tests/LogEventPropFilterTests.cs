@@ -6,18 +6,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Elastic.Apm.SerilogEnricher;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
 using Serilog.Events;
 using Serilog.Parsing;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests
 {
 	public class LogEventPropFilterTests : LogTestsBase
 	{
-		public LogEventPropFilterTests(ITestOutputHelper output) : base(output)
+		public LogEventPropFilterTests() : base()
 		{
 			LoggerConfiguration = LoggerConfiguration
 				.Enrich.WithThreadId()
@@ -36,7 +35,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		{
 			var parser = new MessageTemplateParser();
 			return new LogEvent(
-				DateTimeOffset.Now,
+				new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
 				LogEventLevel.Information,
 				null,
 				parser.Parse("My Log message!"),
@@ -50,7 +49,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		/// <summary>
 		/// Test the default <see cref="EcsTextFormatterConfiguration.LogEventPropertiesToFilter"/> via a hashset
 		/// </summary>
-		[Fact]
+		[Test]
 		public void FilterLogEventProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			var evnt = BuildLogEvent();
@@ -70,7 +69,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		/// <summary>
 		/// Test that null <see cref="EcsTextFormatterConfiguration.LogEventPropertiesToFilter"/> does not cause any critical errors
 		/// </summary>
-		[Fact]
+		[Test]
 		public void NullFilterLogEventProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			var config = new EcsTextFormatterConfiguration { LogEventPropertiesToFilter = null };
@@ -94,7 +93,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		/// <summary>
 		/// Test that <see cref="EcsTextFormatterConfiguration.LogEventPropertiesToFilter"/> can be empty and does not cause any critical errors
 		/// </summary>
-		[Fact]
+		[Test]
 		public void EmptyFilterLogEventProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			var config = new EcsTextFormatterConfiguration { LogEventPropertiesToFilter = new HashSet<string>() };
@@ -117,7 +116,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		/// <summary>
 		/// Test that <see cref="EcsTextFormatterConfiguration.LogEventPropertiesToFilter"/> can be case insensitive
 		/// </summary>
-		[Fact]
+		[Test]
 		public void CaseInsensitiveFilterLogEventProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			var config = new EcsTextFormatterConfiguration { LogEventPropertiesToFilter = new HashSet<string>(StringComparer.OrdinalIgnoreCase){{ "FOO" }} };
@@ -140,7 +139,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		/// <summary>
 		/// Test that <see cref="EcsTextFormatterConfiguration.LogEventPropertiesToFilter"/> can be case sensitive
 		/// </summary>
-		[Fact]
+		[Test]
 		public void CaseSensitiveFilterLogEventProperty() => TestLogger((logger, getLogEvents) =>
 		{
 			var config = new EcsTextFormatterConfiguration { LogEventPropertiesToFilter = new HashSet<string>(StringComparer.Ordinal){{ "FOO" }} };

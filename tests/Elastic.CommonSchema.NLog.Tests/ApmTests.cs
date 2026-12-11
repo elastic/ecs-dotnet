@@ -6,22 +6,21 @@ using System.Diagnostics;
 using System.Linq;
 using Elastic.Apm;
 using Elastic.Apm.Test.Common;
-using FluentAssertions;
-using Xunit;
-using Xunit.Abstractions;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.NLog.Tests
 {
 	public class ApmTests : LogTestsBase
 	{
-		public ApmTests(ITestOutputHelper output) : base(output)
+		public ApmTests() : base()
 		{
 			var configuration = new MockConfiguration("my-service", "my-service-node-name", "0.2.1");
 			if (!Apm.Agent.IsConfigured)
 				Apm.Agent.Setup(new AgentComponents(payloadSender: new NoopPayloadSender(), configurationReader: configuration));
 		}
 
-		[Fact]
+		[Test]
 		public void ElasticApmEndUpOnEcsLog() => TestLogger((logger, getLogEvents) =>
 		{
 			string traceId = null;
@@ -56,7 +55,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 			info.Service.Version.Should().Be("0.2.1");
 		});
 
-		[Fact]
+		[Test]
 		public void TraceIdInTemplateHasPrecedence() => TestLogger((logger, getLogEvents) =>
 		{
 			string traceId = null;

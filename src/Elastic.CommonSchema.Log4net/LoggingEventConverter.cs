@@ -27,9 +27,10 @@ internal static class LoggingEventConverter
 		ecsEvent.Log = GetLog(logEvent);
 		ecsEvent.Event = GetEvent(logEvent);
 		var metadata = GetMetadata(logEvent);
-		if (metadata == null) return ecsEvent;
+		if (metadata == null)
+			return ecsEvent;
 
-		foreach(var kv in metadata)
+		foreach (var kv in metadata)
 			ecsEvent.AssignField(kv.Key, kv.Value);
 		return ecsEvent;
 	}
