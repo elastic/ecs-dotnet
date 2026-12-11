@@ -94,8 +94,8 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 		/// </summary>
 		public BootstrapMethod BootstrapMethod { get; set; } = BootstrapMethod.None;
 
-		/// <summary> Allows the user to directly change <see cref="DataStreamChannelOptions{TEvent}"/> used to export the benchmarks </summary>
-		public Action<DataStreamChannelOptions<BenchmarkDocument>> ChannelOptionsCallback { get; set; }
+		/// <summary> Allows the user to directly change <see cref="IngestChannelOptions{TEvent}"/> used to export the benchmarks </summary>
+		public Action<IngestChannelOptions<BenchmarkDocument>> ChannelOptionsCallback { get; set; }
 
 		/// <summary>
 		/// Allows programmatic access to active channel diagnostics listener when its created.

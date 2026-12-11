@@ -30,15 +30,11 @@ public class DataStreamIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var targetDataStream = new DataStreamName($"timeseriesdocs-{suffix}", "dotnet");
 		var slim = new CountdownEvent(1);
-		var options = new DataStreamChannelOptions<TimeSeriesDocument>(Client.Transport)
-		{
-			DataStream = targetDataStream,
-			BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 },
-			SerializerContext = EcsJsonContext.Default,
-		};
+		var options = EcsDataStreamChannel<TimeSeriesDocument>.CreateOptions(Client.Transport, targetDataStream, "7-days-default");
+		options.BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 };
 		var channel = new EcsDataStreamChannel<TimeSeriesDocument>(options);
 
-		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure, "7-days-default");
+		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
 		bootstrapped.Should().BeTrue("Expected to be able to bootstrap data stream channel");
 
 		var dataStream =
@@ -67,7 +63,7 @@ public class DataStreamIngestionTests : IntegrationTestBase
 
 		//this ensures the data stream was setup using the expected bootstrapped template
 		getDataStream.ApiCallDetails.DebugInformation.Should()
-			.Contain(@$"""template"" : ""{targetDataStream.GetTemplateName()}""");
+			.Contain(@$"""template"" : ""{targetDataStream.GetTemplateName()}-{EcsDocument.Version}""");
 
 		//this ensures the data stream is managed by the expected ilm_policy
 		getDataStream.ApiCallDetails.DebugInformation.Should()
@@ -80,16 +76,12 @@ public class DataStreamIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var targetDataStream = new DataStreamName($"customtimeseriesdocs-{suffix}", "dotnet");
 		var slim = new CountdownEvent(1);
-		var options = new DataStreamChannelOptions<TimeSeriesDocument>(Client.Transport)
-		{
-			DataStream = targetDataStream,
-			BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 },
-			EventWriter = new CustomEventWriter<TimeSeriesDocument>(),
-			SerializerContext = EcsJsonContext.Default,
-		};
+		var options = EcsDataStreamChannel<TimeSeriesDocument>.CreateOptions(Client.Transport, targetDataStream, "7-days-default");
+		options.BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 };
+		options.EventWriter = new CustomEventWriter<TimeSeriesDocument>();
 		var channel = new EcsDataStreamChannel<TimeSeriesDocument>(options);
 
-		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure, "7-days-default");
+		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
 		bootstrapped.Should().BeTrue("Expected to be able to bootstrap data stream channel");
 
 		var dataStream =

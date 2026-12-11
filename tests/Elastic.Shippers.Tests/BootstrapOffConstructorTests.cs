@@ -11,6 +11,7 @@ using Elastic.Serilog.Sinks;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
 using AwesomeAssertions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NLog;
 using NLog.Config;
@@ -20,8 +21,8 @@ using TUnit.Core;
 namespace Elastic.Shippers.Tests;
 
 /// <summary>
-/// Bootstrapping the templates is a request to Elasticsearch. The shippers do it in the background, so building one does not wait
-/// for the cluster, and a failure is reported instead of thrown.
+/// Bootstrapping the templates is a request to Elasticsearch. The channel does it before its first export, on its own thread:
+/// building a shipper does not wait for the cluster, and a failed bootstrap is reported through the shipper instead of thrown.
 /// </summary>
 public class BootstrapOffConstructorTests
 {
@@ -32,11 +33,13 @@ public class BootstrapOffConstructorTests
 	{
 		var cluster = new GatedCluster();
 		var stopwatch = Stopwatch.StartNew();
-		using var sink = new ElasticsearchSink(new ElasticsearchSinkOptions(Transport(cluster)) { BootstrapMethod = BootstrapMethod.Failure });
+		using var sink = new ElasticsearchSink(SinkOptions(cluster));
 		stopwatch.Stop();
 
 		stopwatch.Elapsed.Should().BeLessThan(Quick);
+		cluster.PutsSoFar.Should().Be(0, "nothing is registered before the first export");
 		cluster.Open();
+		sink.Emit(Event());
 		await cluster.WaitForPut();
 	}
 
@@ -46,11 +49,13 @@ public class BootstrapOffConstructorTests
 		var cluster = new GatedCluster();
 		var options = new ElasticsearchLoggerOptions { Transport = Transport(cluster), BootstrapMethod = BootstrapMethod.Failure };
 		var stopwatch = Stopwatch.StartNew();
-		using var provider = new ElasticsearchLoggerProvider(new StaticOptionsMonitor(options), []);
+		using var provider = new ElasticsearchLoggerProvider(new StaticOptionsMonitor(options), [new QuickFlush()]);
 		stopwatch.Stop();
 
 		stopwatch.Elapsed.Should().BeLessThan(Quick);
+		cluster.PutsSoFar.Should().Be(0, "nothing is registered before the first export");
 		cluster.Open();
+		provider.CreateLogger("bootstrap").LogInformation("hello");
 		await cluster.WaitForPut();
 	}
 
@@ -58,7 +63,10 @@ public class BootstrapOffConstructorTests
 	public async Task NLogTargetDoesNotWaitForTheBootstrap()
 	{
 		var cluster = new GatedCluster();
-		var target = new global::NLog.Targets.ElasticsearchTarget { RequestInvoker = cluster, Name = "elastic", BootstrapMethod = BootstrapMethod.Failure };
+		var target = new global::NLog.Targets.ElasticsearchTarget
+		{
+			RequestInvoker = cluster, Name = "elastic", BootstrapMethod = BootstrapMethod.Failure, OutboundBufferMaxLifetimeSeconds = 1
+		};
 		var logFactory = new LogFactory();
 		var config = new LoggingConfiguration(logFactory);
 		config.AddRule(NLog.LogLevel.Trace, NLog.LogLevel.Fatal, target);
@@ -68,7 +76,9 @@ public class BootstrapOffConstructorTests
 		stopwatch.Stop();
 
 		stopwatch.Elapsed.Should().BeLessThan(Quick);
+		cluster.PutsSoFar.Should().Be(0, "nothing is registered before the first export");
 		cluster.Open();
+		logFactory.GetLogger("bootstrap").Info("hello");
 		await cluster.WaitForPut();
 		logFactory.Shutdown();
 	}
@@ -77,14 +87,32 @@ public class BootstrapOffConstructorTests
 	public async Task SerilogSinkReportsAFailedBootstrapToTheFailureListener()
 	{
 		var cluster = new GatedCluster(failWith: 500);
-		using var sink = new ElasticsearchSink(new ElasticsearchSinkOptions(Transport(cluster)) { BootstrapMethod = BootstrapMethod.Failure });
+		using var sink = new ElasticsearchSink(SinkOptions(cluster));
 		var listener = new Listener();
 		((ISetLoggingFailureListener)sink).SetFailureListener(listener);
 
 		cluster.Open();
+		sink.Emit(Event());
 
 		var failure = await listener.First.Task.WaitAsync(TimeSpan.FromSeconds(10));
-		failure.Should().Contain("bootstrap");
+		failure.Should().Contain("Failure");
+	}
+
+	private static ElasticsearchSinkOptions SinkOptions(IRequestInvoker cluster) =>
+		new(Transport(cluster))
+		{
+			BootstrapMethod = BootstrapMethod.Failure,
+			// the default lifetime of a buffer is 10 seconds
+			ConfigureChannel = c => c.BufferOptions.OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1)
+		};
+
+	private static global::Serilog.Events.LogEvent Event() =>
+		new(DateTimeOffset.Now, global::Serilog.Events.LogEventLevel.Information, null, new global::Serilog.Events.MessageTemplate("hello", []), []);
+
+	private sealed class QuickFlush : IChannelSetup
+	{
+		public void ConfigureChannel(IngestChannelOptionsBase<Elastic.Extensions.Logging.LogEvent> channelOptions) =>
+			channelOptions.BufferOptions.OutboundBufferMaxLifetime = TimeSpan.FromSeconds(1);
 	}
 
 	private static ITransport Transport(IRequestInvoker invoker) =>
@@ -122,6 +150,9 @@ public class BootstrapOffConstructorTests
 
 		public void Open() => _gate.TrySetResult();
 
+		public int PutsSoFar => _puts;
+		private int _puts;
+
 		public Task WaitForPut() => _put.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
 		public TResponse Request<TResponse>(Endpoint endpoint, BoundConfiguration boundConfiguration, PostData? postData)
@@ -143,7 +174,10 @@ public class BootstrapOffConstructorTests
 			if (endpoint.Method == Elastic.Transport.HttpMethod.HEAD)
 				return failWith != 200 ? _failing : _missing;
 			if (endpoint.Method == Elastic.Transport.HttpMethod.PUT)
+			{
+				Interlocked.Increment(ref _puts);
 				_put.TrySetResult();
+			}
 			return failWith != 200 ? _failing : _ok;
 		}
 

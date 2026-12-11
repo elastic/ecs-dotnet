@@ -115,7 +115,7 @@ namespace Elastic.Extensions.Logging
 		/// <para>Expert channel configuration can be provided to the <paramref name="configureChannel"/> parameter</para>
 		/// </summary>
 		public static ILoggingBuilder AddElasticsearch(this ILoggingBuilder builder, Action<ElasticsearchLoggerOptions> configure,
-			Action<ElasticsearchChannelOptionsBase<LogEvent>> configureChannel
+			Action<IngestChannelOptionsBase<LogEvent>> configureChannel
 		)
 		{
 			if (configure == null)
@@ -139,7 +139,7 @@ namespace Elastic.Extensions.Logging
 			this ILoggingBuilder builder,
 			ITransport transport,
 			Action<ElasticsearchLoggerOptions>? configure = null,
-			Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null
+			Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null
 		)
 		{
 			builder.AddElasticsearch();
@@ -171,7 +171,7 @@ namespace Elastic.Extensions.Logging
 			this ILoggingBuilder builder,
 			Func<IServiceProvider, ITransport> transportFactory,
 			Action<ElasticsearchLoggerOptions>? configure = null,
-			Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null
+			Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null
 		)
 		{
 			if (transportFactory == null)
@@ -190,13 +190,13 @@ namespace Elastic.Extensions.Logging
 
 		/// <summary>
 		/// Log to Elasticsearch through the <see cref="ITransport"/> the application registered, under <paramref name="serviceKey"/>
-		/// when one is given. See <see cref="AddElasticsearch(ILoggingBuilder, Func{IServiceProvider, ITransport}, Action{ElasticsearchLoggerOptions}, Action{ElasticsearchChannelOptionsBase{LogEvent}})"/>.
+		/// when one is given. See <see cref="AddElasticsearch(ILoggingBuilder, Func{IServiceProvider, ITransport}, Action{ElasticsearchLoggerOptions}, Action{IngestChannelOptionsBase{LogEvent}})"/>.
 		/// </summary>
 		public static ILoggingBuilder AddElasticsearchWithRegisteredTransport(
 			this ILoggingBuilder builder,
 			object? serviceKey = null,
 			Action<ElasticsearchLoggerOptions>? configure = null,
-			Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null
+			Action<IngestChannelOptionsBase<LogEvent>>? configureChannel = null
 		) =>
 			builder.AddElasticsearch(
 				services => serviceKey == null ? services.GetRequiredService<ITransport>() : services.GetRequiredKeyedService<ITransport>(serviceKey),

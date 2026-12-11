@@ -13,4 +13,9 @@
     <PackageReference Include="Elastic.Ingest.Elasticsearch" />
   </ItemGroup>
 
+  <!-- Elastic.Transport asks for System.Text.Json 10.0.0 on net8.0, which fails the NuGet audit. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
 </Project>

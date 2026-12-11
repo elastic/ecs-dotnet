@@ -61,36 +61,34 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 
 			var benchmarksCount = summary.Reports.Length;
 			Exception observedException = null;
-			var options = new DataStreamChannelOptions<BenchmarkDocument>(Transport)
+			var options = EcsDataStreamChannel<BenchmarkDocument>.CreateOptions(
+				Transport,
+				new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace),
+				bootstrapMethod: Options.BootstrapMethod
+			);
+			options.BufferOptions = new BufferOptions
 			{
-				DataStream = new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace),
-				BufferOptions = new BufferOptions
-				{
-					WaitHandle = waitHandle,
-					OutboundBufferMaxSize = benchmarksCount,
-					OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
-				},
-				SerializerContext = EcsJsonContext.Default,
-				ExportExceptionCallback = e => observedException ??= e,
-				ExportResponseCallback = (response, _) =>
-				{
-					var errorItems = response.Items.Where(i => i.Status >= 300).ToList();
-					if (response.TryGetElasticsearchServerError(out var error))
-						logger.WriteError(error.ToString());
-					else if (errorItems.Count == 0)
-						logger.WriteLine("Successfully indexed benchmark results");
-					foreach (var errorItem in errorItems)
-						logger.WriteError($"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
-
-				}
+				WaitHandle = waitHandle,
+				OutboundBufferMaxSize = benchmarksCount,
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
+			};
+			options.ExportExceptionCallback = e => observedException ??= e;
+			options.ExportResponseCallback = (response, _) =>
+			{
+				var errorItems = response.Items.Where(i => i.Status >= 300).ToList();
+				if (response.TryGetElasticsearchServerError(out var error))
+					logger.WriteError(error.ToString());
+				else if (errorItems.Count == 0)
+					logger.WriteLine("Successfully indexed benchmark results");
+				foreach (var errorItem in errorItems)
+					logger.WriteError($"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
 			};
 			Options.ChannelOptionsCallback?.Invoke(options);
 			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
 			if (channel.DiagnosticsListener != null)
 				Options.ChannelDiagnosticsCallback?.Invoke(channel.DiagnosticsListener);
-			// false means nothing was registered, which includes the template being there already: export either way.
-			// BootstrapMethod.Failure throws when the registration fails.
-			_ = channel.BootstrapElasticsearch(Options.BootstrapMethod);
+			// the channel registers the templates, when asked to, before its first export:
+			// BootstrapMethod.Failure fails that export, and ExportExceptionCallback sees it.
 
 			var benchmarks = CreateBenchmarkDocuments(summary);
 			var writeResult = benchmarks.Select(b => channel.TryWrite(b)).All(b => b);

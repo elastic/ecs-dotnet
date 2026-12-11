@@ -79,7 +79,7 @@ public class LoggerCallBenchmarks
 
 	private sealed class BigBuffer : IChannelSetup
 	{
-		public void ConfigureChannel(ElasticsearchChannelOptionsBase<LogEvent> channelOptions)
+		public void ConfigureChannel(IngestChannelOptionsBase<LogEvent> channelOptions)
 		{
 			channelOptions.BufferOptions.InboundBufferMaxSize = 10_000_000;
 			channelOptions.BufferOptions.OutboundBufferMaxSize = 1_000;

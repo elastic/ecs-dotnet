@@ -1,8 +1,9 @@
 assembly Elastic.Serilog.Sinks
 using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
 using Elastic.CommonSchema.Serilog: EcsTextFormatterConfiguration<>, IEcsTextFormatterConfiguration, LogEventEcsDocument
+using Elastic.Ingest.Elasticsearch: IngestChannelOptions<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
-using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamChannelOptions<>, DataStreamName
+using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Transport: ITransport, TransportConfigurationDescriptor
 using Serilog: LoggerConfiguration
 using Serilog.Configuration: LoggerSinkConfiguration
@@ -44,7 +45,7 @@ namespace Elastic.Serilog.Sinks
     ElasticsearchSinkOptions(ITransport transport)
     BootstrapMethod BootstrapMethod { get; set; }
     Action<IChannelDiagnosticsListener>? ChannelDiagnosticsCallback { get; set; }
-    Action<DataStreamChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
+    Action<IngestChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
     DataStreamName DataStream { get; set; }
     string? IlmPolicy { get; set; }
     LoggingLevelSwitch? LevelSwitch { get; set; }
