@@ -41,19 +41,14 @@
       <Build Project="false" />
     </Project>
   </Folder>
-  <Folder Name="/tests-integration/">
-    <File Path="tests-integration/.runsettings" />
-    <File Path="tests-integration/Directory.Build.props" />
-    <Project Path="tests-integration/Elastic.CommonSchema.BenchmarkDotNetExporter.IntegrationTests/Elastic.CommonSchema.BenchmarkDotNetExporter.IntegrationTests.csproj" />
-    <Project Path="tests-integration/Elastic.Extensions.Logging.IntegrationTests/Elastic.Extensions.Logging.IntegrationTests.csproj" />
-    <Project Path="tests-integration/Elastic.Ingest.Elasticsearch.CommonSchema.IntegrationTests/Elastic.Ingest.Elasticsearch.CommonSchema.IntegrationTests.csproj" />
-    <Project Path="tests-integration/Elastic.NLog.Targets.IntegrationTests/Elastic.NLog.Targets.IntegrationTests.csproj" />
-    <Project Path="tests-integration/Elastic.Serilog.Sinks.IntegrationTests/Elastic.Serilog.Sinks.IntegrationTests.csproj" />
-    <Project Path="tests-integration/Elasticsearch.IntegrationDefaults/Elasticsearch.IntegrationDefaults.csproj" />
-  </Folder>
   <Folder Name="/tests/">
-    <File Path="tests/.runsettings" />
     <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Elastic.CommonSchema.BenchmarkDotNetExporter.IntegrationTests/Elastic.CommonSchema.BenchmarkDotNetExporter.IntegrationTests.csproj" />
+    <Project Path="tests/Elastic.Extensions.Logging.IntegrationTests/Elastic.Extensions.Logging.IntegrationTests.csproj" />
+    <Project Path="tests/Elastic.Ingest.Elasticsearch.CommonSchema.IntegrationTests/Elastic.Ingest.Elasticsearch.CommonSchema.IntegrationTests.csproj" />
+    <Project Path="tests/Elastic.NLog.Targets.IntegrationTests/Elastic.NLog.Targets.IntegrationTests.csproj" />
+    <Project Path="tests/Elastic.Serilog.Sinks.IntegrationTests/Elastic.Serilog.Sinks.IntegrationTests.csproj" />
+    <Project Path="tests/Elasticsearch.IntegrationDefaults/Elasticsearch.IntegrationDefaults.csproj" />
     <Project Path="tests/Elastic.Apm.Disabled.Serilog.Tests/Elastic.Apm.Disabled.Serilog.Tests.csproj" />
     <Project Path="tests/Elastic.Apm.NLog.Tests/Elastic.Apm.NLog.Tests.csproj" />
     <Project Path="tests/Elastic.Apm.SerilogEnricher.Tests/Elastic.Apm.SerilogEnricher.Tests.csproj" />
@@ -61,6 +56,7 @@
     <Project Path="tests/Elastic.CommonSchema.Log4net.Tests/Elastic.CommonSchema.Log4net.Tests.csproj" />
     <Project Path="tests/Elastic.CommonSchema.NLog.Tests/Elastic.CommonSchema.NLog.Tests.csproj" />
     <Project Path="tests/Elastic.CommonSchema.Serilog.Tests/Elastic.CommonSchema.Serilog.Tests.csproj" />
+    <Project Path="tests/Elastic.CommonSchema.Specs/Elastic.CommonSchema.Specs.csproj" />
     <Project Path="tests/Elastic.CommonSchema.Tests/Elastic.CommonSchema.Tests.csproj" />
     <Project Path="tests/Elastic.Serilog.Sinks.Tests/Elastic.Serilog.Sinks.Tests.csproj" />
     <Project Path="tests/Elastic.Shippers.Tests/Elastic.Shippers.Tests.csproj" />

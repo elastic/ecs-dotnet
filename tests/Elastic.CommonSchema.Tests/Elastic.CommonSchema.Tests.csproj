@@ -13,9 +13,4 @@
     <ProjectReference Include="..\..\src\Elastic.CommonSchema\Elastic.CommonSchema.csproj"/>
   </ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Include="Specs\spec.json"/>
-    <None Include="Specs\spec_version.txt"/>
-  </ItemGroup>
-
 </Project>

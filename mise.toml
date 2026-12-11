@@ -36,12 +36,12 @@ run = "dotnet run --project build/scripts -- __wrappers sync --quiet --run 'dotn
 [tasks.format]
 description = "Format the C# code with curb, as the .editorconfig says"
 depends = ["setup"]
-run = "dotnet curb format ./src ./tests ./tests-integration ./examples ./tools ./build"
+run = "dotnet curb format ./src ./tests ./examples ./tools ./build"
 
 [tasks.format-check]
 description = "Fail when curb would change a file"
 depends = ["setup"]
-run = "dotnet curb check ./src ./tests ./tests-integration ./examples ./tools ./build"
+run = "dotnet curb check ./src ./tests ./examples ./tools ./build"
 
 [tasks.lint-workflows]
 description = "Lint the GitHub workflows with actionlint and zizmor"
@@ -59,12 +59,13 @@ run = [
 ]
 
 [tasks.ci]
-description = "What CI runs on a push: formatting check, build, unit tests, packages"
+description = "What CI runs on a push: formatting check, build, public API check, unit tests, packages"
 depends = ["setup"]
 run = [
   "dotnet run --project build/scripts -- __wrappers check",
-  "dotnet curb check ./src ./tests ./tests-integration ./examples ./tools ./build",
+  "dotnet curb check ./src ./tests ./examples ./tools ./build",
   "dotnet run --project build/scripts -- build -s",
+  "dotnet run --project build/scripts -- verify-api -s",
   "dotnet run --project build/scripts -- test -s",
   "dotnet run --project build/scripts -- generate-packages -s",
   "dotnet run --project build/scripts -- validate-packages -s",

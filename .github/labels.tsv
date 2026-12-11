@@ -9,3 +9,4 @@ dependencies	0366d6	Dependency updates
 ci	fbca04	Workflows and automation
 Infra	c5def5	Build and repository infrastructure
 changelog:skip	ffffff	Leave out of the release notes
+breaking-allowed	e99695	The breaking API change is intended (lets the API check pass)

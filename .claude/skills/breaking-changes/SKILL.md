@@ -21,8 +21,10 @@ Label it `breaking` when a consumer who upgrades must change something or gets d
 These are not breaking: adding API, internal changes, fixing behaviour that contradicted the documentation (label
 that `bug` and say so in the PR body).
 
-`mise run release` writes `build/output/breaking-changes-<package>.md`, the public API change of each package against its
-latest release on nuget.org, and ends with a suggested version change. Read it before labelling.
+The public API of every package is committed in `api/*.api` (`mise run api` writes it, `mise run verify-api` and `mise run ci`
+check it). A change to those files in a pull request is a change to the public API: read the diff, it says what a consumer sees.
+`mise run release` writes `build/output/breaking-changes-<package>.md`, the public API change of each package against its latest
+release on nuget.org, and ends with a suggested version change.
 
 ## In the PR body
 

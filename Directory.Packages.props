@@ -5,17 +5,18 @@
   <ItemGroup>
     <PackageVersion Include="AutoBogus" Version="2.9.0" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
     <PackageVersion Include="Bogus" Version="29.0.2" />
     <PackageVersion Include="Cogito.Json.Schema.Validation" Version="1.0.1" />
+    <PackageVersion Include="CsCheck" Version="5.0.2" />
     <PackageVersion Include="ConfigureAwaitChecker.Analyzer" Version="5.0.0.1" />
     <PackageVersion Include="CsQuery.Core" Version="2.0.1" />
     <PackageVersion Include="Elastic.Apm" Version="1.34.1" />
     <PackageVersion Include="Elastic.Apm.AspNetCore" Version="1.34.1" />
     <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.2.1" />
+    <PackageVersion Include="Elastic.TUnit.Elasticsearch.Core" Version="1.0.0" />
     <PackageVersion Include="Elastic.Elasticsearch.Ephemeral" Version="0.10.0" />
-    <PackageVersion Include="Elastic.Elasticsearch.Xunit" Version="0.11.0" />
     <PackageVersion Include="Elastic.Ingest.Elasticsearch" Version="0.17.1" />
-    <PackageVersion Include="FluentAssertions" Version="7.2.0" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.1" />
     <PackageVersion Include="JsonDiffPatch" Version="2.0.49" />
     <PackageVersion Include="JsonDiffPatch.Net" Version="2.1.0" />
@@ -30,15 +31,12 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Configuration" Version="10.0.0" Condition="'$(TargetFramework)' != 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" Condition="'$(TargetFramework)' == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" Condition="'$(TargetFramework)' != 'net8.0'" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageVersion Include="MinVer" Version="6.0.0" />
-    <PackageVersion Include="Moq" Version="4.20.72" />
     <PackageVersion Include="NEST" Version="7.8.1" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageVersion Include="NLog" Version="6.1.0" />
     <PackageVersion Include="NLog.Extensions.Logging" Version="6.1.1" />
     <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.1" />
-    <PackageVersion Include="Nullean.VsTest.Pretty.TestLogger" Version="0.10.0" />
     <PackageVersion Include="Octokit" Version="7.1.0" />
     <PackageVersion Include="RazorLight" Version="2.3.0" />
     <PackageVersion Include="Runna.Fs" Version="0.2.1" />
@@ -55,10 +53,8 @@
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Sinks.InMemory" Version="2.0.0" />
     <PackageVersion Include="Serilog.Sinks.TestCorrelator" Version="4.0.0" />
-    <PackageVersion Include="Serilog.Sinks.XUnit" Version="3.0.19" />
     <PackageVersion Include="ShellProgressBar" Version="5.2.0" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="TUnit" Version="1.90.6" />
     <PackageVersion Include="YamlDotNet" Version="6.0.0" />
   </ItemGroup>
 </Project>

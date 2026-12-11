@@ -152,5 +152,56 @@ namespace Elastic.Extensions.Logging
 			builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IChannelSetup>(new ChannelSetup(configureChannel)));
 			return builder;
 		}
+
+		/// <summary>
+		/// Log to Elasticsearch through an <see cref="ITransport"/> the application registered, for example with
+		/// <c>AddElasticTransport</c> of <c>Elastic.Transport.Extensions.DependencyInjection</c>
+		/// <para>
+		/// The transport belongs to the application: the logger never disposes it. Register it with <c>DisableLogging</c> set, or
+		/// a failing request logs into the logger that ships it.
+		/// </para>
+		/// <para>Further configuration can be provided through the <paramref name="configure"/> parameter</para>
+		/// <para>Expert channel configuration can be provided to the <paramref name="configureChannel"/> parameter</para>
+		/// </summary>
+		/// <param name="builder">The logging builder</param>
+		/// <param name="transportFactory">Resolves the transport, for example <c>sp => sp.GetRequiredKeyedService&lt;ITransport&gt;("logs")</c></param>
+		/// <param name="configure">Further configuration</param>
+		/// <param name="configureChannel">Expert channel configuration</param>
+		public static ILoggingBuilder AddElasticsearch(
+			this ILoggingBuilder builder,
+			Func<IServiceProvider, ITransport> transportFactory,
+			Action<ElasticsearchLoggerOptions>? configure = null,
+			Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null
+		)
+		{
+			if (transportFactory == null)
+				throw new ArgumentNullException(nameof(transportFactory));
+
+			builder.AddElasticsearch();
+			builder.Services.AddOptions<ElasticsearchLoggerOptions>().Configure<IServiceProvider>((opts, services) =>
+			{
+				opts.Transport = transportFactory(services);
+				configure?.Invoke(opts);
+			});
+			configureChannel ??= b => { };
+			builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IChannelSetup>(new ChannelSetup(configureChannel)));
+			return builder;
+		}
+
+		/// <summary>
+		/// Log to Elasticsearch through the <see cref="ITransport"/> the application registered, under <paramref name="serviceKey"/>
+		/// when one is given. See <see cref="AddElasticsearch(ILoggingBuilder, Func{IServiceProvider, ITransport}, Action{ElasticsearchLoggerOptions}, Action{ElasticsearchChannelOptionsBase{LogEvent}})"/>.
+		/// </summary>
+		public static ILoggingBuilder AddElasticsearchWithRegisteredTransport(
+			this ILoggingBuilder builder,
+			object? serviceKey = null,
+			Action<ElasticsearchLoggerOptions>? configure = null,
+			Action<ElasticsearchChannelOptionsBase<LogEvent>>? configureChannel = null
+		) =>
+			builder.AddElasticsearch(
+				services => serviceKey == null ? services.GetRequiredService<ITransport>() : services.GetRequiredKeyedService<ITransport>(serviceKey),
+				configure,
+				configureChannel
+			);
 	}
 }

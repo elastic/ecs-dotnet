@@ -22,6 +22,16 @@
 @integrate *args:
     dotnet run --project build/scripts -- integrate "$@"
 
+# Build Release and write the public API to api/, run it after an intended API change
+[positional-arguments]
+@api *args:
+    dotnet run --project build/scripts -- api "$@"
+
+# Build Release and fail when api/ does not match the public API
+[positional-arguments]
+@verify-api *args:
+    dotnet run --project build/scripts -- verify-api "$@"
+
 # Updates the logging spec
 [positional-arguments]
 @update-spec *args:

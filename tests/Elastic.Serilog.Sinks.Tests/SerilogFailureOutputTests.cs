@@ -1,10 +1,11 @@
 using Elastic.Channels;
 using Elastic.Channels.Diagnostics;
 using Elastic.Transport;
-using FluentAssertions;
+using Elastic.Transport.Products.Elasticsearch;
+using AwesomeAssertions;
 using Serilog;
 using Serilog.Sinks.InMemory;
-using Xunit;
+using TUnit.Core;
 using DataStreamName = Elastic.Ingest.Elasticsearch.DataStreams.DataStreamName;
 
 namespace Elastic.Serilog.Sinks.Tests
@@ -15,10 +16,19 @@ namespace Elastic.Serilog.Sinks.Tests
 		private IChannelDiagnosticsListener? _listener;
 		private ElasticsearchSinkOptions SinkOptions { get; }
 
+		[After(Test)]
+		public void DisposeWaitHandle() => _waitHandle.Dispose();
+
 		public SerilogFailureOutputTests()
 		{
 			_waitHandle = new CountdownEvent(1);
-			SinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(new TransportConfiguration()))
+			// every request fails, whatever answers on localhost:9200
+			var failing = new TransportConfigurationDescriptor(
+				new SingleNodePool(new Uri("http://localhost:9200")),
+				invoker: new InMemoryRequestInvoker([], statusCode: 503),
+				productRegistration: ElasticsearchProductRegistration.Default
+			);
+			SinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(failing))
 			{
 				DataStream = new DataStreamName("logs", "serilog", "tests"),
 				ConfigureChannel = c =>
@@ -34,7 +44,7 @@ namespace Elastic.Serilog.Sinks.Tests
 			};
 		}
 
-		[Fact] public void AssertLogs()
+		[Test] public void AssertLogs()
 		{
 			var loggerConfig = new LoggerConfiguration()
 				.MinimumLevel.Information()

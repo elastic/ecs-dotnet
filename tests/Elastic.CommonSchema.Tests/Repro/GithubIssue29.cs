@@ -1,12 +1,12 @@
 using System;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Tests.Repro
 {
 	public class GithubIssue29
 	{
-		[Fact]
+		[Test]
 		public void Reproduce()
 		{
 			// Metadata properties with null values should be serialised

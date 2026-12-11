@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -16,7 +16,6 @@
     <PackageReference Include="Serilog.Sinks.Console"/>
     <PackageReference Include="Serilog.Sinks.File"/>
     <PackageReference Include="Serilog.Sinks.TestCorrelator"/>
-    <PackageReference Include="Serilog.Sinks.XUnit"/>
     <PackageReference Include="Elastic.Apm"/>
   </ItemGroup>
 
@@ -24,7 +23,7 @@
     <ProjectReference Include="..\..\src\Elastic.Apm.SerilogEnricher\Elastic.Apm.SerilogEnricher.csproj"/>
     <ProjectReference Include="..\..\src\Elastic.CommonSchema.Serilog\Elastic.CommonSchema.Serilog.csproj"/>
     <ProjectReference Include="..\Elastic.Apm.Test.Common\Elastic.Apm.Test.Common.csproj"/>
-    <ProjectReference Include="..\Elastic.CommonSchema.Tests\Elastic.CommonSchema.Tests.csproj"/>
+    <ProjectReference Include="..\Elastic.CommonSchema.Specs\Elastic.CommonSchema.Specs.csproj"/>
   </ItemGroup>
 
 </Project>
