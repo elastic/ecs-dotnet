@@ -13,7 +13,7 @@ A channel can be created to push data to the `logs-dotnet-default` data stream.
 ```csharp
 var dataStream = new DataStreamName("logs", "dotnet");
 var channel = new EcsDataStreamChannel<EcsDocument>(
-    EcsDataStreamChannel<EcsDocument>.CreateOptions(transport, dataStream));
+    new EcsDataStreamChannelOptions<EcsDocument>(transport, dataStream));
 ```
 
 NOTE: read more about Elastic's data stream naming convention here:
@@ -36,11 +36,11 @@ A channel that specializes in writing catalog data to Elastic indices.
 We can create an `EcsIndexChannel<>` to push `EcsDocument` (or subclassed) instances.
 
 ```csharp
-var options = EcsIndexChannel<CatalogDocument>.CreateOptions(
-    transport,
-    indexFormat: "catalog-data-{0:yyyy.MM.dd}",
-    // id: c => c.Id,
-    timestamp: c => c.Timestamp);
+var options = new EcsIndexChannelOptions<CatalogDocument>(transport, "catalog-data-{0:yyyy.MM.dd}")
+{
+    // Id = c => c.Id,
+    Timestamp = c => c.Timestamp
+};
 var channel = new EcsIndexChannel<CatalogDocument>(options);
 ```
 
@@ -56,19 +56,22 @@ var doc = new CatalogDocument
 channel.TryWrite(doc);
 ```
 
-This will push data to `catalog-data-2023.01.1` because the `timestamp` function yields the document's `Timestamp` to the index format.
+This will push data to `catalog-data-2023.01.1` because the `Timestamp` function yields the document's `Timestamp` to the index format.
 
 The index format can also simply be a fixed string to write to an Elasticsearch alias/index.
 
-When an `id` function is given the document is written with an `index` operation and that id, otherwise with `create`.
+When an `Id` function is given the document is written with an `index` operation and that id, otherwise with `create`.
 
 ### Bootstrapping target Datastream or Index
 
 Optionally the target data stream or index can be bootstrapped using the following.
 
 ```csharp
-var options = EcsDataStreamChannel<EcsDocument>.CreateOptions(
-    transport, dataStream, ilmPolicy: "7-days-default", bootstrapMethod: BootstrapMethod.Failure);
+var options = new EcsDataStreamChannelOptions<EcsDocument>(transport, dataStream)
+{
+    IlmPolicy = "7-days-default",
+    BootstrapMethod = BootstrapMethod.Failure
+};
 var channel = new EcsDataStreamChannel<EcsDocument>(options);
 ```
 
