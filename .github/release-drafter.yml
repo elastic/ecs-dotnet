@@ -1,5 +1,5 @@
 # Drafts the next release from the labels of merged pull requests. Publishing the draft is what releases: the tag is
-# created then, and release.yml pushes the packages (see .claude/skills/releasing).
+# created then, and ci.yml pushes the packages (see .claude/skills/releasing).
 #
 # The highest label of the pull requests since the last release sets the version: `breaking` is a major release,
 # `feature` and `enhancement` a minor one, anything else a patch. 

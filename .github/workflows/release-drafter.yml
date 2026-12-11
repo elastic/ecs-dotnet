@@ -1,7 +1,7 @@
 name: release-drafter
 
 # Keeps the draft of the next release up to date from the labels of merged pull requests. The draft is not published
-# here: whoever publishes it releases (release.yml runs on `release: published`).
+# here: whoever publishes it releases (ci.yml publishes on `release: published`).
 on:
   push:
     branches: [main]
