@@ -10,6 +10,7 @@
     <ItemGroup>
         <PackageReference Include="CsCheck" />
         <PackageReference Include="NLog" />
+        <PackageReference Include="NLog.Extensions.Logging" />
         <PackageReference Include="NLog.Web.AspNetCore" />
         <PackageReference Include="Elastic.Apm" />
     </ItemGroup>
