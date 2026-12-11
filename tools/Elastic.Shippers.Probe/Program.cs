@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 // Measures what the Elastic.Extensions.Logging provider costs the thread that logs, and what it ships, against a fake bulk endpoint
 // that takes 20 ms to answer (or a local HttpListener with `http`).
 //
