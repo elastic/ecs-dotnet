@@ -7,7 +7,7 @@
 NULLEAN_RUNNA_RUN ?= dotnet run --project build/scripts --
 _nullean_runna_default_goal := $(.DEFAULT_GOAL)
 
-.PHONY: clean build test integrate update-spec release publish
+.PHONY: clean build test integrate api verify-api update-spec release publish
 
 # Clean known output locations
 clean:
@@ -24,6 +24,14 @@ test:
 # Run build, then the integration tests
 integrate:
 	@$(NULLEAN_RUNNA_RUN) integrate $(ARGS)
+
+# Build Release and write the public API to api/, run it after an intended API change
+api:
+	@$(NULLEAN_RUNNA_RUN) api $(ARGS)
+
+# Build Release and fail when api/ does not match the public API
+verify-api:
+	@$(NULLEAN_RUNNA_RUN) verify-api $(ARGS)
 
 # Updates the logging spec
 update-spec:

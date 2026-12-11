@@ -15,6 +15,10 @@ type Target =
     | Test
     /// Run build, then the integration tests
     | Integrate
+    /// Build Release and write the public API to api/, run it after an intended API change
+    | Api
+    /// Build Release and fail when api/ does not match the public API
+    | VerifyApi
     /// Updates the logging spec
     | UpdateSpec
     /// Run build, tests, and create and validate the packages shy of publishing them
@@ -126,6 +130,20 @@ let main argv =
                 for package in packages do
                     sh $"dotnet nupkg-validator {package} -v {informational} -k {Paths.SignKey} -t {output} {windowsOnCI}" }
 
+        | Api ->
+            target [] {
+                let! restored = succeeds $"dotnet tool restore"
+                if not restored then sh $"dotnet tool restore"
+                sh $"dotnet build -c Release"
+                sh $"dotnet assembly-differ api -o api" }
+
+        | VerifyApi ->
+            target [] {
+                let! restored = succeeds $"dotnet tool restore"
+                if not restored then sh $"dotnet tool restore"
+                sh $"dotnet build -c Release"
+                sh $"dotnet assembly-differ api --verify api" }
+
         | GenerateApiChanges ->
             step [] {
                 let! restored = succeeds $"dotnet tool restore"
@@ -134,24 +152,12 @@ let main argv =
                 let currentVersion = minver |> List.find (fun l -> not (l.StartsWith "MinVer:"))
                 let output = Paths.RootRelative Paths.Output.FullName
 
-                let packages =
-                    Paths.Output.GetFiles("*.nupkg")
-                    |> Seq.sortByDescending (fun f -> f.CreationTimeUtc)
-                    |> Seq.map (fun p -> Path.GetFileNameWithoutExtension(Paths.RootRelative p.FullName).Replace("." + currentVersion, ""))
-                    |> Seq.toList
-
-                for package in packages do
-                    let outputFile = Path.Combine(output, $"breaking-changes-{package}.md")
-                    let firstKnown =
-                        [ Paths.MainTFM; Paths.FallbackTFM ]
-                        |> List.map (fun tfm -> tfm, $".artifacts/bin/{package}/release_{tfm}")
-                        |> List.tryFind (fun (_, path) -> Directory.Exists path)
-                    match firstKnown with
-                    | None -> printfn "Skipping generating API changes for: %s" package
-                    | Some (tfm, path) ->
-                        let previous = $"previous-nuget|{package}|{currentVersion}|{tfm}"
-                        let current = $"directory|{path}"
-                        sh $"dotnet assembly-differ {previous} {current} -a true --target {package} -f github-comment --output {outputFile}" }
+                // each package against the release before it: what a consumer of the last release has to change
+                for package in Paths.Output.GetFiles("*.nupkg") do
+                    let id = Path.GetFileNameWithoutExtension(package.Name).Replace("." + currentVersion, "")
+                    let outputFile = Path.Combine(output, $"breaking-changes-{id}.md")
+                    let nupkg = Paths.RootRelative package.FullName
+                    sh $"dotnet assembly-differ release {nupkg} -f github-comment --output {outputFile}" }
 
         | Release ->
             command {

@@ -1,0 +1,57 @@
+assembly Elastic.NLog.Targets
+using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
+using Elastic.CommonSchema.NLog: NLogEcsDocument
+using Elastic.Ingest.Elasticsearch: ElasticsearchChannelOptionsBase<>
+using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
+using struct Elastic.Ingest.Elasticsearch.Indices: OperationMode
+using Elastic.Transport: IRequestInvoker
+using struct NLog.Common: AsyncLogEventInfo
+using NLog.Layouts: Layout
+using NLog.Targets: TargetAttribute, TargetWithLayout
+using System: Action<>
+
+namespace NLog.Targets
+  enum ElasticPoolType
+    Unknown = 0
+    SingleNode = 1
+    Sniffing = 2
+    Static = 3
+    Sticky = 4
+    StickySniffing = 5
+    Cloud = 6
+
+  [Target("Elasticsearch")]
+  class ElasticsearchTarget : TargetWithLayout
+    ElasticsearchTarget()
+    Layout? ApiKey { get; set; }
+    BootstrapMethod BootstrapMethod { get; set; }
+    Layout? CertificateFingerprint { get; set; }
+    Layout? CloudId { get; set; }
+    Action<ElasticsearchChannelOptionsBase<NLogEcsDocument>>? ConfigureChannel { get; set; }
+    Layout? DataStreamNamespace { get; set; }
+    Layout? DataStreamSet { get; set; }
+    Layout? DataStreamType { get; set; }
+    IChannelDiagnosticsListener? DiagnosticsListener { get; }
+    bool EnableDebugMode { get; set; }
+    int ExportMaxConcurrency { get; set; }
+    int ExportMaxRetries { get; set; }
+    Layout? IlmPolicy { get; set; }
+    int InboundBufferMaxSize { get; set; }
+    Layout? IndexEventId { get; set; }
+    Layout? IndexFormat { get; set; }
+    Layout? IndexOffsetHours { get; set; }
+    OperationMode IndexOperation { get; set; }
+    override Layout Layout { get; set; }
+    ElasticPoolType NodePoolType { get; set; }
+    Layout? NodeUris { get; set; }
+    int OutboundBufferMaxLifetimeSeconds { get; set; }
+    int OutboundBufferMaxSize { get; set; }
+    Layout? Password { get; set; }
+    Layout? ProxyPassword { get; set; }
+    Layout? ProxyUrl { get; set; }
+    Layout? ProxyUsername { get; set; }
+    IRequestInvoker? RequestInvoker { get; set; }
+    Layout? Username { get; set; }
+    protected override void CloseTarget()
+    protected override void InitializeTarget()
+    protected override void Write(AsyncLogEventInfo logEvent)

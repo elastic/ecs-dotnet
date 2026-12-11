@@ -59,12 +59,13 @@ run = [
 ]
 
 [tasks.ci]
-description = "What CI runs on a push: formatting check, build, unit tests, packages"
+description = "What CI runs on a push: formatting check, build, public API check, unit tests, packages"
 depends = ["setup"]
 run = [
   "dotnet run --project build/scripts -- __wrappers check",
   "dotnet curb check ./src ./tests ./examples ./tools ./build",
   "dotnet run --project build/scripts -- build -s",
+  "dotnet run --project build/scripts -- verify-api -s",
   "dotnet run --project build/scripts -- test -s",
   "dotnet run --project build/scripts -- generate-packages -s",
   "dotnet run --project build/scripts -- validate-packages -s",

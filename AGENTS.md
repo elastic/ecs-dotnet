@@ -9,12 +9,14 @@ then `mise run <task>`. `mise tasks ls` lists them. Each task runs one target of
 | `mise run build` | Clean, then build the solution (Release) |
 | `mise run test` | Build, then run the unit tests (everything except `*IntegrationTests`) |
 | `mise run integrate` | Build, then run the integration tests, which start an Elasticsearch themselves |
+| `mise run api` | Build Release and write the public API of each package to `api/`; run it after an intended API change |
+| `mise run verify-api` | Build Release and fail when `api/` does not match the public API (part of `mise run ci`) |
 | `mise run update-spec` | Fetch the ECS logging spec into `tests/Elastic.CommonSchema.Specs` |
 | `mise run format` | Format the C# code with curb (CI fails a pull request that `mise run format-check` would change) |
 | `mise run pack` | Pack the NuGet packages and validate them |
-| `mise run release` | Pack and validate the packages and report the public API changes. Does not publish |
+| `mise run release` | Pack and validate the packages and report the public API changes against the last release. Does not publish |
 | `mise run lint-workflows` | Lint the GitHub workflows with actionlint and zizmor |
-| `mise run ci` | What CI runs on a push: formatting check, build, unit tests, packages |
+| `mise run ci` | What CI runs on a push: formatting check, build, public API check, unit tests, packages |
 | `mise run clean` | Delete build output |
 
 Add `-s` to run a target without the targets it depends on (`mise run test -s`). After changing a target of the build
@@ -40,6 +42,9 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 - **Target frameworks**: the libraries target `net8.0`, `net10.0` and `net11.0`; the tests, examples and tools run on
   `net10.0`. `global.json` pins the .NET 11 SDK, which builds all of them. Code in a library must compile on every target.
 - **Package versions** live in `Directory.Packages.props`. A project says `<PackageReference Include="X" />` and no version.
+- **The public API is committed** in `api/*.api`, one file per package (per target framework when they differ). A change to a public
+  type or member shows up as a change to those files in the pull request: run `mise run api` and commit the result, and label the
+  pull request `breaking` when `.claude/skills/breaking-changes` says it is.
 - **A refactor keeps behaviour identical**, diagnostics and output included. Compare test counts per target framework
   before and after, and break the code on purpose to see the tests fail.
 - **Every pull request carries a release label** (`pr-labels` checks it). `release-drafter` keeps a draft release from the
