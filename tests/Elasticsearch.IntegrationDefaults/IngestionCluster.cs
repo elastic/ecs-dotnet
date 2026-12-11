@@ -60,7 +60,7 @@ public abstract class TestClusterBase : ElasticsearchCluster<ElasticsearchConfig
 	private ElasticsearchClient? _client;
 
 	protected TestClusterBase(int port = 9200, ClusterFeatures features = ClusterFeatures.None)
-		: base(new ElasticsearchConfiguration("9.0.0", features) { StartingPortNumber = port, AutoWireKnownProxies = true }) { }
+		: base(new ElasticsearchConfiguration("9.6.1", features) { StartingPortNumber = port, AutoWireKnownProxies = true }) { }
 
 	protected virtual ElasticsearchClientSettings UpdateClientSettings(ElasticsearchClientSettings settings) => settings;
 

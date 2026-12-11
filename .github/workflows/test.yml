@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  ELASTIC_STACK_VERSION: '8.4.0'
+  ELASTIC_STACK_VERSION: '9.6.1'
 
 jobs:
 
