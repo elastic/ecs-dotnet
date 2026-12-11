@@ -1,14 +1,17 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System.Linq;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests.Repro
 {
 	public class GithubIssue30 : LogTestsBase
 	{
-		public GithubIssue30(ITestOutputHelper output) : base(output) =>
+		public GithubIssue30() : base() =>
 			LoggerConfiguration = LoggerConfiguration
 				.Enrich.WithThreadId()
 				.Enrich.WithThreadName()
@@ -17,7 +20,7 @@ namespace Elastic.CommonSchema.Serilog.Tests.Repro
 				.Enrich.WithProcessName()
 				.Enrich.WithEnvironmentUserName();
 
-		[Fact]
+		[Test]
 		public void DoesNotCaptureSurroundingDoubleQuotes() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("My log message!");

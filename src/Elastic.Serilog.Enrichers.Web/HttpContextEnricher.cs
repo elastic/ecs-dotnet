@@ -4,13 +4,9 @@
 
 using Elastic.CommonSchema.Serilog.Adapters;
 using Elastic.Serilog.Enrichers.Web.Adapters;
+using Microsoft.AspNetCore.Http;
 using Serilog.Core;
 using Serilog.Events;
-#if NET
-using Microsoft.AspNetCore.Http;
-#else
-using System.Web;
-#endif
 using static Elastic.CommonSchema.Serilog.SpecialProperties;
 
 namespace Elastic.Serilog.Enrichers.Web;
@@ -18,7 +14,6 @@ namespace Elastic.Serilog.Enrichers.Web;
 /// <summary>Include current HTTP context data on any ECS document created</summary>
 public class HttpContextEnricher : ILogEventEnricher
 {
-#if NET
 	private readonly IHttpContextAccessor _httpContextAccessor;
 
 	/// <summary>Include current HTTP context data on any ECS document created</summary>
@@ -26,11 +21,6 @@ public class HttpContextEnricher : ILogEventEnricher
 		_httpContextAccessor = httpContextAccessor;
 
 	private IHttpAdapter Adapter => new HttpAdapter(_httpContextAccessor);
-#else
-	private IHttpAdapter Adapter => new HttpAdapter(HttpContext.Current);
-#endif
-
-
 
 	/// <summary> The property name added to enriched log events.</summary>
 	public const string PropertyName = SpecialKeys.HttpContext;
@@ -41,7 +31,8 @@ public class HttpContextEnricher : ILogEventEnricher
 		if (!Adapter.HasContext)
 			return;
 
-		var r = new HttpContextEnrichments {
+		var r = new HttpContextEnrichments
+		{
 			Http = Adapter.Http,
 			Server = Adapter.Server,
 			Url = Adapter.Url,

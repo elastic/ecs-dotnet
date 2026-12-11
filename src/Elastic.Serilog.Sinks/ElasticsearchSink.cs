@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,6 +57,8 @@ namespace Elastic.Serilog.Sinks
 
 		/// <inheritdoc cref="ElasticsearchSinkOptions"/>
 		public ElasticsearchSinkOptions(ITransport transport) : base(transport) { }
+
+		internal ElasticsearchSinkOptions(ITransport transport, IDisposable ownedConfiguration) : base(transport, ownedConfiguration) { }
 	}
 
 	/// <inheritdoc cref="ElasticsearchSinkOptions{TEcsDocument}"/>
@@ -61,10 +67,23 @@ namespace Elastic.Serilog.Sinks
 		where TEcsDocument : LogEventEcsDocument, new()
 	{
 		/// <inheritdoc cref="ElasticsearchSinkOptions"/>
-		public ElasticsearchSinkOptions() : this(new DistributedTransport(TransportHelper.Default())) { }
+		public ElasticsearchSinkOptions() : this(TransportHelper.Default()) { }
 
 		/// <inheritdoc cref="ElasticsearchSinkOptions"/>
+		/// <remarks>The <paramref name="transport"/> belongs to the caller: the sink does not dispose it</remarks>
 		public ElasticsearchSinkOptions(ITransport transport) => Transport = transport;
+
+		private ElasticsearchSinkOptions(TransportConfiguration configuration)
+			: this(new DistributedTransport(configuration), configuration) { }
+
+		internal ElasticsearchSinkOptions(ITransport transport, IDisposable ownedConfiguration)
+		{
+			Transport = transport;
+			OwnedConfiguration = ownedConfiguration;
+		}
+
+		/// <summary> The configuration of a transport created for these options. The sink disposes it, a supplied transport it does not </summary>
+		internal IDisposable? OwnedConfiguration { get; }
 
 		/// <inheritdoc cref="ITransport{TConfiguration}"/>
 		internal ITransport Transport { get; }
@@ -80,7 +99,7 @@ namespace Elastic.Serilog.Sinks
 		/// <summary>
 		/// Allows you to configure the <see cref="EcsDataStreamChannel{TEcsDocument}"/> used by the sink to send data to Elasticsearch
 		/// </summary>
-		public Action<DataStreamChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
+		public Action<IngestChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
 
 		/// <summary>
 		/// Allows programmatic access to active channel diagnostics listener when its created.
@@ -115,7 +134,7 @@ namespace Elastic.Serilog.Sinks
 	public class ElasticsearchSink : ElasticsearchSink<LogEventEcsDocument>
 	{
 		/// <inheritdoc cref="ElasticsearchSink"/>>
-		public ElasticsearchSink(ElasticsearchSinkOptions options) : base(options) {}
+		public ElasticsearchSink(ElasticsearchSinkOptions options) : base(options) { }
 	}
 
 	/// <inheritdoc cref="ElasticsearchSink"/>>
@@ -124,6 +143,7 @@ namespace Elastic.Serilog.Sinks
 	{
 		private readonly EcsTextFormatterConfiguration<TEcsDocument> _formatterConfiguration;
 		private readonly EcsDataStreamChannel<TEcsDocument> _channel;
+		private readonly IDisposable? _ownedConfiguration;
 		private ILoggingFailureListener _failureListener = SelfLog.FailureListener;
 
 		/// <inheritdoc cref="IElasticsearchSinkOptions"/>
@@ -133,18 +153,19 @@ namespace Elastic.Serilog.Sinks
 		public ElasticsearchSink(ElasticsearchSinkOptions<TEcsDocument> options)
 		{
 			Options = options;
+			_ownedConfiguration = options.OwnedConfiguration;
 			_formatterConfiguration = options.TextFormatting;
-			var channelOptions = new DataStreamChannelOptions<TEcsDocument>(options.Transport)
+			var channelOptions = new EcsDataStreamChannelOptions<TEcsDocument>(options.Transport, options.DataStream)
 			{
-				DataStream = options.DataStream,
-				ExportMaxRetriesCallback = EmitExportFailures,
-				SerializerContext = EcsJsonContext.Default,
+				IlmPolicy = options.IlmPolicy,
+				BootstrapMethod = options.BootstrapMethod,
+				ExportMaxRetriesCallback = EmitExportFailures
 			};
 			options.ConfigureChannel?.Invoke(channelOptions);
-			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new [] { new SelfLogCallbackListener<TEcsDocument>(options)});
+			// the channel registers the templates, when asked to, before its first export: nothing here waits for Elasticsearch
+			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new[] { new SelfLogCallbackListener<TEcsDocument>(options) });
 			if (_channel.DiagnosticsListener != null)
 				options.ChannelDiagnosticsCallback?.Invoke(_channel.DiagnosticsListener);
-			_channel.BootstrapElasticsearch(options.BootstrapMethod, options.IlmPolicy);
 		}
 
 		private void EmitExportFailures(IReadOnlyCollection<TEcsDocument> documents)
@@ -179,7 +200,20 @@ namespace Elastic.Serilog.Sinks
 		}
 
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
-		public void Dispose() => _channel.Dispose();
+		public void Dispose()
+		{
+			// the channel first: it can still be exporting through the transport
+			try
+			{
+				// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
+				try
+				{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
+				catch (Exception e) when (e is not OutOfMemoryException)
+				{ SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e); }
+				_channel.Dispose();
+			}
+			finally { _ownedConfiguration?.Dispose(); }
+		}
 
 		void ISetLoggingFailureListener.SetFailureListener(ILoggingFailureListener failureListener) =>
 			_failureListener = failureListener ?? throw new ArgumentNullException(nameof(failureListener));
@@ -204,10 +238,16 @@ namespace Elastic.Serilog.Sinks
 		public Action? PublishToOutboundChannelFailureCallback { get; }
 		public Action? ExportBufferCallback { get; }
 		public Action<int>? ExportRetryableCountCallback { get; }
+		public Action<TEcsDocument, long>? ItemExceedsBytesBudgetCallback { get; }
+		public Action<long>? ItemsAbandonedCallback { get; }
 		// ReSharper enable UnassignedGetOnlyAutoProperty
 
 		public SelfLogCallbackListener(ElasticsearchSinkOptions<TEcsDocument> options)
 		{
+			ItemExceedsBytesBudgetCallback = (_, bytes) =>
+				SelfLog.WriteLine("An event of {0} bytes is larger than the size budget of a bulk request to {1} and is dropped", bytes, options.DataStream);
+			ItemsAbandonedCallback = count =>
+				SelfLog.WriteLine("{0} events were abandoned: the sink was disposed before they were exported to {1}", count, options.DataStream);
 			ExportExceptionCallback = e =>
 			{
 				SelfLog.WriteLine("Observed an exception while writing to {0}", options.DataStream);
@@ -215,7 +255,8 @@ namespace Elastic.Serilog.Sinks
 			};
 			ExportResponseCallback = (response, _) =>
 			{
-				if (response == null) return;
+				if (response == null)
+					return;
 
 				if (response.TryGetElasticsearchServerError(out var error))
 					SelfLog.WriteLine("{0}", error);

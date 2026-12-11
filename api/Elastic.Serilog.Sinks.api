@@ -1,0 +1,65 @@
+assembly Elastic.Serilog.Sinks
+using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
+using Elastic.CommonSchema.Serilog: EcsTextFormatterConfiguration<>, IEcsTextFormatterConfiguration, LogEventEcsDocument
+using Elastic.Ingest.Elasticsearch: IngestChannelOptions<>
+using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
+using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
+using Elastic.Transport: ITransport, TransportConfigurationDescriptor
+using Serilog: LoggerConfiguration
+using Serilog.Configuration: LoggerSinkConfiguration
+using Serilog.Core: LoggingLevelSwitch
+using interface Serilog.Core: ILogEventSink, ISetLoggingFailureListener
+using Serilog.Events: LogEvent
+using struct Serilog.Events: LogEventLevel
+using System: Action<>, Uri
+using struct System: TimeSpan
+using interface System: IDisposable
+using System.Collections.Generic: ICollection<>
+using struct System.Threading.Channels: BoundedChannelFullMode
+
+namespace Elastic.Serilog.Sinks
+  static class ConfigSinkExtensions
+    static LoggerConfiguration ElasticCloud(this LoggerSinkConfiguration loggerConfiguration, BootstrapMethod bootstrapMethod, Uri? endpoint = null, string? cloudId = null, string? apiKey = null, string? username = null, string? password = null, string? dataStream = null, string? ilmPolicy = null, bool? includeHost = default, bool? includeActivity = default, bool? includeProcess = default, bool? includeUser = default, ICollection<string>? filterProperties = null, int? maxRetries = default, int? maxConcurrency = default, int? maxInflight = default, int? maxExportSize = default, TimeSpan? maxLifeTime = default, BoundedChannelFullMode? fullMode = default, Uri? proxy = null, string? proxyUsername = null, string? proxyPassword = null, string? fingerprint = null, bool debugMode = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose)
+    static LoggerConfiguration ElasticCloud(this LoggerSinkConfiguration loggerConfiguration, string cloudId, string username, string password, Action<ElasticsearchSinkOptions>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose)
+    static LoggerConfiguration Elasticsearch(this LoggerSinkConfiguration loggerConfiguration, BootstrapMethod bootstrapMethod, ICollection<Uri> nodes, bool useSniffing = false, string? dataStream = null, string? ilmPolicy = null, string? apiKey = null, string? username = null, string? password = null, bool? includeHost = default, bool? includeActivity = default, bool? includeProcess = default, bool? includeUser = default, ICollection<string>? filterProperties = null, int? maxRetries = default, int? maxConcurrency = default, int? maxInflight = default, int? maxExportSize = default, TimeSpan? maxLifeTime = default, BoundedChannelFullMode? fullMode = default, Uri? proxy = null, string? proxyUsername = null, string? proxyPassword = null, string? fingerprint = null, bool debugMode = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose)
+
+  class ElasticsearchSink : ElasticsearchSink<LogEventEcsDocument>
+    ElasticsearchSink(ElasticsearchSinkOptions options)
+
+  static class ElasticsearchSinkExtensions
+    static LoggerConfiguration ElasticCloud(this LoggerSinkConfiguration loggerConfiguration, string cloudId, string apiKey, Action<ElasticsearchSinkOptions>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose)
+    static LoggerConfiguration ElasticCloud<TEcsDocument>(this LoggerSinkConfiguration loggerConfiguration, string cloudId, string apiKey, Action<ElasticsearchSinkOptions<TEcsDocument>>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose) where TEcsDocument : LogEventEcsDocument, new()
+    static LoggerConfiguration ElasticCloud(this LoggerSinkConfiguration loggerConfiguration, string cloudId, string username, string password, Action<ElasticsearchSinkOptions>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose)
+    static LoggerConfiguration ElasticCloud<TEcsDocument>(this LoggerSinkConfiguration loggerConfiguration, string cloudId, string username, string password, Action<ElasticsearchSinkOptions<TEcsDocument>>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose) where TEcsDocument : LogEventEcsDocument, new()
+    static LoggerConfiguration Elasticsearch(this LoggerSinkConfiguration loggerConfiguration, ElasticsearchSinkOptions? options = null)
+    static LoggerConfiguration Elasticsearch<TEcsDocument>(this LoggerSinkConfiguration loggerConfiguration, ElasticsearchSinkOptions<TEcsDocument>? options = null) where TEcsDocument : LogEventEcsDocument, new()
+    static LoggerConfiguration Elasticsearch(this LoggerSinkConfiguration loggerConfiguration, ICollection<Uri> nodes, Action<ElasticsearchSinkOptions>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, bool useSniffing = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose)
+    static LoggerConfiguration Elasticsearch<TEcsDocument>(this LoggerSinkConfiguration loggerConfiguration, ICollection<Uri> nodes, Action<ElasticsearchSinkOptions<TEcsDocument>>? configureOptions = null, Action<TransportConfigurationDescriptor>? configureTransport = null, bool useSniffing = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose) where TEcsDocument : LogEventEcsDocument, new()
+
+  class ElasticsearchSinkOptions : ElasticsearchSinkOptions<LogEventEcsDocument>
+    ElasticsearchSinkOptions()
+    ElasticsearchSinkOptions(ITransport transport)
+
+  class ElasticsearchSinkOptions<TEcsDocument> : IElasticsearchSinkOptions where TEcsDocument : LogEventEcsDocument, new()
+    ElasticsearchSinkOptions()
+    ElasticsearchSinkOptions(ITransport transport)
+    BootstrapMethod BootstrapMethod { get; set; }
+    Action<IChannelDiagnosticsListener>? ChannelDiagnosticsCallback { get; set; }
+    Action<IngestChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
+    DataStreamName DataStream { get; set; }
+    string? IlmPolicy { get; set; }
+    LoggingLevelSwitch? LevelSwitch { get; set; }
+    LogEventLevel? MinimumLevel { get; set; }
+    EcsTextFormatterConfiguration<TEcsDocument> TextFormatting { get; set; }
+
+  class ElasticsearchSink<TEcsDocument> : ILogEventSink, IDisposable, ISetLoggingFailureListener where TEcsDocument : LogEventEcsDocument, new()
+    ElasticsearchSink(ElasticsearchSinkOptions<TEcsDocument> options)
+    IElasticsearchSinkOptions Options { get; }
+    void Dispose()
+    void Emit(LogEvent logEvent)
+
+  interface IElasticsearchSinkOptions
+    BootstrapMethod BootstrapMethod { get; }
+    DataStreamName DataStream { get; }
+    IEcsTextFormatterConfiguration EcsTextFormatterConfiguration { get; }
+    string? IlmPolicy { get; }

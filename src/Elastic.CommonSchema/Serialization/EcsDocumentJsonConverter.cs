@@ -65,9 +65,12 @@ public partial class EcsDocumentJsonConverter<TBase> where TBase : EcsDocument, 
 			writer.WriteString("message", value.Message);
 	}
 
-	private static void WriteLogEntity(Utf8JsonWriter writer, Log? value, JsonSerializerOptions options) {
-		if (value == null) return;
-		if (!value.ShouldSerialize) return;
+	private static void WriteLogEntity(Utf8JsonWriter writer, Log? value, JsonSerializerOptions options)
+	{
+		if (value == null)
+			return;
+		if (!value.ShouldSerialize)
+			return;
 
 		WriteProp(writer, "log", value, EcsJsonContext.Default.Log, options);
 	}
@@ -80,8 +83,10 @@ public partial class EcsDocumentJsonConverter<TBase> where TBase : EcsDocument, 
 
 	private static void WriteEcsEntity(Utf8JsonWriter writer, Ecs? value, JsonSerializerOptions options)
 	{
-		if (value == null) return;
-		if (!value.ShouldSerialize) return;
+		if (value == null)
+			return;
+		if (!value.ShouldSerialize)
+			return;
 
 		WriteProp(writer, "ecs", value, EcsJsonContext.Default.Ecs, options);
 	}
@@ -91,7 +96,8 @@ public partial class EcsDocumentJsonConverter<TBase> where TBase : EcsDocument, 
 
 	private static void WriteTimestamp(Utf8JsonWriter writer, BaseFieldSet value, JsonSerializerOptions options)
 	{
-		if (!value.Timestamp.HasValue) return;
+		if (!value.Timestamp.HasValue)
+			return;
 
 		writer.WritePropertyName("@timestamp");
 		var converter = GetDateTimeOffsetConverter(options);

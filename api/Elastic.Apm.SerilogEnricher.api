@@ -1,0 +1,14 @@
+assembly Elastic.Apm.SerilogEnricher
+using Serilog: LoggerConfiguration
+using Serilog.Configuration: LoggerEnrichmentConfiguration
+using Serilog.Core: ILogEventPropertyFactory
+using interface Serilog.Core: ILogEventEnricher
+using Serilog.Events: LogEvent
+
+namespace Elastic.Apm.SerilogEnricher
+  sealed class ElasticApmEnricher : ILogEventEnricher
+    ElasticApmEnricher()
+    void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
+
+  static class ElasticApmEnricherExtension
+    static LoggerConfiguration WithElasticApmCorrelationInfo(this LoggerEnrichmentConfiguration enrichmentConfiguration)

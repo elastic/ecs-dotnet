@@ -1,13 +1,17 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System.Threading.Channels;
 using Elastic.Ingest.Elasticsearch;
-using FluentAssertions;
-using Xunit;
+using AwesomeAssertions;
+using TUnit.Core;
 
 namespace Elastic.Serilog.Sinks.Tests;
 
 public class AppSettingsConfigTests : JsonConfigTestBase
 {
-	[Fact]
+	[Test]
 	public void SimpleConfiguration()
 	{
 		var json =
@@ -24,7 +28,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 			.And.Contain(n => n.Uri.ToString() == "http://elastichost:9200/");
 	}
 
-	[Fact]
+	[Test]
 	public void ComplexElasticsearchOptions()
 	{
 		var json =
@@ -68,7 +72,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		formatterConfig.IncludeUser.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeUser);
 		formatterConfig.IncludeProcess.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeProcess);
 
-		channel.Options.DataStream.ToString().Should().Be("logs-myapplication-default");
+		channel.Options.Strategy.Target.BulkUrl.Should().StartWith("logs-myapplication-default/");
 
 		channel.Options.BufferOptions.ExportMaxRetries.Should().Be(2);
 		channel.Options.BufferOptions.ExportMaxConcurrency.Should().Be(20);
@@ -88,7 +92,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		transportConfig.Authentication.Should().NotBeNull();
 	}
 
-	[Fact]
+	[Test]
 	public void ComplexCloudOptions()
 	{
 		var json =
@@ -131,7 +135,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		formatterConfig.IncludeUser.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeUser);
 		formatterConfig.IncludeProcess.Should().Be(sink.Options.EcsTextFormatterConfiguration.IncludeProcess);
 
-		channel.Options.DataStream.ToString().Should().Be("logs-myapplication-default");
+		channel.Options.Strategy.Target.BulkUrl.Should().StartWith("logs-myapplication-default/");
 
 		channel.Options.BufferOptions.ExportMaxRetries.Should().Be(2);
 		channel.Options.BufferOptions.ExportMaxConcurrency.Should().Be(20);

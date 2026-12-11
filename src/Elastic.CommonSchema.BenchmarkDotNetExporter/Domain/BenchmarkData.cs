@@ -13,13 +13,14 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 	{
 		/// <summary></summary>
 		[JsonConstructor]
-		public BenchmarkData() {}
+		public BenchmarkData() { }
 
 		/// <summary></summary>
 		public BenchmarkData(Statistics statistics, bool success)
 		{
 			Success = success;
-			if (statistics == null) return;
+			if (statistics == null)
+				return;
 
 			N = statistics.N;
 			Min = statistics.Min;

@@ -1,0 +1,8 @@
+# Only actions from GitHub (actions/) and from elastic/ are used, by their major tag; anything else is pinned to a commit.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        actions/*: ref-pin
+        elastic/*: ref-pin
+        "*": hash-pin

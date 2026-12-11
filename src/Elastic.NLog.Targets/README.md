@@ -77,12 +77,10 @@ var logger = LogManager.GetCurrentClassLogger();
   - _DataStreamNamespace_ - A user-configurable value used to group related data streams. Default: `default`.
 
 * **Export Index**
-  - _IndexFormat_ - The format string used to generate the Elasticsearch index name (e.g. `dotnet-{0:yyyy.MM.dd}`). Leave empty to disable index formatting. Default: empty.
-  - _IndexOffsetHours_ - The time offset, in hours, used when generating the index name. Use `0` for UTC or leave empty to use the system's local time. Default: empty.
-  - _IndexOperation_ - The operation type specified in the header of each bulk operation. Supported values are `Auto`, `Index`, and `Create`. Default: `Auto`.
+  - _IndexFormat_ - The format string used to generate the Elasticsearch index name (e.g. `dotnet-{0:yyyy.MM.dd}`). Leave empty to disable index formatting. Default = ''
+  - _IndexOffsetHours_ - The time offset, in hours, used when generating the index name. Use `0` for UTC or leave empty to use the system's local time. Default = ''
+  - _IndexOperation_ - The operation type specified in the header of each bulk operation. The channel writes with `index` when `IndexEventId` is set, otherwise with `create`.
   - _IndexEventId_ - An optional override for the document `_id`.
-
-**Note:** Exporting relies on an in-memory queue. Any events still in the queue will be lost if the application crashes or exits before they are exported.
 
 If you need stronger guarantees for log delivery, consider using [Elastic.CommonSchema.NLog](https://www.nuget.org/packages/Elastic.CommonSchema.NLog) together with NLog `FileTarget`, and use [Filebeat](https://www.elastic.co/beats/filebeat) to ship the resulting log files.
 

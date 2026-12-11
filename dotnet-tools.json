@@ -10,23 +10,23 @@
       "rollForward": false
     },
     "assembly-differ": {
-      "version": "0.17.0",
+      "version": "1.5.1",
       "commands": [
         "assembly-differ"
       ],
       "rollForward": false
     },
-    "release-notes": {
-      "version": "0.10.0",
+    "nupkg-validator": {
+      "version": "0.11.6",
       "commands": [
-        "release-notes"
+        "nupkg-validator"
       ],
       "rollForward": false
     },
-    "nupkg-validator": {
-      "version": "0.10.1",
+    "curb-cli": {
+      "version": "0.16.1",
       "commands": [
-        "nupkg-validator"
+        "curb"
       ],
       "rollForward": false
     }

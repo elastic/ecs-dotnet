@@ -7,16 +7,15 @@ using System.Linq;
 using Elastic.Apm;
 using Elastic.Apm.SerilogEnricher;
 using Elastic.Apm.Test.Common;
-using FluentAssertions;
+using AwesomeAssertions;
 using Serilog;
-using Xunit;
-using Xunit.Abstractions;
+using TUnit.Core;
 
 namespace Elastic.CommonSchema.Serilog.Tests
 {
 	public class EnrichmentsTests : LogTestsBase
 	{
-		public EnrichmentsTests(ITestOutputHelper output) : base(output) =>
+		public EnrichmentsTests() : base() =>
 			LoggerConfiguration = LoggerConfiguration
 				.Enrich.WithThreadId()
 				.Enrich.WithThreadName()
@@ -26,7 +25,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 				.Enrich.WithEnvironmentUserName()
 				.Enrich.WithElasticApmCorrelationInfo();
 
-		[Fact]
+		[Test]
 		public void EnrichmentsEndUpOnEcsLog() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("My log message!");
@@ -53,7 +52,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			// info.Server.User.Name.Should().NotBeEmpty();
 		});
 
-		[Fact]
+		[Test]
 		public void ElasticApmEnrichmentsEndUpOnEcsLog() => TestLogger((logger, getLogEvents) =>
 		{
 			var configuration = new MockConfiguration("my-service", "my-service-node-name", "0.2.1");

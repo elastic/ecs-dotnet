@@ -1,3 +1,7 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using BenchmarkDotNet.Mathematics;
@@ -9,7 +13,7 @@ public class Percentiles
 {
 	/// <summary></summary>
 	[JsonConstructor]
-	public Percentiles() {}
+	public Percentiles() { }
 
 	/// <summary></summary>
 	[JsonPropertyName("p0"), DataMember(Name = "p0"), JsonInclude]
@@ -25,7 +29,7 @@ public class Percentiles
 	public double P67 { get; internal set; }
 	/// <summary></summary>
 	[JsonPropertyName("p80"), DataMember(Name = "p80"), JsonInclude]
-	public double P80 { get; internal set;  }
+	public double P80 { get; internal set; }
 	/// <summary></summary>
 	[JsonPropertyName("p85"), DataMember(Name = "p85"), JsonInclude]
 	public double P85 { get; internal set; }
@@ -42,7 +46,8 @@ public class Percentiles
 	/// <summary></summary>
 	public Percentiles(PercentileValues values)
 	{
-		if (values == null) return;
+		if (values == null)
+			return;
 		P0 = values.P0;
 		P25 = values.P25;
 		P50 = values.P50;

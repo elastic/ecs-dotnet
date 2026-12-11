@@ -16,7 +16,9 @@ permissions:
 ## Concurrency only allowed in the main branch.
 ## So old builds running for old commits within the same Pull Request are cancelled
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
+    # Not ${{ github.workflow }}: this workflow has the same name as test.yml (the required check), so the two would share a
+    # group and cancel each other's runs when a pull request triggers both.
+    group: test-docs-${{ github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

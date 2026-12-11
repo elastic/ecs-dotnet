@@ -1,10 +1,14 @@
+// Licensed to Elasticsearch B.V under one or more agreements.
+// Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
+// See the LICENSE file in the project root for more information
+
 // -- Start an Elasticsearch Instance --
 
 using Elastic.Clients.Elasticsearch;
 using Elastic.Elasticsearch.Ephemeral;
 using Elastic.Extensions.Logging;
 
-using var cluster = new EphemeralCluster("9.0.0");
+using var cluster = new EphemeralCluster("9.6.1");
 var client = CreateClient(cluster);
 //check if an instance is already running before starting
 if (!(await client.InfoAsync()).IsValidResponse)

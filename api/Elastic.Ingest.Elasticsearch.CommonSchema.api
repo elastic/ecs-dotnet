@@ -1,0 +1,74 @@
+assembly Elastic.Ingest.Elasticsearch.CommonSchema
+using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
+using Elastic.CommonSchema: EcsDocument
+using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
+using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
+using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
+using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
+using System: Action<>, Func<,>, Uri
+using struct System: DateTimeOffset, TimeSpan
+using System.Collections.Generic: ICollection<>
+
+namespace Elastic.Ingest.Elasticsearch.CommonSchema
+  class EcsDataStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsDataStreamChannelOptions(ITransport transport, DataStreamName dataStream)
+    string? IlmPolicy { get; set; }
+
+  class EcsDataStreamChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
+    EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options)
+
+  class EcsIndexChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsIndexChannelOptions(ITransport transport, string indexFormat)
+    Func<TEcsDocument, string?>? Id { get; set; }
+    string? IlmPolicy { get; set; }
+    TimeSpan? IndexOffset { get; set; }
+    Func<TEcsDocument, DateTimeOffset?>? Timestamp { get; set; }
+
+  class EcsIndexChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
+    EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options)
+
+  enum ElasticNodePoolKind
+    Auto = 0
+    Single = 1
+    Sniffing = 2
+    Static = 3
+    Sticky = 4
+    StickySniffing = 5
+    Cloud = 6
+
+  sealed class ElasticTransportSettings
+    ElasticTransportSettings()
+    string? ApiKey { get; set; }
+    string? CertificateFingerprint { get; set; }
+    string? CloudId { get; set; }
+    int? ConnectionLimit { get; set; }
+    TimeSpan? DeadTimeout { get; set; }
+    bool? DisableMetaHeader { get; set; }
+    bool? DisablePing { get; set; }
+    TimeSpan? DnsRefreshTimeout { get; set; }
+    bool EnableDebugMode { get; set; }
+    bool? EnableHttpCompression { get; set; }
+    TimeSpan? MaxDeadTimeout { get; set; }
+    TimeSpan? MaxRetryTimeout { get; set; }
+    int? MaximumRetries { get; set; }
+    ElasticNodePoolKind NodePool { get; set; }
+    Uri[]? Nodes { get; set; }
+    Action<NodeStateChange>? OnNodeStateChanged { get; set; }
+    string? Password { get; set; }
+    TimeSpan? PingTimeout { get; set; }
+    Uri? Proxy { get; set; }
+    string? ProxyPassword { get; set; }
+    string? ProxyUsername { get; set; }
+    IRequestInvoker? RequestInvoker { get; set; }
+    TimeSpan? RequestTimeout { get; set; }
+    TimeSpan? SniffLifeSpan { get; set; }
+    bool? SniffOnConnectionFault { get; set; }
+    bool? SniffOnStartup { get; set; }
+    bool? Sniffing { get; set; }
+    Uri? Uri { get; set; }
+    string? Username { get; set; }
+    TransportConfigurationDescriptor CreateConfiguration()
+    NodePool CreateNodePool()
+    static string Describe(NodeStateChange change)
