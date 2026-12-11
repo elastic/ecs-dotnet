@@ -110,7 +110,7 @@ jobs:
       run: ./build.sh release -c false
 
   aot-validate:
-    # TEMPORARY: off to speed up merges. Remove if: false to restore (the macOS and Windows entries were dropped from the matrix below).
+    # TEMPORARY: off to speed up merges. Remove if: false to restore.
     if: false
     runs-on: ${{ matrix.os.runner }}
     permissions:
@@ -122,7 +122,12 @@ jobs:
           - runner: ubuntu-latest
             folder: linux-x64
             binary: ecs-aot-smoketest
-          # TEMPORARY: macos-latest (osx-arm64) and windows-latest (win-x64, ecs-aot-smoketest.exe) are off to speed up merges
+          - runner: macos-latest
+            folder: osx-arm64
+            binary: ecs-aot-smoketest
+          - runner: windows-latest
+            folder: win-x64
+            binary: ecs-aot-smoketest.exe
     steps:
       - uses: actions/checkout@v7
         with:
