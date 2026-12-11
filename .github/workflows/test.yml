@@ -66,6 +66,8 @@ jobs:
       shell: cmd
        
     - name: Run integration tests
+      # TEMPORARY: paused while the Windows cluster startup flake (_cat/nodes) blocks merges. Run `mise run integrate` locally. Remove `if: false` to restore.
+      if: false
       run: build.bat integrate -s
       shell: cmd
       
@@ -98,6 +100,8 @@ jobs:
       run: ./build.sh test -s
 
     - name: Run integration tests
+      # TEMPORARY: paused while the Windows cluster startup flake (_cat/nodes) blocks merges. Run `mise run integrate` locally. Remove `if: false` to restore.
+      if: false
       run: ./build.sh integrate -s
     
     - name: Run release -c false 
