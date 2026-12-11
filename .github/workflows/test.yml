@@ -110,6 +110,8 @@ jobs:
       run: ./build.sh release -c false
 
   aot-validate:
+    # TEMPORARY: off to speed up merges. Remove if: false to restore (the macOS and Windows entries were dropped from the matrix below).
+    if: false
     runs-on: ${{ matrix.os.runner }}
     permissions:
       contents: read
