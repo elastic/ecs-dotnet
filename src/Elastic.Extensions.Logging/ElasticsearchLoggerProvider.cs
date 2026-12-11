@@ -156,8 +156,11 @@ namespace Elastic.Extensions.Logging
 			// the channel registers the templates, when asked to, before its first export: creating it does not wait for Elasticsearch
 			if (loggerOptions.Index != null)
 			{
-				var indexChannelOptions = EcsIndexChannel<LogEvent>.CreateOptions(transport, loggerOptions.Index.Format, loggerOptions.Index.IndexOffset);
-				indexChannelOptions.SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default];
+				var indexChannelOptions = new EcsIndexChannelOptions<LogEvent>(transport, loggerOptions.Index.Format)
+				{
+					IndexOffset = loggerOptions.Index.IndexOffset,
+					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
+				};
 				SetupChannelOptions(_channelConfigurations, indexChannelOptions);
 				return new EcsIndexChannel<LogEvent>(indexChannelOptions);
 			}
@@ -165,14 +168,15 @@ namespace Elastic.Extensions.Logging
 			{
 				var dataStreamNameOptions = loggerOptions.DataStream ?? new DataStreamNameOptions();
 
-				var dataStreamChannelOptions = EcsDataStreamChannel<LogEvent>.CreateOptions(
+				var dataStreamChannelOptions = new EcsDataStreamChannelOptions<LogEvent>(
 					transport,
-					new DataStreamName(dataStreamNameOptions.Type, dataStreamNameOptions.DataSet, dataStreamNameOptions.Namespace),
-					loggerOptions.IlmPolicy,
-					loggerOptions.BootstrapMethod
-				);
-				dataStreamChannelOptions.EventWriter = LogEventWriterInstance;
-				dataStreamChannelOptions.SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default];
+					new DataStreamName(dataStreamNameOptions.Type, dataStreamNameOptions.DataSet, dataStreamNameOptions.Namespace))
+				{
+					IlmPolicy = loggerOptions.IlmPolicy,
+					BootstrapMethod = loggerOptions.BootstrapMethod,
+					EventWriter = LogEventWriterInstance,
+					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
+				};
 
 				SetupChannelOptions(_channelConfigurations, dataStreamChannelOptions);
 				return new EcsDataStreamChannel<LogEvent>(dataStreamChannelOptions);

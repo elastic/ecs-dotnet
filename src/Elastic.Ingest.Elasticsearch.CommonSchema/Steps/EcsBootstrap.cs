@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,7 +22,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 		/// <summary> The name of a template of ECS documents: the name of the stream or index with the ECS version </summary>
 		public static string Versioned(string name) => $"{name}-{EcsDocument.Version}";
 
-		public static StepPlan Plan(string unversionedName, string? ilmPolicy, bool dataStream) =>
+		public static StepPlan Plan(string unversionedName, Func<string?> ilmPolicy, bool dataStream) =>
 			StepPlan.Create(
 				BootstrapKeys.Available,
 				new IIngestStep[]
@@ -63,7 +64,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 	}
 
 	/// <summary> Registers the component templates of ECS, and the one that points the template at an ILM policy </summary>
-	internal sealed class EcsComponentTemplatesStep(string unversionedName, string? ilmPolicy) : BootstrapStep
+	internal sealed class EcsComponentTemplatesStep(string unversionedName, Func<string?> getIlmPolicy) : BootstrapStep
 	{
 		public override string Name => "EcsComponentTemplates";
 
@@ -73,6 +74,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 
 		public override async Task<StepOutcome> RunAsync(IngestContext context, CancellationToken ctx = default)
 		{
+			var ilmPolicy = getIlmPolicy();
 			var inputs = context.Get(BootstrapKeys.Inputs);
 			var serverless = context.Get(BootstrapKeys.IsServerless);
 			var settingsName = EcsBootstrap.IlmSettingsName(inputs.TemplateName);
@@ -121,7 +123,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 	}
 
 	/// <summary> Registers the index template of a data stream of ECS documents, unless one exists </summary>
-	internal sealed class EcsDataStreamTemplateStep(string? ilmPolicy) : DataStreamTemplateStep
+	internal sealed class EcsDataStreamTemplateStep(Func<string?> getIlmPolicy) : DataStreamTemplateStep
 	{
 		public override string Name => "EcsDataStreamTemplate";
 
@@ -134,13 +136,13 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 
 		protected override string BuildIndexTemplateBody(BootstrapInputs inputs, string channelHash)
 		{
-			var components = EcsBootstrap.ComposedOf(GetInferredComponentTemplates(inputs), ilmPolicy, EcsBootstrap.IlmSettingsName(inputs.TemplateName));
+			var components = EcsBootstrap.ComposedOf(GetInferredComponentTemplates(inputs), getIlmPolicy(), EcsBootstrap.IlmSettingsName(inputs.TemplateName));
 			return IndexTemplates.GetIndexTemplateForElasticsearchComposable(inputs.TemplateWildcard, components);
 		}
 	}
 
 	/// <summary> Registers the index template of indices of ECS documents, unless one exists </summary>
-	internal sealed class EcsIndexTemplateStep(string? ilmPolicy) : IndexTemplateStep
+	internal sealed class EcsIndexTemplateStep(Func<string?> getIlmPolicy) : IndexTemplateStep
 	{
 		public override string Name => "EcsIndexTemplate";
 
@@ -153,7 +155,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 
 		protected override string BuildIndexTemplateBody(BootstrapInputs inputs, string channelHash)
 		{
-			var components = EcsBootstrap.ComposedOf([], ilmPolicy, EcsBootstrap.IlmSettingsName(inputs.TemplateName));
+			var components = EcsBootstrap.ComposedOf([], getIlmPolicy(), EcsBootstrap.IlmSettingsName(inputs.TemplateName));
 			var template = IndexTemplates.GetIndexTemplateForElasticsearchComposable(inputs.TemplateWildcard, components);
 			// the template of ECS is one of a data stream: an index has no data_stream
 			return template.Replace("\"data_stream\": {},", "");

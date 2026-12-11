@@ -13,9 +13,9 @@ The shippers and `Elastic.Ingest.Elasticsearch.CommonSchema` build on `Elastic.I
 | Before | Now |
 |---|---|
 | `EcsDataStreamChannel<T>` / `EcsIndexChannel<T>` derive from `DataStreamChannel<T>` / `IndexChannel<T>` | They derive from `IngestChannel<T>` |
-| `new DataStreamChannelOptions<T>(transport) { DataStream = ... }` | `EcsDataStreamChannel<T>.CreateOptions(transport, dataStreamName, ilmPolicy, bootstrapMethod)` |
-| `new IndexChannelOptions<T>(transport) { IndexFormat, TimestampLookup, BulkOperationIdLookup, IndexOffset }` | `EcsIndexChannel<T>.CreateOptions(transport, indexFormat, indexOffset, id, timestamp, ilmPolicy, bootstrapMethod)` |
-| `channel.BootstrapElasticsearch[Async](method, ilmPolicy)` | Removed. Pass `bootstrapMethod` and `ilmPolicy` to `CreateOptions`. The channel bootstraps before its first export |
+| `new DataStreamChannelOptions<T>(transport) { DataStream = ... }` | `new EcsDataStreamChannelOptions<T>(transport, dataStreamName) { IlmPolicy, BootstrapMethod, BufferOptions, ... }` |
+| `new IndexChannelOptions<T>(transport) { IndexFormat, TimestampLookup, BulkOperationIdLookup, IndexOffset }` | `new EcsIndexChannelOptions<T>(transport, indexFormat) { IndexOffset, Id, Timestamp, IlmPolicy, BootstrapMethod, ... }` |
+| `channel.BootstrapElasticsearch[Async](method, ilmPolicy)` | Removed. Set `BootstrapMethod` and `IlmPolicy` on the options. The channel bootstraps before its first export |
 | `ElasticsearchChannelOptionsBase<T>` | `IngestChannelOptionsBase<T>` |
 | Serilog `ElasticsearchSinkOptions.ConfigureChannel`: `Action<DataStreamChannelOptions<T>>` | `Action<IngestChannelOptions<T>>` |
 | NLog `IndexOperation` (an enum) | Obsolete `string`, ignored, a warning is logged when set |

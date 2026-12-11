@@ -30,8 +30,11 @@ public class DataStreamIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var targetDataStream = new DataStreamName($"timeseriesdocs-{suffix}", "dotnet");
 		var slim = new CountdownEvent(1);
-		var options = EcsDataStreamChannel<TimeSeriesDocument>.CreateOptions(Client.Transport, targetDataStream, "7-days-default");
-		options.BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 };
+		var options = new EcsDataStreamChannelOptions<TimeSeriesDocument>(Client.Transport, targetDataStream)
+		{
+			IlmPolicy = "7-days-default",
+			BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 }
+		};
 		var channel = new EcsDataStreamChannel<TimeSeriesDocument>(options);
 
 		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
@@ -76,9 +79,12 @@ public class DataStreamIngestionTests : IntegrationTestBase
 		var suffix = Guid.NewGuid().ToString("N")[..8];
 		var targetDataStream = new DataStreamName($"customtimeseriesdocs-{suffix}", "dotnet");
 		var slim = new CountdownEvent(1);
-		var options = EcsDataStreamChannel<TimeSeriesDocument>.CreateOptions(Client.Transport, targetDataStream, "7-days-default");
-		options.BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 };
-		options.EventWriter = new CustomEventWriter<TimeSeriesDocument>();
+		var options = new EcsDataStreamChannelOptions<TimeSeriesDocument>(Client.Transport, targetDataStream)
+		{
+			IlmPolicy = "7-days-default",
+			BufferOptions = new BufferOptions { WaitHandle = slim, OutboundBufferMaxSize = 1 },
+			EventWriter = new CustomEventWriter<TimeSeriesDocument>()
+		};
 		var channel = new EcsDataStreamChannel<TimeSeriesDocument>(options);
 
 		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);

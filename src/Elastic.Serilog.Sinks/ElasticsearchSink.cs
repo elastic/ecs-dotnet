@@ -151,8 +151,12 @@ namespace Elastic.Serilog.Sinks
 			Options = options;
 			_ownedConfiguration = options.OwnedConfiguration;
 			_formatterConfiguration = options.TextFormatting;
-			var channelOptions = EcsDataStreamChannel<TEcsDocument>.CreateOptions(options.Transport, options.DataStream, options.IlmPolicy, options.BootstrapMethod);
-			channelOptions.ExportMaxRetriesCallback = EmitExportFailures;
+			var channelOptions = new EcsDataStreamChannelOptions<TEcsDocument>(options.Transport, options.DataStream)
+			{
+				IlmPolicy = options.IlmPolicy,
+				BootstrapMethod = options.BootstrapMethod,
+				ExportMaxRetriesCallback = EmitExportFailures
+			};
 			options.ConfigureChannel?.Invoke(channelOptions);
 			// the channel registers the templates, when asked to, before its first export: nothing here waits for Elasticsearch
 			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new[] { new SelfLogCallbackListener<TEcsDocument>(options) });

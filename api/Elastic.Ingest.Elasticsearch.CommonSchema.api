@@ -2,7 +2,6 @@ assembly Elastic.Ingest.Elasticsearch.CommonSchema
 using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
 using Elastic.CommonSchema: EcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
-using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
 using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
@@ -11,15 +10,24 @@ using struct System: DateTimeOffset, TimeSpan
 using System.Collections.Generic: ICollection<>
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
+  class EcsDataStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsDataStreamChannelOptions(ITransport transport, DataStreamName dataStream)
+    string? IlmPolicy { get; set; }
+
   class EcsDataStreamChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
-    EcsDataStreamChannel(IngestChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
-    EcsDataStreamChannel(IngestChannelOptions<TEcsDocument> options)
-    static IngestChannelOptions<TEcsDocument> CreateOptions(ITransport transport, DataStreamName dataStream, string? ilmPolicy = null, BootstrapMethod bootstrapMethod = BootstrapMethod.None)
+    EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
+    EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options)
+
+  class EcsIndexChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsIndexChannelOptions(ITransport transport, string indexFormat)
+    Func<TEcsDocument, string?>? Id { get; set; }
+    string? IlmPolicy { get; set; }
+    TimeSpan? IndexOffset { get; set; }
+    Func<TEcsDocument, DateTimeOffset?>? Timestamp { get; set; }
 
   class EcsIndexChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
-    EcsIndexChannel(IngestChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
-    EcsIndexChannel(IngestChannelOptions<TEcsDocument> options)
-    static IngestChannelOptions<TEcsDocument> CreateOptions(ITransport transport, string indexFormat, TimeSpan? indexOffset = default, Func<TEcsDocument, string?>? id = null, Func<TEcsDocument, DateTimeOffset?>? timestamp = null, string? ilmPolicy = null, BootstrapMethod bootstrapMethod = BootstrapMethod.None)
+    EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
+    EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options)
 
   enum ElasticNodePoolKind
     Auto = 0

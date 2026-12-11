@@ -61,16 +61,17 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 
 			var benchmarksCount = summary.Reports.Length;
 			Exception observedException = null;
-			var options = EcsDataStreamChannel<BenchmarkDocument>.CreateOptions(
+			var options = new EcsDataStreamChannelOptions<BenchmarkDocument>(
 				Transport,
-				new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace),
-				bootstrapMethod: Options.BootstrapMethod
-			);
-			options.BufferOptions = new BufferOptions
+				new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace))
 			{
-				WaitHandle = waitHandle,
-				OutboundBufferMaxSize = benchmarksCount,
-				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
+				BootstrapMethod = Options.BootstrapMethod,
+				BufferOptions = new BufferOptions
+				{
+					WaitHandle = waitHandle,
+					OutboundBufferMaxSize = benchmarksCount,
+					OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
+				}
 			};
 			options.ExportExceptionCallback = e => observedException ??= e;
 			options.ExportResponseCallback = (response, _) =>
