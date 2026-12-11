@@ -2,7 +2,6 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-#if NET
 using System.Security.Claims;
 using Elastic.CommonSchema;
 using Elastic.CommonSchema.Serilog.Adapters;
@@ -38,7 +37,8 @@ namespace Elastic.Serilog.Enrichers.Web.Adapters
 
 				var userAgent = _httpContextAccessor.HttpContext.Request.Headers["User-Agent"];
 
-				if (string.IsNullOrEmpty(userAgent)) return null;
+				if (string.IsNullOrEmpty(userAgent))
+					return null;
 
 				var clientInfo = UAParser.Parse(userAgent);
 
@@ -104,7 +104,8 @@ namespace Elastic.Serilog.Enrichers.Web.Adapters
 		{
 			get
 			{
-				if (_httpContextAccessor?.HttpContext == null) return null;
+				if (_httpContextAccessor?.HttpContext == null)
+					return null;
 
 				var request = _httpContextAccessor.HttpContext.Request;
 
@@ -197,4 +198,3 @@ namespace Elastic.Serilog.Enrichers.Web.Adapters
 		}
 	}
 }
-#endif
