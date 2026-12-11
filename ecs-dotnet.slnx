@@ -75,6 +75,7 @@
     <File Path="build.sh" />
     <File Path="contributing.md" />
     <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
     <File Path="dotnet-tools.json" />
     <File Path="ecs-dotnet.sln" />
     <File Path="ecs-dotnet.sln.DotSettings" />

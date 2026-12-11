@@ -41,9 +41,9 @@
     <PackageVersion Include="MinVer" Version="6.0.0" />
     <PackageVersion Include="NEST" Version="7.8.1" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
-    <PackageVersion Include="NLog" Version="6.1.0" />
-    <PackageVersion Include="NLog.Extensions.Logging" Version="6.1.1" />
-    <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.1" />
+    <PackageVersion Include="NLog" Version="6.1.4" />
+    <PackageVersion Include="NLog.Extensions.Logging" Version="6.1.4" />
+    <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.4" />
     <PackageVersion Include="Octokit" Version="7.1.0" />
     <PackageVersion Include="RazorLight" Version="2.3.0" />
     <PackageVersion Include="Runna.Fs" Version="0.2.1" />
