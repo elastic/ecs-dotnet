@@ -151,7 +151,7 @@ namespace Elastic.Extensions.Logging
 			}
 		}
 
-		private IBufferedChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport)
+		private IngestChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport)
 		{
 			// the channel registers the templates, when asked to, before its first export: creating it does not wait for Elasticsearch
 			if (loggerOptions.Index != null)
@@ -187,19 +187,26 @@ namespace Elastic.Extensions.Logging
 		{
 			private readonly IDisposable? _ownedConfiguration;
 
-			public Shipper(IBufferedChannel<LogEvent> channel, IDisposable? ownedConfiguration)
+			public Shipper(IngestChannel<LogEvent> channel, IDisposable? ownedConfiguration)
 			{
 				Channel = channel;
 				_ownedConfiguration = ownedConfiguration;
 			}
 
-			public IBufferedChannel<LogEvent> Channel { get; }
+			public IngestChannel<LogEvent> Channel { get; }
 
 			public void Dispose()
 			{
 				// the channel first: it can still be exporting through the transport
 				try
-				{ Channel.Dispose(); }
+				{
+					// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
+					try
+					{ Channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
+					catch (Exception e) when (e is not OutOfMemoryException)
+					{ System.Diagnostics.Debug.WriteLine($"Waiting for the Elasticsearch events to be exported failed: {e}"); }
+					Channel.Dispose();
+				}
 				finally { _ownedConfiguration?.Dispose(); }
 			}
 		}
