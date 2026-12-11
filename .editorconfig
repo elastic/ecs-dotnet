@@ -1,5 +1,8 @@
 root=true
 
+[*.{cs,fs}]
+file_header_template=Licensed to Elasticsearch B.V under one or more agreements.\nElasticsearch B.V licenses this file to you under the Apache 2.0 License.\nSee the LICENSE file in the project root for more information
+
 [*.fs]
 max_line_length=160
 fsharp_max_if_then_else_short_width=160

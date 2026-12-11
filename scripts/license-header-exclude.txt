@@ -1,0 +1,1 @@
+src/Elastic.Serilog.Enrichers.Web/Lib/UAParser.cs
