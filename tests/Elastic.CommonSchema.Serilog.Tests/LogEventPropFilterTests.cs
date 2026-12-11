@@ -35,7 +35,7 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		{
 			var parser = new MessageTemplateParser();
 			return new LogEvent(
-				DateTimeOffset.Now,
+				new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
 				LogEventLevel.Information,
 				null,
 				parser.Parse("My Log message!"),

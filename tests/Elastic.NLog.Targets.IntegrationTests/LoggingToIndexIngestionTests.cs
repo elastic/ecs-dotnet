@@ -34,8 +34,13 @@ namespace NLog.Targets.Elastic.IntegrationTests
 				cfg.NodePoolType = ElasticPoolType.Static;
 			});
 
-			var date = DateTimeOffset.Now;
-			var indexName = string.Format(indexFormat, date);
+			// the event is stamped by NLog's time source: pin it, so the index of the event is known
+			var date = new DateTimeOffset(2024, 5, 27, 10, 0, 0, TimeSpan.Zero);
+			var timeSource = global::NLog.Time.TimeSource.Current;
+			global::NLog.Time.TimeSource.Current = new FixedTimeSource(date.UtcDateTime);
+			try
+			{
+			var indexName = string.Format(indexFormat, date.ToLocalTime());
 
 			var index = await Client.Indices.GetAsync(new GetIndexRequest(indexName));
 			index.Indices.Should().BeNullOrEmpty();
@@ -58,6 +63,17 @@ namespace NLog.Targets.Elastic.IntegrationTests
 
 			var hit = searchResult.Hits.First();
 			hit.Index.Should().Be(indexName);
+			}
+			finally
+			{
+				global::NLog.Time.TimeSource.Current = timeSource;
+			}
+		}
+
+		private sealed class FixedTimeSource(DateTime utc) : global::NLog.Time.TimeSource
+		{
+			public override DateTime Time => utc;
+			public override DateTime FromSystemTime(DateTime systemTime) => systemTime.ToUniversalTime();
 		}
 	}
 }

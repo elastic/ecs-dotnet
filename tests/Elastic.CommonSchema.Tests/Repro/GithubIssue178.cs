@@ -11,7 +11,7 @@ namespace Elastic.CommonSchema.Tests.Repro
 		{
 			var x = new EcsDocument
 			{
-				Timestamp = DateTime.UtcNow,
+				Timestamp = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
 				Organization = new Organization { Id = Guid.NewGuid().ToString() }
 			};
 

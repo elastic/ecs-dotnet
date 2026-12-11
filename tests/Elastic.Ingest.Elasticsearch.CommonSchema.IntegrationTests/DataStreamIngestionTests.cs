@@ -44,7 +44,7 @@ public class DataStreamIngestionTests : IntegrationTestBase
 			await Client.Indices.GetDataStreamAsync(new GetDataStreamRequest(targetDataStream.ToString()));
 		dataStream.DataStreams.Should().BeNullOrEmpty();
 
-		channel.TryWrite(new TimeSeriesDocument { Timestamp = DateTimeOffset.Now, Message = "hello-world" });
+		channel.TryWrite(new TimeSeriesDocument { Timestamp = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), Message = "hello-world" });
 		if (!slim.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)))
 			throw new Exception($"No flush occurred in 30 seconds: {channel}", channel.DiagnosticsListener?.ObservedException);
 

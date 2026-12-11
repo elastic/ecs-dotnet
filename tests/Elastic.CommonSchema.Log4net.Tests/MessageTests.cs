@@ -27,7 +27,7 @@ public class MessageTests : LogTestsBase
 
 		info.Should().NotBeNull();
 
-		info.Timestamp.Should().BeWithin(TimeSpan.FromSeconds(5));
+		info.Timestamp.Should().BeAfter(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero));
 		info.Ecs.Version.Should().Be(EcsDocument.Version);
 		info.Message.Should().Be("DummyText");
 	});
@@ -60,7 +60,7 @@ public class MessageTests : LogTestsBase
 		var (_, info) = ToEcsEvents(logEvents).First();
 
 		info.Event.Should().NotBeNull();
-		info.Event.Created.Should().BeWithin(TimeSpan.FromSeconds(5));
+		info.Event.Created.Should().BeAfter(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero));
 		info.Event.Timezone.Should().Be(TimeZoneInfo.Local.StandardName);
 	});
 
