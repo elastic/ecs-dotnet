@@ -27,7 +27,7 @@ Writing to `Elasticsearch`
 	{
 		channelOpts.BufferOptions = new BufferOptions 
 		{ 
-			ConcurrentConsumers = 10 
+			ExportMaxConcurrency = 10
 		};
 	};
 })
