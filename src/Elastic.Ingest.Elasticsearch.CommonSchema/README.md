@@ -12,13 +12,8 @@ A channel can be created to push data to the `logs-dotnet-default` data stream.
 
 ```csharp
 var dataStream = new DataStreamName("logs", "dotnet");
-var bufferOptions = new BufferOptions { }
-var options = new DataStreamChannelOptions<EcsDocument>(transport)
-{
-  DataStream = dataStream,
-  BufferOptions = bufferOptions
-};
-var channel = new EcsDataStreamChannel<EcsDocument>(options);
+var channel = new EcsDataStreamChannel<EcsDocument>(
+    EcsDataStreamChannel<EcsDocument>.CreateOptions(transport, dataStream));
 ```
 
 NOTE: read more about Elastic's data stream naming convention here:
@@ -41,12 +36,11 @@ A channel that specializes in writing catalog data to Elastic indices.
 We can create an `EcsIndexChannel<>` to push `EcsDocument` (or subclassed) instances.
 
 ```csharp
-var options = new IndexChannelOptions<EcsDocument>(transport)
-{
-    IndexFormat = "catalog-data-{0:yyyy.MM.dd}",
-    // BulkOperationIdLookup = c => null,
-    TimestampLookup = c => c.Timestamp,
-};
+var options = EcsIndexChannel<CatalogDocument>.CreateOptions(
+    transport,
+    indexFormat: "catalog-data-{0:yyyy.MM.dd}",
+    // id: c => c.Id,
+    timestamp: c => c.Timestamp);
 var channel = new EcsIndexChannel<CatalogDocument>(options);
 ```
 
@@ -62,19 +56,23 @@ var doc = new CatalogDocument
 channel.TryWrite(doc);
 ```
 
-This will push data to `catalog-data-2023.01.1` because `TimestampLookup` yields `Timestamp` to `IndexFormat`.
+This will push data to `catalog-data-2023.01.1` because the `timestamp` function yields the document's `Timestamp` to the index format.
 
-`IndexFormat` can also simply be a fixed string to write to an Elasticsearch alias/index.
+The index format can also simply be a fixed string to write to an Elasticsearch alias/index.
 
-`BulkOperationIdLookup` determines if the document should be pushed to Elasticsearch using a `create` or `index` operation.
+When an `id` function is given the document is written with an `index` operation and that id, otherwise with `create`.
 
 ### Bootstrapping target Datastream or Index
 
 Optionally the target data stream or index can be bootstrapped using the following.
 
 ```csharp
-await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure, "7-days-default"); 
+var options = EcsDataStreamChannel<EcsDocument>.CreateOptions(
+    transport, dataStream, ilmPolicy: "7-days-default", bootstrapMethod: BootstrapMethod.Failure);
+var channel = new EcsDataStreamChannel<EcsDocument>(options);
 ```
+
+The channel bootstraps itself before its first export. The default is `BootstrapMethod.None`, which writes nothing.
 
 This will bootstrap: 
 
