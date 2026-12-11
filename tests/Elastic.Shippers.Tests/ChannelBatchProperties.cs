@@ -26,14 +26,14 @@ public class ChannelBatchProperties
 	// the first request of a bulk is followed by at most this many retries (BufferOptions.ExportMaxRetries)
 	private const int MaxRetries = 3;
 
-	private enum Kind { Ok, TooManyRequests, Unavailable, BadGateway, ServerError, Throws, SomeItemsUnavailable }
+	private enum Kind { Ok, TooManyRequests, Unavailable, BadGateway, GatewayTimeout, ServerError, Throws, SomeItemsFailing }
 
-	/// <summary> What the cluster answers: for <see cref="Kind.SomeItemsUnavailable"/> the bit <c>i</c> of the mask says item <c>i</c> of the bulk fails with 503 </summary>
-	private readonly record struct Answer(Kind Kind, int Mask);
+	/// <summary> What the cluster answers: for <see cref="Kind.SomeItemsFailing"/> the bit <c>i</c> of the mask says item <c>i</c> of the bulk fails with <c>ItemStatus</c>, a status an item is sent again for </summary>
+	private readonly record struct Answer(Kind Kind, int Mask, int ItemStatus);
 
 	private sealed record Scenario(int Events, Answer[] Script);
 
-	private static readonly Gen<Answer> Answers = Gen.Select(Gen.Enum<Kind>(), Gen.Int[0, 15], (kind, mask) => new Answer(kind, mask));
+	private static readonly Gen<Answer> Answers = Gen.Select(Gen.Enum<Kind>(), Gen.Int[0, 15], Gen.OneOf(429, 502, 503, 504), (kind, mask, status) => new Answer(kind, mask, status));
 
 	private static readonly Gen<Scenario> Scenarios = Gen.Select(Gen.Int[1, 4], Answers.Array[0, 12], (events, script) => new Scenario(events, script));
 
@@ -41,8 +41,8 @@ public class ChannelBatchProperties
 
 	/// <summary>
 	/// The rules, restated without the channel. The bulk starts with every event. A whole answer of 429 or 503 sends all the items that are left
-	/// again, up to <see cref="MaxRetries"/> times, and loses them when the last answer is still one of those. 500, 502 and a request that threw
-	/// lose them at once. Items answered with 503 are sent again alone, the others are stored. Ok stores what is left. The cluster says Ok when
+	/// again, up to <see cref="MaxRetries"/> times, and loses them when the last answer is still one of those. 500, 502, 504 and a request that threw
+	/// lose them at once. Items answered with 429, 502, 503 or 504 are sent again alone, the others are stored. Ok stores what is left. The cluster says Ok when
 	/// its script is used up.
 	/// </summary>
 	private static (int bulks, int stored, int lost) Predict(Scenario s)
@@ -51,7 +51,7 @@ public class ChannelBatchProperties
 		for (var attempt = 0; left > 0; attempt++)
 		{
 			bulks++;
-			var answer = next < s.Script.Length ? s.Script[next++] : new Answer(Kind.Ok, 0);
+			var answer = next < s.Script.Length ? s.Script[next++] : new Answer(Kind.Ok, 0, 0);
 			switch (answer.Kind)
 			{
 				case Kind.Ok:
@@ -61,13 +61,13 @@ public class ChannelBatchProperties
 				case Kind.TooManyRequests or Kind.Unavailable:
 					if (attempt == MaxRetries) { lost += left; left = 0; }
 					break;
-				case Kind.SomeItemsUnavailable:
+				case Kind.SomeItemsFailing:
 					var failing = Failing(answer.Mask, left);
 					stored += left - failing;
 					left = failing;
 					if (left > 0 && attempt == MaxRetries) { lost += left; left = 0; }
 					break;
-				default: // 500, 502, a request that threw
+				default: // 500, 502, 504, a request that threw
 					lost += left;
 					left = 0;
 					break;
@@ -137,8 +137,9 @@ public class ChannelBatchProperties
 		private readonly InMemoryRequestInvoker _tooMany = new([], statusCode: 429);
 		private readonly InMemoryRequestInvoker _unavailable = new([], statusCode: 503);
 		private readonly InMemoryRequestInvoker _badGateway = new([], statusCode: 502);
+		private readonly InMemoryRequestInvoker _gatewayTimeout = new([], statusCode: 504);
 		private readonly InMemoryRequestInvoker _serverError = new([], statusCode: 500);
-		private readonly InMemoryRequestInvoker _ok = new(Items(events, 0), statusCode: 200);
+		private readonly InMemoryRequestInvoker _ok = new(Items(events, 0, 201), statusCode: 200);
 		private int _bulks;
 		private int _stored;
 		private int _left = events;
@@ -149,11 +150,11 @@ public class ChannelBatchProperties
 
 		public ResponseFactory ResponseFactory => _ok.ResponseFactory;
 
-		private static byte[] Items(int count, int failMask)
+		private static byte[] Items(int count, int failMask, int status)
 		{
 			var items = Enumerable.Range(0, count).Select(i =>
 				(failMask & (1 << i)) != 0
-					? "{\"create\":{\"status\":503,\"error\":{\"type\":\"unavailable\",\"reason\":\"x\"}}}"
+					? "{\"create\":{\"status\":" + status + ",\"error\":{\"type\":\"unavailable\",\"reason\":\"x\"}}}"
 					: "{\"create\":{\"status\":201}}");
 			return Encoding.UTF8.GetBytes($"{{\"errors\":{(failMask != 0 ? "true" : "false")},\"items\":[{string.Join(",", items)}]}}");
 		}
@@ -171,23 +172,24 @@ public class ChannelBatchProperties
 			if (!endpoint.Uri.AbsolutePath.Contains("_bulk", StringComparison.Ordinal))
 				return _ok;
 			var n = Interlocked.Increment(ref _bulks) - 1;
-			var answer = n < script.Length ? script[n] : new Answer(Kind.Ok, 0);
+			var answer = n < script.Length ? script[n] : new Answer(Kind.Ok, 0, 0);
 			switch (answer.Kind)
 			{
 				case Kind.TooManyRequests: return _tooMany;
 				case Kind.Unavailable: return _unavailable;
 				case Kind.BadGateway: return _badGateway;
+				case Kind.GatewayTimeout: return _gatewayTimeout;
 				case Kind.ServerError: return _serverError;
 				case Kind.Throws: throw new HttpRequestException("connection reset");
-				case Kind.SomeItemsUnavailable:
+				case Kind.SomeItemsFailing:
 					var failing = Enumerable.Range(0, _left).Count(i => (answer.Mask & (1 << i)) != 0);
 					Interlocked.Add(ref _stored, _left - failing);
-					var response = new InMemoryRequestInvoker(Items(_left, answer.Mask), statusCode: 200);
+					var response = new InMemoryRequestInvoker(Items(_left, answer.Mask, answer.ItemStatus), statusCode: 200);
 					_left = failing;
 					return response;
 				default:
 					Interlocked.Add(ref _stored, _left);
-					return new InMemoryRequestInvoker(Items(_left, 0), statusCode: 200);
+					return new InMemoryRequestInvoker(Items(_left, 0, 201), statusCode: 200);
 			}
 		}
 
