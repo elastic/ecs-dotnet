@@ -28,8 +28,8 @@ env:
 jobs:
 
   test-windows:
-    # TEMPORARY: off, the Windows runner is slow to come online. A skipped job counts as passing for the required check.
-    if: false
+    # TEMPORARY: off unless the repository variable ECS_CI_FULL is true. A skipped job counts as passing for the required check.
+    if: ${{ vars.ECS_CI_FULL == 'true' }}
     runs-on: windows-latest
     permissions:
       contents: read # builds and runs pull request code: no write token
@@ -68,8 +68,8 @@ jobs:
       shell: cmd
        
     - name: Run integration tests
-      # TEMPORARY: paused while the Windows cluster startup flake (_cat/nodes) blocks merges. Run `mise run integrate` locally. Remove `if: false` to restore.
-      if: false
+      # TEMPORARY: paused while the Windows cluster startup flake (_cat/nodes) blocks merges. Run `mise run integrate` locally. Set the repository variable ECS_CI_FULL to true to restore.
+      if: ${{ vars.ECS_CI_FULL == 'true' }}
       run: build.bat integrate -s
       shell: cmd
       
@@ -102,16 +102,16 @@ jobs:
       run: ./build.sh test -s
 
     - name: Run integration tests
-      # TEMPORARY: paused while the Windows cluster startup flake (_cat/nodes) blocks merges. Run `mise run integrate` locally. Remove `if: false` to restore.
-      if: false
+      # TEMPORARY: paused while the Windows cluster startup flake (_cat/nodes) blocks merges. Run `mise run integrate` locally. Set the repository variable ECS_CI_FULL to true to restore.
+      if: ${{ vars.ECS_CI_FULL == 'true' }}
       run: ./build.sh integrate -s
     
     - name: Run release -c false 
       run: ./build.sh release -c false
 
   aot-validate:
-    # TEMPORARY: off to speed up merges. Remove if: false to restore.
-    if: false
+    # TEMPORARY: off unless the repository variable ECS_CI_FULL is true.
+    if: ${{ vars.ECS_CI_FULL == 'true' }}
     runs-on: ${{ matrix.os.runner }}
     permissions:
       contents: read

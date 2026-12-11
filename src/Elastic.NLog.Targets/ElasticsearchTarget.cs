@@ -219,11 +219,19 @@ namespace NLog.Targets
 			}
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
+			try
+			{
+				_channel = !string.IsNullOrEmpty(indexFormat)
+					? CreateIndexChannel(transport, indexFormat, indexOffset)
+					: CreateDataStreamChannel(transport);
+			}
+			catch
+			{
+				// a target that cannot be initialized is not closed: nobody else disposes what this attempt created
+				((IDisposable)config).Dispose();
+				throw;
+			}
 			_ownedConfiguration = config;
-			if (!string.IsNullOrEmpty(indexFormat))
-				_channel = CreateIndexChannel(transport, indexFormat, indexOffset);
-			else
-				_channel = CreateDataStreamChannel(transport);
 		}
 
 		private void SetupChannelOptions(IngestChannelOptionsBase<NLogEcsDocument> channelOptions)

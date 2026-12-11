@@ -58,13 +58,17 @@
     <Project Path="tests/Elastic.CommonSchema.Serilog.Tests/Elastic.CommonSchema.Serilog.Tests.csproj" />
     <Project Path="tests/Elastic.CommonSchema.Specs/Elastic.CommonSchema.Specs.csproj" />
     <Project Path="tests/Elastic.CommonSchema.Tests/Elastic.CommonSchema.Tests.csproj" />
+    <Project Path="tests/Elastic.Extensions.Logging.Tests/Elastic.Extensions.Logging.Tests.csproj" />
+    <Project Path="tests/Elastic.Serilog.Enrichers.Web.Tests/Elastic.Serilog.Enrichers.Web.Tests.csproj" />
     <Project Path="tests/Elastic.Serilog.Sinks.Tests/Elastic.Serilog.Sinks.Tests.csproj" />
     <Project Path="tests/Elastic.Shippers.Tests/Elastic.Shippers.Tests.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Elastic.CommonSchema.Benchmarks/Elastic.CommonSchema.Benchmarks.csproj" />
+    <Project Path="benchmarks/Elastic.Shippers.Probe/Elastic.Shippers.Probe.csproj" />
+  </Folder>
   <Folder Name="/tools/">
-    <Project Path="tools/Elastic.CommonSchema.Benchmarks/Elastic.CommonSchema.Benchmarks.csproj" />
     <Project Path="tools/Elastic.CommonSchema.Generator/Elastic.CommonSchema.Generator.csproj" />
-    <Project Path="tools/Elastic.Shippers.Probe/Elastic.Shippers.Probe.csproj" />
   </Folder>
   <Folder Name="/_solution/">
     <File Path=".editorconfig" />

@@ -361,8 +361,6 @@ dotnet tool restore
 dotnet gitversion
 ```
 
-You are welcome to use the [`build.ps1`](../../build.ps1) script in this repository as an example.
-
 ### Tracing fields
 
 | Field | Type | Description |

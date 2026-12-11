@@ -3,9 +3,11 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"/>
   <PropertyGroup>
     <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\..\build\keys\keypair.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>$(SolutionRoot)build/keys/keypair.snk</AssemblyOriginatorKeyFile>
 
     <PackageIcon>nuget-icon.png</PackageIcon>
+    <!-- A package that names its own tags keeps them -->
+    <PackageTags>Elastic;Elasticsearch;ECS;ElasticCommonSchema;Logging</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- Include .pdb in package -->
     <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
