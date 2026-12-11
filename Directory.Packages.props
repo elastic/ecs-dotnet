@@ -38,7 +38,7 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Configuration" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />
-    <PackageVersion Include="MinVer" Version="6.0.0" />
+    <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="NEST" Version="7.8.1" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageVersion Include="NLog" Version="6.1.0" />
