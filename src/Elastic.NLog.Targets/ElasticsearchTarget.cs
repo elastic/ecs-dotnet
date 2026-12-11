@@ -28,7 +28,7 @@ namespace NLog.Targets
 		/// <inheritdoc />
 		public override Layout Layout { get => _layout; set => _layout = value as EcsLayout ?? _layout; }
 		private EcsLayout _layout = new EcsLayout();
-		private IBufferedChannel<NLogEcsDocument>? _channel;
+		private IngestChannel<NLogEcsDocument>? _channel;
 		// the configuration of the transport this target created, disposed when the target closes
 		private IDisposable? _ownedConfiguration;
 
@@ -279,7 +279,15 @@ namespace NLog.Targets
 			try
 			{
 				// the channel first: it can still be exporting through the transport
-				_channel?.Dispose();
+				if (_channel != null)
+				{
+					// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
+					try
+					{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
+					catch (Exception e) when (e is not OutOfMemoryException)
+					{ Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"); }
+					_channel.Dispose();
+				}
 			}
 			finally
 			{
