@@ -3,7 +3,6 @@
 // See the LICENSE file in the project root for more information
 
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using Elastic.Extensions.Logging;
 using Elastic.Extensions.Logging.Options;
 using Elastic.Ingest.Elasticsearch;
@@ -26,41 +25,36 @@ namespace Elastic.Shippers.Tests;
 /// </summary>
 public class BootstrapOffConstructorTests
 {
-	private static readonly TimeSpan Quick = TimeSpan.FromSeconds(1.5);
+	// the cluster does not answer until it is opened: a constructor that waited for the bootstrap would hang, and the timeout fails the test
+	private static readonly DateTimeOffset Moment = new(2026, 1, 2, 3, 4, 5, TimeSpan.Zero);
 
-	[Test]
-	public async Task SerilogSinkDoesNotWaitForTheBootstrap()
+	[Test, Timeout(30_000)]
+	public async Task SerilogSinkDoesNotWaitForTheBootstrap(CancellationToken cancellationToken)
 	{
 		var cluster = new GatedCluster();
-		var stopwatch = Stopwatch.StartNew();
 		using var sink = new ElasticsearchSink(SinkOptions(cluster));
-		stopwatch.Stop();
 
-		stopwatch.Elapsed.Should().BeLessThan(Quick);
 		cluster.PutsSoFar.Should().Be(0, "nothing is registered before the first export");
 		cluster.Open();
 		sink.Emit(Event());
 		await cluster.WaitForPut();
 	}
 
-	[Test]
-	public async Task LoggerProviderDoesNotWaitForTheBootstrap()
+	[Test, Timeout(30_000)]
+	public async Task LoggerProviderDoesNotWaitForTheBootstrap(CancellationToken cancellationToken)
 	{
 		var cluster = new GatedCluster();
 		var options = new ElasticsearchLoggerOptions { Transport = Transport(cluster), BootstrapMethod = BootstrapMethod.Failure };
-		var stopwatch = Stopwatch.StartNew();
 		using var provider = new ElasticsearchLoggerProvider(new StaticOptionsMonitor(options), [new QuickFlush()]);
-		stopwatch.Stop();
 
-		stopwatch.Elapsed.Should().BeLessThan(Quick);
 		cluster.PutsSoFar.Should().Be(0, "nothing is registered before the first export");
 		cluster.Open();
 		provider.CreateLogger("bootstrap").LogInformation("hello");
 		await cluster.WaitForPut();
 	}
 
-	[Test]
-	public async Task NLogTargetDoesNotWaitForTheBootstrap()
+	[Test, Timeout(30_000)]
+	public async Task NLogTargetDoesNotWaitForTheBootstrap(CancellationToken cancellationToken)
 	{
 		var cluster = new GatedCluster();
 		var target = new global::NLog.Targets.ElasticsearchTarget
@@ -71,11 +65,8 @@ public class BootstrapOffConstructorTests
 		var config = new LoggingConfiguration(logFactory);
 		config.AddRule(NLog.LogLevel.Trace, NLog.LogLevel.Fatal, target);
 
-		var stopwatch = Stopwatch.StartNew();
 		logFactory.Configuration = config;
-		stopwatch.Stop();
 
-		stopwatch.Elapsed.Should().BeLessThan(Quick);
 		cluster.PutsSoFar.Should().Be(0, "nothing is registered before the first export");
 		cluster.Open();
 		logFactory.GetLogger("bootstrap").Info("hello");
@@ -83,8 +74,8 @@ public class BootstrapOffConstructorTests
 		logFactory.Shutdown();
 	}
 
-	[Test]
-	public async Task SerilogSinkReportsAFailedBootstrapToTheFailureListener()
+	[Test, Timeout(30_000)]
+	public async Task SerilogSinkReportsAFailedBootstrapToTheFailureListener(CancellationToken cancellationToken)
 	{
 		var cluster = new GatedCluster(failWith: 500);
 		using var sink = new ElasticsearchSink(SinkOptions(cluster));
@@ -107,7 +98,7 @@ public class BootstrapOffConstructorTests
 		};
 
 	private static global::Serilog.Events.LogEvent Event() =>
-		new(DateTimeOffset.Now, global::Serilog.Events.LogEventLevel.Information, null, new global::Serilog.Events.MessageTemplate("hello", []), []);
+		new(Moment, global::Serilog.Events.LogEventLevel.Information, null, new global::Serilog.Events.MessageTemplate("hello", []), []);
 
 	private sealed class QuickFlush : IChannelSetup
 	{

@@ -104,7 +104,7 @@ namespace Elastic.CommonSchema.Tests
 		[Test]
 		public void SerializesSubClass()
 		{
-			var b = new SubclassedDocument { Timestamp = DateTimeOffset.Now, Agent2 = new Agent { Name = "some-agent" }, Log = _log };
+			var b = new SubclassedDocument { Timestamp = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), Agent2 = new Agent { Name = "some-agent" }, Log = _log };
 
 			var serialized = b.Serialize();
 

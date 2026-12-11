@@ -2,7 +2,6 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-using System.Diagnostics;
 using Elastic.Extensions.Logging;
 using Elastic.Extensions.Logging.Options;
 using Elastic.Ingest.Elasticsearch;
@@ -21,8 +20,9 @@ public class ReloadTests
 	/// A reload replaces the shipper and disposes the old one. Disposing waits for the export that is in flight, so it must not
 	/// run on the thread that raised the change.
 	/// </summary>
-	[Test]
-	public async Task ReloadDoesNotWaitForTheOldShipperToDispose()
+	// the export never answers until released: a reload that waited for the old shipper would hang, and the timeout fails the test
+	[Test, Timeout(30_000)]
+	public async Task ReloadDoesNotWaitForTheOldShipperToDispose(CancellationToken cancellationToken)
 	{
 		var hung = new HungInvoker();
 		var options = new ElasticsearchLoggerOptions { Transport = Transport(hung) };
@@ -31,11 +31,7 @@ public class ReloadTests
 		provider.GetChannel().TryWrite(new Elastic.Extensions.Logging.LogEvent { Message = "one" }).Should().BeTrue();
 		await hung.Requested.Task.WaitAsync(TimeSpan.FromSeconds(10)); // the export is in flight and never answers
 
-		var stopwatch = Stopwatch.StartNew();
-		monitor.Raise(options);
-		stopwatch.Stop();
-
-		stopwatch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(1.5), "the old shipper disposes in the background");
+		monitor.Raise(options); // returns while the old shipper is still waiting for its export
 		hung.Release();
 	}
 

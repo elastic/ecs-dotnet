@@ -30,6 +30,7 @@ public class IndexIngestionTests : IntegrationTestBase
 		var slim = new CountdownEvent(1);
 		var options = new EcsIndexChannelOptions<CatalogDocument>(Client.Transport, indexPrefix + "{0:yyyy.MM.dd}")
 		{
+			IndexOffset = TimeSpan.Zero,
 			Id = c => c.Id,
 			Timestamp = c => c.Created,
 			IlmPolicy = "7-days-default",
@@ -44,7 +45,7 @@ public class IndexIngestionTests : IntegrationTestBase
 		var bootstrapped = await channel.BootstrapElasticsearchAsync(BootstrapMethod.Failure);
 		bootstrapped.Should().BeTrue("Expected to be able to bootstrap index channel");
 
-		var date = DateTimeOffset.Now;
+		var date = DateTimeOffset.Parse("2024-05-27T10:00:00Z");
 		var indexName = string.Format(indexPrefix + "{0:yyyy.MM.dd}", date);
 
 		var index = await Client.Indices.GetAsync(new GetIndexRequest(indexName));

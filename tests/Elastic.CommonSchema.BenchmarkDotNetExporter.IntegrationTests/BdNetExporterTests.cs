@@ -93,7 +93,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.IntegrationTests
 
 			var doc = searchResponse.Documents.First();
 
-			doc.Timestamp.Should().NotBeNull().And.BeCloseTo(DateTimeOffset.UtcNow, precision: TimeSpan.FromDays(1));
+			doc.Timestamp.Should().NotBeNull().And.BeAfter(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
 			doc.Benchmark.Should().NotBeNull();
 

@@ -135,7 +135,7 @@ namespace Elastic.Apm.SerilogEnricher.Tests
 				traceId = transaction.TraceId;
 				transactionId = transaction.Id;
 				logger.Information("Line2");
-				await Task.Delay(10);
+				await Task.Yield();
 				logger.Information("Line3");
 			}
 			finally
