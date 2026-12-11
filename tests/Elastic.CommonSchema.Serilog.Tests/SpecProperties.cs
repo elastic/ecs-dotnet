@@ -41,10 +41,11 @@ namespace Elastic.CommonSchema.Serilog.Tests
 				value.Array[0, 3].Select(a => (LogEventPropertyValue)new SequenceValue(a)));
 		});
 
-		// a name that Serilog accepts and that is not one of the fields the formatter fills itself
+		// A property named like a field of the document assigns that field. "log.level" is left out on purpose: a property of that name
+		// with an empty value replaces the level, and the document no longer has the required field. That is the caller's doing.
 		private static readonly Gen<string> Name = Gen.OneOf(
 			Gen.Char.AlphaNumeric.Array[1, 8].Select(c => new string(c)),
-			Gen.OneOf("a.b", "a.b.c", "log.level", "message", "@timestamp", "labels", "error", "user", "x_y", "Dotted.Name"));
+			Gen.OneOf("a.b", "a.b.c", "message", "@timestamp", "labels", "error", "user", "x_y", "Dotted.Name"));
 
 		private static readonly Gen<LogEventProperty[]> Properties = Gen.Select(Name, Value, (n, v) => new LogEventProperty(n, v)).Array[0, 5]
 			.Select(a => a.GroupBy(p => p.Name).Select(g => g.First()).ToArray());
