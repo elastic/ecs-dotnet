@@ -2,7 +2,11 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using System;
+using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Text.Json;
 using AwesomeAssertions;
 using CsCheck;
@@ -22,6 +26,31 @@ namespace Elastic.CommonSchema.Tests
 		private static readonly Gen<string> Messages = Gen.Int[0, 3000].SelectMany(n => Unit.List[0, n / 2].Select(units => string.Concat(units)));
 
 		private static int Iterations => int.TryParse(System.Environment.GetEnvironmentVariable("CSCHECK_ITERATIONS"), out var n) ? n : 200;
+
+		/// <summary>
+		/// The writer behind <see cref="EcsDocument.Serialize(StringBuilder)"/> is cached and handed to one caller at a time; the
+		/// others serialize without it. Whatever the interleaving, every thread gets its own message back and no other's.
+		/// </summary>
+		[Test, Timeout(120_000)]
+		public void ThreadsDoNotSeeEachOthersMessages(CancellationToken cancellationToken) =>
+			Messages.Array[4].Sample(all =>
+			{
+				using var start = new Barrier(all.Length);
+				var tasks = all.Select(message => Task.Run(() =>
+				{
+					var document = new EcsDocument { Message = message };
+					start.SignalAndWait();
+					for (var i = 0; i < 20; i++)
+					{
+						using var parsed = JsonDocument.Parse(document.Serialize(new StringBuilder()).ToString());
+						var written = parsed.RootElement.TryGetProperty("message", out var element) ? element.GetString() : "";
+						if (written != message)
+							throw new InvalidOperationException($"a thread got another message back: expected {message.Length} characters, got {written?.Length}");
+					}
+				}, cancellationToken)).ToArray();
+
+				Task.WaitAll(tasks, cancellationToken);
+			}, iter: Iterations / 4);
 
 		[Test]
 		public void TheMessageSurvivesTheStringBuilder() =>
