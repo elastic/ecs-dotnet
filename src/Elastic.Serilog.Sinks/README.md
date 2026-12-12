@@ -25,9 +25,9 @@ Log.Logger = new LoggerConfiguration()
 	opts.BootstrapMethod = BootstrapMethod.Failure;
 	opts.ConfigureChannel = channelOpts =>
 	{
-		channelOpts.BufferOptions = new BufferOptions
-		{
-			ConcurrentConsumers = 10
+		channelOpts.BufferOptions = new BufferOptions 
+		{ 
+			ExportMaxConcurrency = 10
 		};
 	};
 })
