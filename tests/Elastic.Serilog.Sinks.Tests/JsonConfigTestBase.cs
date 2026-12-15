@@ -45,6 +45,16 @@ public class JsonConfigTestBase
 		transportConfig.Should().NotBeNull();
 	}
 
+	/// <summary> The channel the sink configured by <paramref name="json"/> writes to, of whatever kind </summary>
+	protected static object GetChannel(string json)
+	{
+		var config = new ConfigurationBuilder().AddJsonString(json).Build();
+		var loggerConfig = new LoggerConfiguration().ReadFrom.Configuration(config);
+		var field = loggerConfig.GetType().GetField("_logEventSinks", BindingFlags.Instance | BindingFlags.NonPublic);
+		var sink = (field?.GetValue(loggerConfig) as IList<ILogEventSink>)?.Single() ?? throw new NullReferenceException();
+		return sink.GetType().BaseType?.GetRuntimeFields().First(f => f.Name == "_channel").GetValue(sink) ?? throw new NullReferenceException("_channel");
+	}
+
 	private static TReturn Reflect<TReturn>(object obj, string fieldName) where TReturn : class =>
 		obj.GetType().BaseType?.GetRuntimeFields().FirstOrDefault(f => f.Name == fieldName)?.GetValue(obj) as TReturn ?? throw new NullReferenceException(fieldName);
 

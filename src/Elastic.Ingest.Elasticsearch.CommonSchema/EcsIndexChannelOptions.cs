@@ -25,16 +25,33 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <param name="transport">The transport the channel sends its bulk requests over</param>
 		/// <param name="indexFormat">The index name, with the timestamp of the document as <c>{0}</c>: <c>logs-{0:yyyy.MM.dd}</c></param>
 		public EcsIndexChannelOptions(ITransport transport, string indexFormat)
-			: this(transport, indexFormat, new Holder()) { }
+			: this(transport, indexFormat, false, new Holder()) { }
 
-		private EcsIndexChannelOptions(ITransport transport, string indexFormat, Holder holder)
-			: base(transport, CreateStrategy(transport, indexFormat, holder), holder.Context)
+		/// <param name="transport">The transport the channel sends its bulk requests over</param>
+		/// <param name="indexName">
+		/// The name of the index, or of the alias when <paramref name="isWriteAlias"/> is set. With an alias this is the name as is, and a format with a placeholder is refused.
+		/// Otherwise it is the format of <see cref="EcsIndexChannelOptions{TEcsDocument}(ITransport, string)"/>
+		/// </param>
+		/// <param name="isWriteAlias">
+		/// The name is the write alias of the indices: the channel writes to it as it is and Elasticsearch decides, with rollover, which index the documents go to.
+		/// The alias and its first index (<c>&lt;name&gt;-000001</c>, with the alias as <c>is_write_index</c>) have to exist: the channel does not create them.
+		/// What a bootstrap registers is a template over <c>&lt;name&gt;-*</c>, and with an <see cref="IlmPolicy"/> it sets <c>index.lifecycle.rollover_alias</c> in it.
+		/// </param>
+		public EcsIndexChannelOptions(ITransport transport, string indexName, bool isWriteAlias)
+			: this(transport, indexName, isWriteAlias, new Holder()) { }
+
+		private EcsIndexChannelOptions(ITransport transport, string indexFormat, bool isWriteAlias, Holder holder)
+			: base(transport, CreateStrategy(transport, indexFormat, isWriteAlias, holder), holder.Context)
 		{
 			_holder = holder;
+			IsWriteAlias = isWriteAlias;
 			SerializerContext = EcsJsonContext.Default;
 			// the templates are not registered unless asked for
 			BootstrapMethod = BootstrapMethod.None;
 		}
+
+		/// <summary> Whether the name is the write alias of the indices, see <see cref="EcsIndexChannelOptions{TEcsDocument}(ITransport, string, bool)"/> </summary>
+		public bool IsWriteAlias { get; }
 
 		/// <summary> Registers a component template that ensures the template is managed by this ilm policy </summary>
 		public string? IlmPolicy
@@ -66,16 +83,20 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 			set => _holder.Timestamp = value;
 		}
 
-		private static IngestStrategy<TEcsDocument> CreateStrategy(ITransport transport, string indexFormat, Holder holder)
+		private static IngestStrategy<TEcsDocument> CreateStrategy(ITransport transport, string indexFormat, bool isWriteAlias, Holder holder)
 		{
 			if (transport is null)
 				throw new ArgumentNullException(nameof(transport));
 			if (string.IsNullOrEmpty(indexFormat))
 				throw new ArgumentNullException(nameof(indexFormat));
 
-			// the name of the template: the format with a placeholder where the date goes, and its pattern with a wildcard
-			var unversioned = string.Format(CultureInfo.InvariantCulture, indexFormat, "template");
-			var wildcard = string.Format(CultureInfo.InvariantCulture, indexFormat, "*");
+			if (isWriteAlias && indexFormat.IndexOf('{') >= 0)
+				throw new ArgumentException($"A write alias is a name as it is, not a format with a placeholder: '{indexFormat}'", nameof(indexFormat));
+
+			// the name of the template: the format with a placeholder where the date goes, and its pattern with a wildcard.
+			// The backing indices of an alias are named after it: <alias>-000001
+			var unversioned = isWriteAlias ? indexFormat : string.Format(CultureInfo.InvariantCulture, indexFormat, "template");
+			var wildcard = isWriteAlias ? indexFormat + "-*" : string.Format(CultureInfo.InvariantCulture, indexFormat, "*");
 
 			holder.Context = new ElasticsearchTypeContext(
 				() => "{}", () => "{}", () => "{}", string.Empty, string.Empty, string.Empty,
@@ -89,7 +110,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 			return new IngestStrategy<TEcsDocument>(
 				EcsBootstrap.Versioned(unversioned),
 				wildcard,
-				EcsBootstrap.Plan(unversioned, () => holder.IlmPolicy, dataStream: false),
+				EcsBootstrap.Plan(unversioned, () => holder.IlmPolicy, dataStream: false, rolloverAlias: isWriteAlias ? indexFormat : null),
 				IngestTarget.Index<TEcsDocument>(holder.Context, indexFormat, IngestChannelDefaults.BulkPathAndQuery),
 				new NoAliasStrategy()
 			);

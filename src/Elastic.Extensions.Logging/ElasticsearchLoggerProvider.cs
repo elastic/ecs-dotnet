@@ -224,7 +224,7 @@ namespace Elastic.Extensions.Logging
 			// the channel registers the templates, when asked to, before its first export: creating it does not wait for Elasticsearch
 			if (loggerOptions.Index != null)
 			{
-				var indexChannelOptions = new EcsIndexChannelOptions<LogEvent>(transport, loggerOptions.Index.Format)
+				var indexChannelOptions = new EcsIndexChannelOptions<LogEvent>(transport, loggerOptions.Index.Format, loggerOptions.Index.IsWriteAlias)
 				{
 					IndexOffset = loggerOptions.Index.IndexOffset,
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]

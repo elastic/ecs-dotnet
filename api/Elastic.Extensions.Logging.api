@@ -87,3 +87,4 @@ namespace Elastic.Extensions.Logging.Options
     IndexNameOptions()
     string Format { get; set; }
     TimeSpan? IndexOffset { get; set; }
+    bool IsWriteAlias { get; set; }

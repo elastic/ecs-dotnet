@@ -22,5 +22,11 @@ namespace Elastic.Extensions.Logging.Options
 		/// offset. Use "00:00" for UTC.
 		/// </summary>
 		public TimeSpan? IndexOffset { get; set; }
+
+		/// <summary>
+		/// <see cref="Format"/> is the write alias of the indices, a name as it is: documents are written to the alias and Elasticsearch rolls the index over.
+		/// The alias and its first index (<c>&lt;alias&gt;-000001</c> with <c>is_write_index</c>) have to exist, the logger does not create them.
+		/// </summary>
+		public bool IsWriteAlias { get; set; }
 	}
 }

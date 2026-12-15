@@ -89,6 +89,18 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 		public string DataStreamNamespace { get; set; } = "default";
 
 		/// <summary>
+		/// Write to an index (or an alias) instead of the data stream: its name, or with a placeholder the format of the name, the timestamp of the document is <c>{0}</c>:
+		/// <c>benchmarks-{0:yyyy.MM}</c>. A name without a placeholder is one fixed index. When this is set, <see cref="DataStreamNamespace"/> is not used.
+		/// </summary>
+		public string IndexFormat { get; set; }
+
+		/// <summary>
+		/// <see cref="IndexFormat"/> is the write alias of the indices, a name as it is: documents are written to the alias and Elasticsearch rolls the index over.
+		/// The alias and its first index (<c>&lt;alias&gt;-000001</c> with <c>is_write_index</c>) have to exist, the exporter does not create them.
+		/// </summary>
+		public bool IndexIsWriteAlias { get; set; }
+
+		/// <summary>
 		/// Allows the target datastream to be bootstrapped. The default is no bootstrapping
 		/// since we assume the configured user might not have management privileges
 		/// </summary>

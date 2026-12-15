@@ -27,10 +27,12 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options)
 
   class EcsIndexChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsIndexChannelOptions(ITransport transport, string indexName, bool isWriteAlias)
     EcsIndexChannelOptions(ITransport transport, string indexFormat)
     Func<TEcsDocument, string?>? Id { get; set; }
     string? IlmPolicy { get; set; }
     TimeSpan? IndexOffset { get; set; }
+    bool IsWriteAlias { get; }
     Func<TEcsDocument, DateTimeOffset?>? Timestamp { get; set; }
 
   class EcsIndexChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument

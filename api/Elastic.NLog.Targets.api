@@ -30,6 +30,7 @@ namespace NLog.Targets
     int InboundBufferMaxSize { get; set; }
     Layout? IndexEventId { get; set; }
     Layout? IndexFormat { get; set; }
+    bool IndexIsWriteAlias { get; set; }
     Layout? IndexOffsetHours { get; set; }
     [Obsolete("Elastic.Ingest.Elasticsearch 1.0 chooses the bulk operation: index for a document with an IndexEventId, create for one without.")]
     string? IndexOperation { get; set; }

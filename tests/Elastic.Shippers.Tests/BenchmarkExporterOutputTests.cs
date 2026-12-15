@@ -29,7 +29,13 @@ public class BenchmarkExporterOutputTests
 		private static int _sink;
 
 		[Benchmark(Baseline = true)]
-		public int Quick() => ++_sink;
+		public int Quick()
+		{
+			// both do work that takes time: a benchmark of nothing has no variance, and BenchmarkDotNet reports a NaN for its skewness
+			for (var i = 0; i < 2_000; i++)
+				_sink += i;
+			return _sink;
+		}
 
 		[Benchmark]
 		public int Slower()
