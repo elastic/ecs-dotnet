@@ -251,5 +251,75 @@ namespace Elastic.CommonSchema
 		///<summary>x509</summary>
 		[JsonPropertyName("x509"), DataMember(Name = "x509")]
 		public X509? X509 { get; set; }
+
+		/// <summary>
+		/// Copies every top level field of <paramref name="prepared"/> that is set (not <c>null</c>) onto this document,
+		/// replacing what this document has there. A field that is not set on <paramref name="prepared"/> is left alone.
+		/// <para>The nested objects are assigned, not copied: they are shared with <paramref name="prepared"/>.</para>
+		/// <para>Generated from the ECS specification, so it covers every top level field, including the ones added by a later ECS version.</para>
+		/// </summary>
+		public void OverlayWith(EcsDocument prepared)
+		{
+			if (prepared.Timestamp != null) Timestamp = prepared.Timestamp;
+			if (prepared.Labels != null) Labels = prepared.Labels;
+			if (prepared.Message != null) Message = prepared.Message;
+			if (prepared.Tags != null) Tags = prepared.Tags;
+			if (prepared.SpanId != null) SpanId = prepared.SpanId;
+			if (prepared.TraceId != null) TraceId = prepared.TraceId;
+			if (prepared.TransactionId != null) TransactionId = prepared.TransactionId;
+			if (prepared.Metadata != null) Metadata = prepared.Metadata;
+			if (prepared.Agent != null) Agent = prepared.Agent;
+			if (prepared.As != null) As = prepared.As;
+			if (prepared.Client != null) Client = prepared.Client;
+			if (prepared.Cloud != null) Cloud = prepared.Cloud;
+			if (prepared.CodeSignature != null) CodeSignature = prepared.CodeSignature;
+			if (prepared.Container != null) Container = prepared.Container;
+			if (prepared.DataStream != null) DataStream = prepared.DataStream;
+			if (prepared.Destination != null) Destination = prepared.Destination;
+			if (prepared.Device != null) Device = prepared.Device;
+			if (prepared.Dll != null) Dll = prepared.Dll;
+			if (prepared.Dns != null) Dns = prepared.Dns;
+			if (prepared.Ecs != null) Ecs = prepared.Ecs;
+			if (prepared.Elf != null) Elf = prepared.Elf;
+			if (prepared.Email != null) Email = prepared.Email;
+			if (prepared.Entity != null) Entity = prepared.Entity;
+			if (prepared.Error != null) Error = prepared.Error;
+			if (prepared.Event != null) Event = prepared.Event;
+			if (prepared.Faas != null) Faas = prepared.Faas;
+			if (prepared.File != null) File = prepared.File;
+			if (prepared.GenAi != null) GenAi = prepared.GenAi;
+			if (prepared.Geo != null) Geo = prepared.Geo;
+			if (prepared.Group != null) Group = prepared.Group;
+			if (prepared.Hash != null) Hash = prepared.Hash;
+			if (prepared.Host != null) Host = prepared.Host;
+			if (prepared.Http != null) Http = prepared.Http;
+			if (prepared.Interface != null) Interface = prepared.Interface;
+			if (prepared.Log != null) Log = prepared.Log;
+			if (prepared.Macho != null) Macho = prepared.Macho;
+			if (prepared.Network != null) Network = prepared.Network;
+			if (prepared.Observer != null) Observer = prepared.Observer;
+			if (prepared.Orchestrator != null) Orchestrator = prepared.Orchestrator;
+			if (prepared.Organization != null) Organization = prepared.Organization;
+			if (prepared.Os != null) Os = prepared.Os;
+			if (prepared.Package != null) Package = prepared.Package;
+			if (prepared.Pe != null) Pe = prepared.Pe;
+			if (prepared.Process != null) Process = prepared.Process;
+			if (prepared.Registry != null) Registry = prepared.Registry;
+			if (prepared.Related != null) Related = prepared.Related;
+			if (prepared.Risk != null) Risk = prepared.Risk;
+			if (prepared.Rule != null) Rule = prepared.Rule;
+			if (prepared.Server != null) Server = prepared.Server;
+			if (prepared.Service != null) Service = prepared.Service;
+			if (prepared.Source != null) Source = prepared.Source;
+			if (prepared.Threat != null) Threat = prepared.Threat;
+			if (prepared.Tls != null) Tls = prepared.Tls;
+			if (prepared.Url != null) Url = prepared.Url;
+			if (prepared.User != null) User = prepared.User;
+			if (prepared.UserAgent != null) UserAgent = prepared.UserAgent;
+			if (prepared.Vlan != null) Vlan = prepared.Vlan;
+			if (prepared.Volume != null) Volume = prepared.Volume;
+			if (prepared.Vulnerability != null) Vulnerability = prepared.Vulnerability;
+			if (prepared.X509 != null) X509 = prepared.X509;
+		}
 	}
 }

@@ -52,6 +52,11 @@ public static class SpecialProperties
 		public const string RequestId = nameof(RequestId);
 		public const string HttpContext = nameof(HttpContext);
 
+		/// <summary>
+		/// The property that carries a prepared <see cref="EcsDocument"/>, see <see cref="PreparedEcsDocumentExtensions.ForEcsDocument"/>
+		/// </summary>
+		public const string EcsDocument = nameof(EcsDocument);
+
 		// a known ASP.NET key we don't want to emit under labels.*
 		public const string HostingRequestFinishedLog = nameof(HostingRequestFinishedLog);
 	}

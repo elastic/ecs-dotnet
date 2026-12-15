@@ -640,6 +640,7 @@ namespace Elastic.CommonSchema
     static EcsDocument? Deserialize(ReadOnlySpan<byte> json)
     static EcsDocument? Deserialize(string json)
     static ValueTask<EcsDocument?> DeserializeAsync(Stream stream, CancellationToken ctx = default)
+    void OverlayWith(EcsDocument prepared)
     protected internal virtual bool ReceiveProperty(string propertyName, object value)
     string Serialize()
     void Serialize(IBufferWriter<byte> buffer)

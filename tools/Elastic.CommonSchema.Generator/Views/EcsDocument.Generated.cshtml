@@ -62,5 +62,31 @@ namespace Elastic.CommonSchema
 		public @entity.Name? @entity.Name { get; set; }
 </text>
 }
+
+		/// <summary>
+		/// Copies every top level field of <paramref name="prepared"/> that is set (not <c>null</c>) onto this document,
+		/// replacing what this document has there. A field that is not set on <paramref name="prepared"/> is left alone.
+		/// <para>The nested objects are assigned, not copied: they are shared with <paramref name="prepared"/>.</para>
+		/// <para>Generated from the ECS specification, so it covers every top level field, including the ones added by a later ECS version.</para>
+		/// </summary>
+		public void OverlayWith(EcsDocument prepared)
+		{
+@foreach (var property in Model.Base.BaseFieldSet.Properties.Values)
+{
+<text>			if (prepared.@property.Name != null) @property.Name = prepared.@property.Name;
+</text>
+}
+			if (prepared.Metadata != null) Metadata = prepared.Metadata;
+@foreach (var property in Model.Base.EntityProperties)
+{
+<text>			if (prepared.@property.Name != null) @property.Name = prepared.@property.Name;
+</text>
+}
+@foreach (var entity in Model.EntityClasses)
+{
+<text>			if (prepared.@entity.Name != null) @entity.Name = prepared.@entity.Name;
+</text>
+}
+		}
 	}
 }
