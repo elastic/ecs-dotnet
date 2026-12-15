@@ -27,7 +27,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 		// ReSharper disable once UnusedMember.Global
 		/// <summary> Exports benchmark results to Elasticsearch </summary>
 		public ElasticsearchBenchmarkExporter(string cloudId, string apiKey)
-			: this(new ElasticsearchBenchmarkExporterOptions(cloudId) { ApiKey = apiKey }) { }
+			: this(new ElasticsearchBenchmarkExporterOptions(new Uri("http://localhost:9200")) { CloudId = cloudId, ApiKey = apiKey }) { }
 
 		/// <summary> Exports benchmark results to Elasticsearch </summary>
 		public ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions options)

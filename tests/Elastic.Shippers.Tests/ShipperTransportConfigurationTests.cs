@@ -134,6 +134,15 @@ public class ShipperTransportConfigurationTests
 		Exporter(new ElasticsearchBenchmarkExporterOptions(Two) { CloudId = CloudId, Username = "u", Password = "p" }).Nodes.Should().Equal(CloudHost);
 
 	[Test]
+	public void ExporterTheCloudIdAndApiKeyConstructorShipsToTheCloud()
+	{
+		var s = TransportSnapshot.Of(new ElasticsearchBenchmarkExporter(CloudId, "key"));
+		s.Pool.Should().Be("CloudNodePool");
+		s.Nodes.Should().Equal(CloudHost);
+		s.Authentication.Should().Be("ApiKey key");
+	}
+
+	[Test]
 	public void ExporterACloudIdWithoutCredentialsIsRejected() =>
 		FluentActions.Invoking(() => Exporter(new ElasticsearchBenchmarkExporterOptions(One) { CloudId = CloudId })).Should().Throw<Exception>();
 
