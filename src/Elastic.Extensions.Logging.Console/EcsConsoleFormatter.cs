@@ -17,8 +17,6 @@ public sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
 	private readonly IDisposable? _optionsReloadToken;
 	private EcsConsoleFormatterOptions _options;
 
-	private static Agent? DefaultAgent { get; } = EcsDocument.CreateAgent(typeof(EcsConsoleFormatter));
-
 	/// <summary></summary>
 	public EcsConsoleFormatter(IOptionsMonitor<EcsConsoleFormatterOptions> options) : base("ecs") =>
 		(_optionsReloadToken, _options) = (options.OnChange(ReloadLoggerOptions), options.CurrentValue);
@@ -42,7 +40,6 @@ public sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
 		logEvent.Message = message;
 		logEvent.Log = new Log { Level = logLevel.ToEcsLogLevelString(), Logger = categoryName };
 		logEvent.Event = new Event { Action = eventId.Name, Code = eventId.Id.ToString(), Severity = logLevel.ToEcsSeverity() };
-		logEvent.Agent = DefaultAgent;
 
 		if (_options.Tags is { Length: > 0 })
 			logEvent.Tags = _options.Tags;

@@ -10,12 +10,9 @@ namespace Elastic.CommonSchema.Log4net;
 
 internal static class LoggingEventConverter
 {
-	private static Agent DefaultAgent { get; } = EcsDocument.CreateAgent(typeof(LoggingEventConverter));
-
 	public static EcsDocument ToEcs(this LoggingEvent logEvent)
 	{
 		var ecsEvent = EcsDocument.CreateNewWithDefaults<EcsDocument>(logEvent.TimeStamp, logEvent.ExceptionObject);
-		ecsEvent.Agent = DefaultAgent;
 		// Prefer logging provided name
 		var hostName = logEvent.LookupProperty(LoggingEvent.HostNameProperty);
 		if (hostName != null)

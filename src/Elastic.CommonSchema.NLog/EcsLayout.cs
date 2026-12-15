@@ -180,6 +180,12 @@ namespace Elastic.CommonSchema.NLog
 		/// <inheritdoc cref="HostFieldSet.Hostname"/>
 		public Layout HostName { get; set; }
 
+		/// <summary>
+		/// Set <c>agent.type</c> and <c>agent.version</c> to this library when nothing else gives them. Off by default: with a layout that writes to a file, the agent that
+		/// collects the file (Filebeat, Elastic Agent) is the agent, and it adds its own. The Elasticsearch target ships the events itself and turns it on.
+		/// </summary>
+		public bool IncludeDefaultAgent { get; set; }
+
 		/// <summary></summary>
 		public bool IncludeEventProperties { get; set; }
 
@@ -294,7 +300,7 @@ namespace Elastic.CommonSchema.NLog
 			SetApmTransactionId(ecsEvent, logEvent);
 			SetApmSpanId(ecsEvent, logEvent);
 
-			ecsEvent.Agent = GetAgent(logEvent, _defaultAgent);
+			ecsEvent.Agent = GetAgent(logEvent, IncludeDefaultAgent ? _defaultAgent : null);
 			ecsEvent.Service = GetService(logEvent, ecsEvent.Service);
 			ecsEvent.Host = GetHost(logEvent, ecsEvent.Host);
 			ecsEvent.Server = GetServer(logEvent, ecsEvent.Server);

@@ -49,6 +49,7 @@ namespace Elastic.CommonSchema.NLog
     [Obsolete("Replaced by IncludeEventProperties")]
     bool IncludeAllProperties { get; set; }
     bool IncludeAspNetProperties { get; set; }
+    bool IncludeDefaultAgent { get; set; }
     bool IncludeEventProperties { get; set; }
     [Obsolete("Replaced by IncludeScopeProperties")]
     bool IncludeMdlc { get; set; }

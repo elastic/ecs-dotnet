@@ -54,6 +54,17 @@ namespace Elastic.CommonSchema.Serilog.Tests
 		});
 
 		[Test]
+		public void TheFormatterDoesNotSetTheAgent() => TestLogger((logger, getLogEvents) =>
+		{
+			logger.Information("Info");
+
+			var (_, info) = ToEcsEvents(getLogEvents()).Single();
+
+			// whatever collects the events adds its own agent; this library is not the agent
+			info.Agent.Should().BeNull();
+		});
+
+		[Test]
 		public void SeesMessageWithProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Information("Info {ValueX} {SomeY}", "X", 2.2);

@@ -141,6 +141,8 @@ namespace Elastic.Serilog.Sinks
 	public class ElasticsearchSink<TEcsDocument> : ILogEventSink, IDisposable, ISetLoggingFailureListener
 		where TEcsDocument : LogEventEcsDocument, new()
 	{
+		private static readonly Agent SinkAgent = EcsDocument.CreateAgent(typeof(ElasticsearchSink));
+
 		private readonly EcsTextFormatterConfiguration<TEcsDocument> _formatterConfiguration;
 		private readonly EcsDataStreamChannel<TEcsDocument> _channel;
 		private readonly IDisposable? _ownedConfiguration;
@@ -186,6 +188,8 @@ namespace Elastic.Serilog.Sinks
 		public void Emit(LogEvent logEvent)
 		{
 			var ecsDoc = LogEventConverter.ConvertToEcs(logEvent, _formatterConfiguration);
+			// the sink is the agent that ships the event, unless the event says otherwise: a formatter that writes to a file leaves it to the agent that collects the file
+			ecsDoc.Agent ??= SinkAgent;
 			ecsDoc.LogEvent = logEvent;
 			if (!_channel.TryWrite(ecsDoc))
 			{
