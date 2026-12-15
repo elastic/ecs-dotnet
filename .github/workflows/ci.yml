@@ -1,7 +1,8 @@
 name: ci
 
-# One workflow builds, tests, packs and publishes: the packages that are pushed are the ones this run built and tested.
-# A pull request runs the tests and stops. A push to main publishes a canary, a published release publishes to nuget.org.
+# One workflow builds, tests and packs, and the packages that are pushed are the ones this run built and tested.
+# A pull request runs the tests and stops. A push to main publishes a canary. A published release is release.yml, which
+# calls this workflow and pushes to nuget.org: NuGet trusted publishing is tied to that workflow's name.
 on:
   push:
     branches:
@@ -16,8 +17,7 @@ on:
     - '*.md'
     - '*.asciidoc'
     - 'docs/**'
-  release:
-    types: [published]
+  workflow_call: # release.yml builds and tests the tag of a release with this workflow
 
 # nothing by default: each job asks for what it needs
 permissions: {}
@@ -147,16 +147,16 @@ jobs:
       - name: Invoke AOT
         run: ./.artifacts/publish/ecs-aot-smoketest/release/${{ matrix.os.binary }}
 
-  # The only job that can publish: it holds the tokens, runs no code of a pull request, and pushes what test-linux packed.
+  # Publishes the canary. It holds the tokens, runs no code of a pull request, and pushes what test-linux packed.
   # A paused job (see ECS_CI_FULL) is skipped, not failed, and does not hold it back.
-  publish:
+  # Not the release to nuget.org: that is release.yml.
+  canary:
     needs: [test-linux, test-windows, aot-validate]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name != 'pull_request' && (github.event_name == 'release' || github.ref == 'refs/heads/main') }}
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       artifact-metadata: write
       attestations: write
-      contents: write # edits the release notes of a published release
       id-token: write
       packages: write
     steps:
@@ -170,48 +170,13 @@ jobs:
       with:
         subject-path: "${{ github.workspace }}/build/output/*.nupkg"
 
-    # The release notes are the draft's, written by release-drafter from the labels. This adds what changed in the public
-    # API of each package, once: a run that is repeated replaces the report instead of adding a second one.
-    - name: Add the public API changes to the release
-      if: github.event_name == 'release'
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        GH_REPO: ${{ github.repository }}
-        TAG: ${{ github.event.release.tag_name }}
-      run: |
-        set -euo pipefail
-        marker='<!-- public-api-changes -->'
-        gh release view "$TAG" --json body -q .body > build/output/notes.md
-        # drop the report of an earlier run, then add this one
-        awk -v m="$marker" '$0 == m { exit } { print }' build/output/notes.md > build/output/notes.base.md
-        { printf '%s\n\n%s\n' "$(cat build/output/notes.base.md)" "$marker"; cat build/output/breaking-changes-*.md; } > build/output/notes.next.md
-        gh release edit "$TAG" --notes-file build/output/notes.next.md
-
-    # Get a short-lived NuGet API key
-    - name: NuGet login (OIDC → temp API key)
-      if: github.event_name == 'release'
-      uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
-      id: login
-      with:
-        user: ${{ secrets.NUGET_USER }}
-
-    - name: Release to nuget.org
-      if: github.event_name == 'release'
-      env:
-        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        NUGET_API_URL: ${{ secrets.NUGET_API_URL }}
-      run: dotnet nuget push 'build/output/*.nupkg' -k "$NUGET_API_KEY" -s "$NUGET_API_URL" --skip-duplicate --no-symbols
-
     - name: Release a canary to feedz.io
-      if: github.event_name == 'push'
       env:
         FEEDZ_IO_API_KEY: ${{ secrets.FEEDZ_IO_API_KEY }}
         FEEDZ_IO_API_URL: ${{ secrets.FEEDZ_IO_API_URL }}
       run: dotnet nuget push 'build/output/*.nupkg' -k "$FEEDZ_IO_API_KEY" -s "$FEEDZ_IO_API_URL" --skip-duplicate --no-symbols
 
     - name: Publish the canary to the GitHub package repository
-      if: github.event_name == 'push'
       shell: bash
       timeout-minutes: 10
       continue-on-error: true
@@ -220,20 +185,11 @@ jobs:
       run: |
           until dotnet nuget push 'build/output/*.nupkg' -k "$GITHUB_TOKEN" --skip-duplicate --no-symbols -s https://nuget.pkg.github.com/elastic/index.json; do echo "Retrying"; sleep 1; done;
 
-    - if: ${{ success() && github.event_name == 'release' }}
-      uses: elastic/oblt-actions/slack/send@v1
-      with:
-        bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
-        channel-id: "#apm-agent-dotnet"
-        message: |
-          :large_green_circle: [${{ github.repository }}] Release *${{ github.ref_name }}* published.
-          Build: (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|here>)
-
     - if: ${{ failure() }}
       uses: elastic/oblt-actions/slack/send@v1
       with:
         bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
         channel-id: "#apm-agent-dotnet"
         message: |
-          :large_yellow_circle: [${{ github.repository }}] ${{ github.event_name == 'release' && format('Release *{0}* could not be published.', github.ref_name) || 'The canary could not be published.' }}
+          :large_yellow_circle: [${{ github.repository }}] The canary could not be published.
           Build: (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|here>)

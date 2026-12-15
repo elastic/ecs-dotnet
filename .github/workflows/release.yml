@@ -1,0 +1,84 @@
+name: release
+
+# Publishing a draft release pushes its packages to nuget.org. This workflow keeps its name and file because the NuGet
+# trusted publishing policy is tied to it. Everything else is ci.yml, which this calls: the packages that are pushed are the
+# ones that workflow built and tested from the tag.
+on:
+  release:
+    types: [published]
+
+# nothing by default: each job asks for what it needs
+permissions: {}
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read # the most the jobs of ci.yml ask for
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      artifact-metadata: write
+      attestations: write
+      contents: write # edits the release notes of a published release
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: packages
+        path: build/output
+
+    - name: Generate build provenance
+      uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: "${{ github.workspace }}/build/output/*.nupkg"
+
+    # The release notes are the draft's, written by release-drafter from the labels. This adds what changed in the public
+    # API of each package, once: a run that is repeated replaces the report instead of adding a second one.
+    - name: Add the public API changes to the release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ github.event.release.tag_name }}
+      run: |
+        set -euo pipefail
+        marker='<!-- public-api-changes -->'
+        gh release view "$TAG" --json body -q .body > build/output/notes.md
+        # drop the report of an earlier run, then add this one
+        awk -v m="$marker" '$0 == m { exit } { print }' build/output/notes.md > build/output/notes.base.md
+        { printf '%s\n\n%s\n' "$(cat build/output/notes.base.md)" "$marker"; cat build/output/breaking-changes-*.md; } > build/output/notes.next.md
+        gh release edit "$TAG" --notes-file build/output/notes.next.md
+
+    # Get a short-lived NuGet API key
+    - name: NuGet login (OIDC → temp API key)
+      uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+      id: login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
+    - name: Release to nuget.org
+      env:
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        NUGET_API_URL: ${{ secrets.NUGET_API_URL }}
+      run: dotnet nuget push 'build/output/*.nupkg' -k "$NUGET_API_KEY" -s "$NUGET_API_URL" --skip-duplicate --no-symbols
+
+    - if: ${{ success() }}
+      uses: elastic/oblt-actions/slack/send@v1
+      with:
+        bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+        channel-id: "#apm-agent-dotnet"
+        message: |
+          :large_green_circle: [${{ github.repository }}] Release *${{ github.ref_name }}* published.
+          Build: (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|here>)
+
+    - if: ${{ failure() }}
+      uses: elastic/oblt-actions/slack/send@v1
+      with:
+        bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+        channel-id: "#apm-agent-dotnet"
+        message: |
+          :large_yellow_circle: [${{ github.repository }}] Release *${{ github.ref_name }}* could not be published.
+          Build: (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|here>)
