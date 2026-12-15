@@ -7,7 +7,6 @@
 
   <ItemGroup>
     <PackageReference Include="CsCheck"/>
-    <PackageReference Include="Newtonsoft.Json"/>
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Elastic.CommonSchema\Elastic.CommonSchema.csproj"/>
+    <ProjectReference Include="..\Elastic.CommonSchema.Specs\Elastic.CommonSchema.Specs.csproj"/>
   </ItemGroup>
 
 </Project>

@@ -3,89 +3,88 @@
 // See the LICENSE file in the project root for more information
 
 using System.Collections.Generic;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Elastic.CommonSchema.Generator.Schema.DTO
 {
-	[JsonObject(MemberSerialization.OptIn)]
 	public class FieldSet
 	{
 		/// <summary>
 		/// Description of the field set
 		/// </summary>
-		[JsonProperty("description", Required = Required.Always)]
+		[JsonPropertyName("description"), JsonRequired]
 		public string Description { get; set; }
 
 		/// <summary>
 		///  Indicates the beta notification appropriate for this asset
 		/// </summary>
-		[JsonProperty("beta")]
+		[JsonPropertyName("beta")]
 		public string Beta { get; set; }
 
 		/// <summary>
 		///  The fields within the schema
 		/// </summary>
-		[JsonProperty("fields", Required = Required.Always)]
+		[JsonPropertyName("fields"), JsonRequired]
 		public Dictionary<string, Field> Fields { get; set; }
 
 		/// <summary>
 		///  Footnote of this schema.
 		/// </summary>
-		[JsonProperty("footnote")]
+		[JsonPropertyName("footnote")]
 		public string Footnote { get; set; }
 
 		/// <summary>
 		///     TBD. Just set it to 2, for now ;-)
 		/// </summary>
-		[JsonProperty("group", Required = Required.Always)]
+		[JsonPropertyName("group"), JsonRequired]
 		public int Group { get; set; } = 2;
 
 		/// <summary>
 		///     Name of the field set (required)
 		/// </summary>
-		[JsonProperty("name", Required = Required.Always)]
+		[JsonPropertyName("name"), JsonRequired]
 		public string Name { get; set; }
 
-		[JsonProperty("nestings")]
+		[JsonPropertyName("nestings")]
 		public string[] Nestings { get; set; }
 
-		[JsonProperty("prefix")]
+		[JsonPropertyName("prefix")]
 		public string Prefix { get; set; }
 
 		/// <summary>
 		///     Optional
 		/// </summary>
-		[JsonProperty("reusable")]
+		[JsonPropertyName("reusable")]
 		public YamlSchemaReusable Reusable { get; set; }
 
 		/// <summary>
 		///     Optional
 		/// </summary>
-		[JsonProperty("reused_here")]
+		[JsonPropertyName("reused_here")]
 		public List<YamlSchemaReusedHere> ReusedHere { get; set; }
 
 		/// <summary>
 		///     Whether or not the fields of this field set should be nested under the field set name. (optional)
 		/// </summary>
-		[JsonProperty("root")]
+		[JsonPropertyName("root")]
 		public bool? Root { get; set; }
 
 		/// <summary>
 		///     Shorter definition, for display in tight spaces
 		/// </summary>
-		[JsonProperty("short")]
+		[JsonPropertyName("short")]
 		public string Short { get; set; }
 
 		/// <summary>
 		///     Rendered name of the field set (e.g. for documentation) Must be correctly capitalized (required)
 		/// </summary>
-		[JsonProperty("title", Required = Required.Always)]
+		[JsonPropertyName("title"), JsonRequired]
 		public string Title { get; set; }
 
 		/// <summary>
 		///     At this level, should always be group
 		/// </summary>
-		[JsonProperty("type")]
+		[JsonPropertyName("type")]
 		public string Type { get; set; }
 
 	}

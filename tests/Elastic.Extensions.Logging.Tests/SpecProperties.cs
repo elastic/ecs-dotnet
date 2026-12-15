@@ -13,7 +13,7 @@ using Elastic.Extensions.Logging.Console;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 using TUnit.Core;
 using SpecCheck = Elastic.CommonSchema.Tests.Specs.Spec;
 
@@ -97,7 +97,7 @@ public class SpecProperties
 
 			var json = writer.ToString().TrimEnd('\r', '\n');
 			// the spec check parses the document: invalid JSON fails here, a missing or misplaced required field in Validate
-			JObject.Parse(json);
+			JsonDocument.Parse(json).Dispose();
 			SpecCheck.Validate(json);
 		}, iter: int.TryParse(Environment.GetEnvironmentVariable("CSCHECK_ITERATIONS"), out var n) ? n : 200, threads: 1);
 	}

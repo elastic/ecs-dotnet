@@ -33,7 +33,7 @@ namespace Elastic.CommonSchema
 		/// If the event source has no original timestamp, this value is typically populated by the first time the event was received by the pipeline.
 		/// Required field for all events.
 		/// <para><br/>This is a required field</para></para>
-		/// <example>5/23/2016 8:05:34 AM</example>
+		/// <example>2016-05-23T08:05:34.853Z</example>
 		///</summary>
 		public static string Timestamp = nameof(Timestamp);
 		///<summary>
@@ -599,7 +599,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>code_signature.timestamp</c></para>
 		/// <para>Date and time when the code signature was generated and signed.</para>
-		/// <example>1/1/2021 12:10:30 PM</example>
+		/// <example>2021-01-01T12:10:30Z</example>
 		///</summary>
 		public static string CodeSignatureTimestamp = nameof(CodeSignatureTimestamp);
 		///<summary>
@@ -1323,7 +1323,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>dll.code_signature.timestamp</c></para>
 		/// <para>Date and time when the code signature was generated and signed.</para>
-		/// <example>1/1/2021 12:10:30 PM</example>
+		/// <example>2021-01-01T12:10:30Z</example>
 		///</summary>
 		public static string DllCodeSignatureTimestamp = nameof(DllCodeSignatureTimestamp);
 		///<summary>
@@ -1553,7 +1553,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>email.delivery_timestamp</c></para>
 		/// <para>The date and time when the email message was received by the service or client.</para>
-		/// <example>11/10/2020 10:12:34 PM</example>
+		/// <example>2020-11-10T22:12:34.8196921Z</example>
 		///</summary>
 		public static string EmailDeliveryTimestamp = nameof(EmailDeliveryTimestamp);
 		///<summary>
@@ -1578,7 +1578,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>email.origination_timestamp</c></para>
 		/// <para>The date and time the email message was composed. Many email clients will fill in this value automatically when the message is sent by a user.</para>
-		/// <example>11/10/2020 10:12:34 PM</example>
+		/// <example>2020-11-10T22:12:34.8196921Z</example>
 		///</summary>
 		public static string EmailOriginationTimestamp = nameof(EmailOriginationTimestamp);
 		///<summary>
@@ -1710,7 +1710,7 @@ namespace Elastic.CommonSchema
 		/// This field is distinct from `@timestamp` in that `@timestamp` typically contain the time extracted from the original event.
 		/// In most situations, these two timestamps will be slightly different. The difference can be used to calculate the delay between your source generating an event, and the time when your agent first processed it. This can be used to monitor your agent's or pipeline's ability to keep up with your event source.
 		/// In case the two timestamps are identical, `@timestamp` should be used.</para>
-		/// <example>5/23/2016 8:05:34 AM</example>
+		/// <example>2016-05-23T08:05:34.857Z</example>
 		///</summary>
 		public static string EventCreated = nameof(EventCreated);
 		///<summary>
@@ -1751,7 +1751,7 @@ namespace Elastic.CommonSchema
 		/// <para>Timestamp when an event arrived in the central data store.
 		/// This is different from `@timestamp`, which is when the event originally occurred.  It's also different from `event.created`, which is meant to capture the first time an agent saw the event.
 		/// In normal conditions, assuming no tampering, the timestamps should chronologically look like this: `@timestamp` &lt; `event.created` &lt; `event.ingested`.</para>
-		/// <example>5/23/2016 8:05:35 AM</example>
+		/// <example>2016-05-23T08:05:35.101Z</example>
 		///</summary>
 		public static string EventIngested = nameof(EventIngested);
 		///<summary>
@@ -2243,13 +2243,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>file.x509.not_after</c></para>
 		/// <para>Time at which the certificate is no longer considered valid.</para>
-		/// <example>7/16/2020 3:15:39 AM</example>
+		/// <example>2020-07-16T03:15:39Z</example>
 		///</summary>
 		public static string FileX509NotAfter = nameof(FileX509NotAfter);
 		///<summary>
 		/// <para><c>file.x509.not_before</c></para>
 		/// <para>Time at which the certificate is first considered valid.</para>
-		/// <example>8/16/2019 1:40:25 AM</example>
+		/// <example>2019-08-16T01:40:25Z</example>
 		///</summary>
 		public static string FileX509NotBefore = nameof(FileX509NotBefore);
 		///<summary>
@@ -2359,7 +2359,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>file.code_signature.timestamp</c></para>
 		/// <para>Date and time when the code signature was generated and signed.</para>
-		/// <example>1/1/2021 12:10:30 PM</example>
+		/// <example>2021-01-01T12:10:30Z</example>
 		///</summary>
 		public static string FileCodeSignatureTimestamp = nameof(FileCodeSignatureTimestamp);
 		///<summary>
@@ -4034,7 +4034,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>process.end</c></para>
 		/// <para>The time the process ended.</para>
-		/// <example>5/23/2016 8:05:34 AM</example>
+		/// <example>2016-05-23T08:05:34.853Z</example>
 		///</summary>
 		public static string ProcessEnd = nameof(ProcessEnd);
 		///<summary>
@@ -4082,7 +4082,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>process.start</c></para>
 		/// <para>The time the process started.</para>
-		/// <example>5/23/2016 8:05:34 AM</example>
+		/// <example>2016-05-23T08:05:34.853Z</example>
 		///</summary>
 		public static string ProcessStart = nameof(ProcessStart);
 		///<summary>
@@ -4387,7 +4387,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>process.code_signature.timestamp</c></para>
 		/// <para>Date and time when the code signature was generated and signed.</para>
-		/// <example>1/1/2021 12:10:30 PM</example>
+		/// <example>2021-01-01T12:10:30Z</example>
 		///</summary>
 		public static string ProcessCodeSignatureTimestamp = nameof(ProcessCodeSignatureTimestamp);
 		///<summary>
@@ -6399,7 +6399,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>threat.indicator.first_seen</c></para>
 		/// <para>The date and time when intelligence source first reported sighting this indicator.</para>
-		/// <example>11/5/2020 5:25:47 PM</example>
+		/// <example>2020-11-05T17:25:47.000Z</example>
 		///</summary>
 		public static string ThreatIndicatorFirstSeen = nameof(ThreatIndicatorFirstSeen);
 		///<summary>
@@ -6411,7 +6411,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>threat.indicator.last_seen</c></para>
 		/// <para>The date and time when intelligence source last reported sighting this indicator.</para>
-		/// <example>11/5/2020 5:25:47 PM</example>
+		/// <example>2020-11-05T17:25:47.000Z</example>
 		///</summary>
 		public static string ThreatIndicatorLastSeen = nameof(ThreatIndicatorLastSeen);
 		///<summary>
@@ -6438,7 +6438,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>threat.indicator.modified_at</c></para>
 		/// <para>The date and time when intelligence source last modified information for this indicator.</para>
-		/// <example>11/5/2020 5:25:47 PM</example>
+		/// <example>2020-11-05T17:25:47.000Z</example>
 		///</summary>
 		public static string ThreatIndicatorModifiedAt = nameof(ThreatIndicatorModifiedAt);
 		///<summary>
@@ -6546,13 +6546,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>threat.indicator.x509.not_after</c></para>
 		/// <para>Time at which the certificate is no longer considered valid.</para>
-		/// <example>7/16/2020 3:15:39 AM</example>
+		/// <example>2020-07-16T03:15:39Z</example>
 		///</summary>
 		public static string ThreatIndicatorX509NotAfter = nameof(ThreatIndicatorX509NotAfter);
 		///<summary>
 		/// <para><c>threat.indicator.x509.not_before</c></para>
 		/// <para>Time at which the certificate is first considered valid.</para>
-		/// <example>8/16/2019 1:40:25 AM</example>
+		/// <example>2019-08-16T01:40:25Z</example>
 		///</summary>
 		public static string ThreatIndicatorX509NotBefore = nameof(ThreatIndicatorX509NotBefore);
 		///<summary>
@@ -6922,13 +6922,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>threat.indicator.file.x509.not_after</c></para>
 		/// <para>Time at which the certificate is no longer considered valid.</para>
-		/// <example>7/16/2020 3:15:39 AM</example>
+		/// <example>2020-07-16T03:15:39Z</example>
 		///</summary>
 		public static string ThreatIndicatorFileX509NotAfter = nameof(ThreatIndicatorFileX509NotAfter);
 		///<summary>
 		/// <para><c>threat.indicator.file.x509.not_before</c></para>
 		/// <para>Time at which the certificate is first considered valid.</para>
-		/// <example>8/16/2019 1:40:25 AM</example>
+		/// <example>2019-08-16T01:40:25Z</example>
 		///</summary>
 		public static string ThreatIndicatorFileX509NotBefore = nameof(ThreatIndicatorFileX509NotBefore);
 		///<summary>
@@ -7038,7 +7038,7 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>threat.indicator.file.code_signature.timestamp</c></para>
 		/// <para>Date and time when the code signature was generated and signed.</para>
-		/// <example>1/1/2021 12:10:30 PM</example>
+		/// <example>2021-01-01T12:10:30Z</example>
 		///</summary>
 		public static string ThreatIndicatorFileCodeSignatureTimestamp = nameof(ThreatIndicatorFileCodeSignatureTimestamp);
 		///<summary>
@@ -7489,13 +7489,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>tls.client.not_after</c></para>
 		/// <para>Date/Time indicating when client certificate is no longer considered valid.</para>
-		/// <example>1/1/2021 12:00:00 AM</example>
+		/// <example>2021-01-01T00:00:00.000Z</example>
 		///</summary>
 		public static string TlsClientNotAfter = nameof(TlsClientNotAfter);
 		///<summary>
 		/// <para><c>tls.client.not_before</c></para>
 		/// <para>Date/Time indicating when client certificate is first considered valid.</para>
-		/// <example>1/1/1970 12:00:00 AM</example>
+		/// <example>1970-01-01T00:00:00.000Z</example>
 		///</summary>
 		public static string TlsClientNotBefore = nameof(TlsClientNotBefore);
 		///<summary>
@@ -7573,13 +7573,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>tls.server.not_after</c></para>
 		/// <para>Timestamp indicating when server certificate is no longer considered valid.</para>
-		/// <example>1/1/2021 12:00:00 AM</example>
+		/// <example>2021-01-01T00:00:00.000Z</example>
 		///</summary>
 		public static string TlsServerNotAfter = nameof(TlsServerNotAfter);
 		///<summary>
 		/// <para><c>tls.server.not_before</c></para>
 		/// <para>Timestamp indicating when server certificate is first considered valid.</para>
-		/// <example>1/1/1970 12:00:00 AM</example>
+		/// <example>1970-01-01T00:00:00.000Z</example>
 		///</summary>
 		public static string TlsServerNotBefore = nameof(TlsServerNotBefore);
 		///<summary>
@@ -7609,13 +7609,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>tls.client.x509.not_after</c></para>
 		/// <para>Time at which the certificate is no longer considered valid.</para>
-		/// <example>7/16/2020 3:15:39 AM</example>
+		/// <example>2020-07-16T03:15:39Z</example>
 		///</summary>
 		public static string TlsClientX509NotAfter = nameof(TlsClientX509NotAfter);
 		///<summary>
 		/// <para><c>tls.client.x509.not_before</c></para>
 		/// <para>Time at which the certificate is first considered valid.</para>
-		/// <example>8/16/2019 1:40:25 AM</example>
+		/// <example>2019-08-16T01:40:25Z</example>
 		///</summary>
 		public static string TlsClientX509NotBefore = nameof(TlsClientX509NotBefore);
 		///<summary>
@@ -8186,13 +8186,13 @@ namespace Elastic.CommonSchema
 		///<summary>
 		/// <para><c>x509.not_after</c></para>
 		/// <para>Time at which the certificate is no longer considered valid.</para>
-		/// <example>7/16/2020 3:15:39 AM</example>
+		/// <example>2020-07-16T03:15:39Z</example>
 		///</summary>
 		public static string X509NotAfter = nameof(X509NotAfter);
 		///<summary>
 		/// <para><c>x509.not_before</c></para>
 		/// <para>Time at which the certificate is first considered valid.</para>
-		/// <example>8/16/2019 1:40:25 AM</example>
+		/// <example>2019-08-16T01:40:25Z</example>
 		///</summary>
 		public static string X509NotBefore = nameof(X509NotBefore);
 		///<summary>

@@ -3,171 +3,166 @@
 // See the LICENSE file in the project root for more information
 
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
+using System.Text.Json.Serialization;
 
 namespace Elastic.CommonSchema.Generator.Schema.DTO
 {
-	[JsonObject(MemberSerialization.OptIn)]
 	public class Field
 	{
 		/// <summary>
 		///  Name of the field.
 		/// </summary>
-		[JsonProperty("name", Required = Required.Always)]
+		[JsonPropertyName("name"), JsonRequired]
 		public string Name { get; set; }
 
 		/// <summary>
 		///  indicates the beta header appropriate for this field
 		/// </summary>
-		[JsonProperty("beta")]
+		[JsonPropertyName("beta")]
 		public string Beta { get; set; }
 
 		/// <summary>
 		///  The name of this field, separated by hyphens.
 		/// </summary>
-		[JsonProperty("dashed_name", Required = Required.Always)]
+		[JsonPropertyName("dashed_name"), JsonRequired]
 		public string DashedName { get; set; }
 
 		/// <summary>
 		///  The name of this field, separated by dots.
 		/// </summary>
-		[JsonProperty("flat_name", Required = Required.Always)]
+		[JsonPropertyName("flat_name"), JsonRequired]
 		public string FlatName { get; set; }
 
 		/// <summary>
 		///  Description of the field (required)
 		/// </summary>
-		[JsonProperty("description", Required = Required.Always)]
+		[JsonPropertyName("description"), JsonRequired]
 		public string Description { get; set; }
 
 		/// <summary>
 		///  Shorter definition, for display in tight spaces (optional)
 		/// </summary>
-		[JsonProperty("short")]
+		[JsonPropertyName("short")]
 		public string Short { get; set; }
 
 		/// <summary>
 		///  Type of the field (required)
 		/// </summary>
-		[JsonProperty("type", Required = Required.Always)]
-		[JsonConverter(typeof(StringEnumConverter))]
+		[JsonPropertyName("type"), JsonRequired]
 		public FieldType Type { get; set; }
 
 		/// <summary>
 		///  Elasticsearch Type of the field.
 		/// </summary>
-		[JsonProperty("object_type")]
-		[JsonConverter(typeof(StringEnumConverter))]
+		[JsonPropertyName("object_type")]
 		public FieldType? ObjectType { get; set; }
 
 		/// <summary>
 		///  A single value example of what can be expected in this field.
 		/// </summary>
-		[JsonProperty("example")]
+		[JsonPropertyName("example")]
 		public object Example { get; set; }
 
 		/// <summary>
 		///  The format for this field. e.g. "bytes"
 		/// </summary>
-		[JsonProperty("format")]
+		[JsonPropertyName("format")]
 		public string Format { get; set; }
 
 		/// <summary>
 		///  Determines the input format. e.g. "nanoseconds"
 		/// </summary>
-		[JsonProperty("input_format")]
+		[JsonPropertyName("input_format")]
 		public string InputFormat { get; set; }
 
 		/// <summary>
 		///  Is this field required?
 		/// </summary>
-		[JsonProperty("required")]
+		[JsonPropertyName("required")]
 		public string IsRequired { get; set; }
 
 		/// <summary>
 		///  ECS Level of maturity of the field (required)
 		/// </summary>
-		[JsonProperty("level", Required = Required.Always)]
-		[JsonConverter(typeof(StringEnumConverter))]
+		[JsonPropertyName("level"), JsonRequired]
 		public FieldLevel Level { get; set; }
 
 		/// <summary>
 		///  Allowed values for this field.
 		/// </summary>
-		[JsonProperty("allowed_values")]
+		[JsonPropertyName("allowed_values")]
 		public List<FieldAllowedValue> AllowedValues { get; set; }
 
 		/// <summary>
 		///  Allowed values for this field.
 		/// </summary>
-		[JsonProperty("expected_values")]
+		[JsonPropertyName("expected_values")]
 		public List<string> ExpectedValues { get; set; }
 
 		/// <summary>
 		/// Describes the normalisation of this field (e.g. array)
 		/// </summary>
-		[JsonProperty("normalize")]
+		[JsonPropertyName("normalize")]
 		public string[] Normalize { get; set; }
 
 		/// <summary>
 		///  Reference to the original fieldset used by this field.
 		/// </summary>
-		[JsonProperty("original_fieldset")]
+		[JsonPropertyName("original_fieldset")]
 		public string OriginalFieldset { get; set; }
 
 		/// <summary>
 		///  Output format. e.g. asMilliseconds
 		/// </summary>
-		[JsonProperty("output_format")]
+		[JsonPropertyName("output_format")]
 		public string OutputFormat { get; set; }
 
 		/// <summary>
 		///  Output format precision
 		/// </summary>
-		[JsonProperty("output_precision")]
+		[JsonPropertyName("output_precision")]
 		public int? OutputPrecision { get; set; }
 
 		/// <summary>
 		/// https://www.elastic.co/guide/en/elasticsearch/reference/current/doc-values.html
 		/// </summary>
-		[JsonProperty("doc_values")]
+		[JsonPropertyName("doc_values")]
 		public bool? DocValues { get; set; }
 
 		/// <summary>
 		///  https://www.elastic.co/guide/en/elasticsearch/reference/current/ignore-above.html
 		/// </summary>
-		[JsonProperty("ignore_above")]
+		[JsonPropertyName("ignore_above")]
 		public int? IgnoreAbove { get; set; } //
 
 		/// <summary>
 		/// https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-index.html
 		/// </summary>
-		[JsonProperty("index")]
+		[JsonPropertyName("index")]
 		public bool? Indexed { get; set; }
 
 		/// <summary>
 		///  https://www.elastic.co/guide/en/elasticsearch/reference/current/multi-fields.html
 		/// </summary>
-		[JsonProperty("multi_fields")]
+		[JsonPropertyName("multi_fields")]
 		public List<FieldMultiField> MultiFields { get; set; }
 
 		/// <summary>
 		///  https://www.elastic.co/guide/en/elasticsearch/reference/current/norms.html
 		/// </summary>
-		[JsonProperty("norms")]
+		[JsonPropertyName("norms")]
 		public bool? Norms { get; set; }
 
 		/// <summary>
 		///  If <see cref="Type"/> is set to <see cref="FieldType.ScaledFloat"/> this configures the scaling factor
 		/// </summary>
-		[JsonProperty("scaling_factor")]
+		[JsonPropertyName("scaling_factor")]
 		public int? ScalingFactor { get; set; }
 
 		/// <summary>
 		///  Validation (regex) pattern
 		/// </summary>
-		[JsonProperty("pattern")]
+		[JsonPropertyName("pattern")]
 		public string Pattern { get; set; }
 
 	}

@@ -20,7 +20,6 @@
     <PackageVersion Include="Elastic.Transport.Extensions.DependencyInjection" Version="2.0.1" />
     <PackageVersion Include="Elastic.Transport.VirtualizedCluster" Version="2.0.1" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.1" />
-    <PackageVersion Include="JsonDiffPatch.Net" Version="2.1.0" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />
     <PackageVersion Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
@@ -43,7 +42,6 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="NEST" Version="7.8.1" />
-    <PackageVersion Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageVersion Include="NLog" Version="6.1.0" />
     <PackageVersion Include="NLog.Extensions.Logging" Version="6.1.1" />
     <PackageVersion Include="NLog.Web.AspNetCore" Version="6.1.1" />

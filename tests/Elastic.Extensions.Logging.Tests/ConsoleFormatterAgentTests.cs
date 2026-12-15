@@ -6,12 +6,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 using AwesomeAssertions;
 using Elastic.Extensions.Logging.Console;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Linq;
 using TUnit.Core;
 
 namespace Elastic.Extensions.Logging.Tests;
@@ -35,8 +35,8 @@ public class ConsoleFormatterAgentTests
 
 		formatter.Write(entry, null, writer);
 
-		var json = JObject.Parse(writer.ToString());
-		json["message"]!.Value<string>().Should().Be("state");
-		json.ContainsKey("agent").Should().BeFalse("Filebeat or Elastic Agent adds its own");
+		using var json = JsonDocument.Parse(writer.ToString());
+		json.RootElement.GetProperty("message").GetString().Should().Be("state");
+		json.RootElement.TryGetProperty("agent", out _).Should().BeFalse("Filebeat or Elastic Agent adds its own");
 	}
 }

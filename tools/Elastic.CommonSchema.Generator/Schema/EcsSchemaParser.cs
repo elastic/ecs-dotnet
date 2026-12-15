@@ -7,9 +7,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using CsQuery.ExtensionMethods;
 using Elastic.CommonSchema.Generator.Schema.DTO;
-using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using YamlDotNet.Serialization;
 
 namespace Elastic.CommonSchema.Generator.Schema
@@ -37,13 +37,8 @@ namespace Elastic.CommonSchema.Generator.Schema
 
 			var deserializer = new Deserializer();
 			var yamlObject = deserializer.Deserialize(new StringReader(contents));
-			var asJson = yamlObject.ToJSON();
-			var jsonSerializer = JsonSerializer.Create(new JsonSerializerSettings
-			{
-				Converters = { new ExpectedConverter() }
-			});
-
-			var spec = jsonSerializer.Deserialize<Dictionary<string, FieldSet>>(new JsonTextReader(new StringReader(asJson)));
+			var asJson = SchemaJson.YamlToJson(yamlObject);
+			var spec = JsonSerializer.Deserialize<Dictionary<string, FieldSet>>(asJson, SchemaJson.ReadOptions);
 
 			var warnings = SerializeParsedAndCompareWithOriginal(spec, asJson);
 			var totalFields = spec.Values.Sum(fs => fs.Fields?.Count ?? 0);
@@ -100,41 +95,9 @@ namespace Elastic.CommonSchema.Generator.Schema
 
 		private List<string> SerializeParsedAndCompareWithOriginal(Dictionary<string, FieldSet> spec, string asJson)
 		{
-			var serialised = JsonConvert.SerializeObject(spec,
-				new JsonSerializerSettings
-				{
-					NullValueHandling = NullValueHandling.Ignore,
-					Converters =
-					{
-						new FormatAsTextConverter<int>(),
-						new FormatAsTextConverter<int?>(),
-						new FormatAsTextConverter<bool?>()
-					}
-				});
-			var differ = new JsonDiffPatchDotNet.JsonDiffPatch();
-			var diffs = differ.Diff(asJson, serialised);
-			var warnings = new List<string>();
-			if (diffs != null)
-				warnings.Add($"{EcsYamlFile}:{diffs}");
-			return warnings;
-		}
-
-
-		private sealed class FormatAsTextConverter<T> : JsonConverter
-		{
-			public override bool CanRead => false;
-			public override bool CanWrite => true;
-
-			public override bool CanConvert(Type type) => type == typeof(T);
-
-			public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
-			{
-				var cast = (T)value;
-				writer.WriteValue(cast.ToString()!.ToLower());
-			}
-
-			public override object ReadJson(JsonReader reader, Type type, object existingValue, JsonSerializer serializer) =>
-				throw new NotSupportedException();
+			var serialised = JsonSerializer.SerializeToNode(spec, SchemaJson.WriteOptions);
+			var diffs = SchemaJson.Diff(JsonNode.Parse(asJson), serialised);
+			return diffs.Select(diff => $"{EcsYamlFile}:{diff}").ToList();
 		}
 	}
 }

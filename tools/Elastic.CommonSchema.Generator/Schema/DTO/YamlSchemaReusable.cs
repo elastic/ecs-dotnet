@@ -4,66 +4,59 @@
 
 using System;
 using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json.Serialization;
+using System.Text.Json;
 
 namespace Elastic.CommonSchema.Generator.Schema.DTO
 {
-	[JsonObject(MemberSerialization.OptIn)]
 	public class YamlSchemaReusable
 	{
-		[JsonProperty("expected")]
+		[JsonPropertyName("expected")]
 		public List<Expected> Expected { get; set; }
 
-		[JsonProperty("top_level")]
+		[JsonPropertyName("top_level")]
 		public bool? TopLevel { get; set; }
 	}
 
-	[JsonObject(MemberSerialization.OptIn)]
 	public class Expected
 	{
-		[JsonProperty("as")]
+		[JsonPropertyName("as")]
 		public string As { get; set; }
 
-		[JsonProperty("at")]
+		[JsonPropertyName("at")]
 		public string At { get; set; }
 
-		[JsonProperty("full")]
+		[JsonPropertyName("full")]
 		public string Full { get; set; }
 
-		[JsonProperty("beta")]
+		[JsonPropertyName("beta")]
 		public string Beta { get; set; }
 
-		[JsonProperty("short_override")]
+		[JsonPropertyName("short_override")]
 		public string ShortOverride { get; set; }
 
 		/// <summary>
 		/// Describes the normalisation of this field (e.g. array)
 		/// </summary>
-		[JsonProperty("normalize")]
+		[JsonPropertyName("normalize")]
 		public string[] Normalize { get; set; }
 	}
 
-	public class ExpectedConverter : JsonConverter
+	/// <summary> An <see cref="Expected"/> is either an object or just the <c>at</c> as a string. </summary>
+	public class ExpectedConverter : JsonConverter<Expected>
 	{
-		public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer) => throw new NotImplementedException();
+		// the converter must not read an Expected through the options it is registered in, or it reads itself
+		private static readonly JsonSerializerOptions Plain = new() { PropertyNameCaseInsensitive = true };
 
-		public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
-		{
-			switch (reader.TokenType)
+		public override Expected Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+			reader.TokenType switch
 			{
-				case JsonToken.StartObject:
-					var token = JToken.ReadFrom(reader);
-					return token.ToObject<Expected>();
-				case JsonToken.String:
-					return new Expected { At = (string)reader.Value };
-				case JsonToken.Null:
-					return null;
-				default:
-					throw new ArgumentOutOfRangeException();
-			}
-		}
+				JsonTokenType.StartObject => JsonSerializer.Deserialize<Expected>(ref reader, Plain),
+				JsonTokenType.String => new Expected { At = reader.GetString() },
+				JsonTokenType.Null => null,
+				_ => throw new ArgumentOutOfRangeException(nameof(reader), reader.TokenType, "An expected is an object or a string")
+			};
 
-		public override bool CanConvert(Type objectType) => objectType == typeof(Expected);
+		public override void Write(Utf8JsonWriter writer, Expected value, JsonSerializerOptions options) => throw new NotImplementedException();
 	}
 }
