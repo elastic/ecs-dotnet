@@ -66,8 +66,7 @@ namespace Elastic.Serilog.Sinks
 
 			string? indexFormat = null,
 			int? indexOffsetHours = null,
-			bool indexIsWriteAlias = false,
-			WiredStreamIngestEndpoint? wiredStream = null
+			bool indexIsWriteAlias = false
 		)
 		{
 			if (nodes.Count == 0)
@@ -92,7 +91,6 @@ namespace Elastic.Serilog.Sinks
 
 			SetBufferOptions(sinkOptions, maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
 			SetIndex(sinkOptions, indexFormat, indexOffsetHours, indexIsWriteAlias);
-			sinkOptions.WiredStream = wiredStream;
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}
@@ -138,8 +136,7 @@ namespace Elastic.Serilog.Sinks
 
 			string? indexFormat = null,
 			int? indexOffsetHours = null,
-			bool indexIsWriteAlias = false,
-			WiredStreamIngestEndpoint? wiredStream = null
+			bool indexIsWriteAlias = false
 		)
 		{
 			if (endpoint == null && string.IsNullOrEmpty(cloudId))
@@ -165,7 +162,6 @@ namespace Elastic.Serilog.Sinks
 
 			SetBufferOptions(sinkOptions, maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
 			SetIndex(sinkOptions, indexFormat, indexOffsetHours, indexIsWriteAlias);
-			sinkOptions.WiredStream = wiredStream;
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}

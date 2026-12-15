@@ -195,16 +195,4 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 
 		GetChannel(json).Should().BeOfType<EcsDataStreamChannel<LogEventEcsDocument>>();
 	}
-
-	[Test]
-	public void AWiredStreamIsAWiredStreamChannelThatWinsOverTheIndex()
-	{
-		var json = CreateJson("Elasticsearch", // language=json
-			"""
-			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "wiredStream": "LogsEcs", "indexFormat": "ignored" }
-			""");
-
-		GetChannel(json).Should().BeOfType<EcsWiredStreamChannel<LogEventEcsDocument>>().Which.Options
-			.Should().BeOfType<EcsWiredStreamChannelOptions<LogEventEcsDocument>>().Which.Endpoint.Should().Be(WiredStreamIngestEndpoint.LogsEcs);
-	}
 }
