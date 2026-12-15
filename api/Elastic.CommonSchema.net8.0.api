@@ -663,6 +663,7 @@ namespace Elastic.CommonSchema
 
   sealed class EcsDocumentCreationCache
     EcsDocumentCreationCache()
+    Container? Container { get; set; }
     Ecs Ecs { get; }
     Host? Host { get; set; }
     string? HostApplicationName { get; set; }

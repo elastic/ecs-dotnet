@@ -143,4 +143,45 @@ public class EcsServiceTests
 		b.Service.Name.Should().NotBeNullOrWhiteSpace();
 		b.Service.Environment.Should().NotBe("");
 	}
+
+	private sealed class Options : IEcsDocumentCreationOptions
+	{
+		public bool IncludeHost { get; set; } = true;
+		public bool IncludeProcess { get; set; } = true;
+		public bool IncludeUser { get; set; } = true;
+		public bool IncludeActivityData { get; set; } = true;
+	}
+
+	private const string AnId = "6548c6863fb748e72d1e2a4f824fde92f720952d062dede1318c2d6219a672d6";
+
+	[Test] public void TheContainerOfTheCacheIsTheContainerOfTheDocument()
+	{
+		var cache = new EcsDocumentCreationCache { Container = new Container { Id = AnId } };
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: cache);
+		b.Container.Should().NotBeNull();
+		b.Container!.Id.Should().Be(AnId);
+		b.Serialize().Should().Contain($"\"container\":{{\"id\":\"{AnId}\"}}");
+	}
+	[Test] public void TheContainerIdOfTheOtelResourceAttributesIsTheContainerId()
+	{
+		using var env = new Env("OTEL_RESOURCE_ATTRIBUTES", "container.id=from-otel,service.name=x");
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
+		b.Container!.Id.Should().Be("from-otel");
+	}
+	[Test] public void TheContainerIsPartOfTheHost()
+	{
+		var cache = new EcsDocumentCreationCache { Container = new Container { Id = AnId } };
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(options: new Options { IncludeHost = false }, initialCache: cache);
+		b.Container.Should().BeNull();
+	}
+	[Test] public void TheContainerIsDiscoveredOnceAndTheSameInstanceIsReused()
+	{
+		using var env = new Env("OTEL_RESOURCE_ATTRIBUTES", "container.id=once");
+		var cache = new EcsDocumentCreationCache();
+		var first = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: cache);
+		Environment.SetEnvironmentVariable("OTEL_RESOURCE_ATTRIBUTES", "container.id=twice");
+		var second = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: cache);
+		second.Container.Should().BeSameAs(first.Container);
+		cache.Container!.Id.Should().Be("once");
+	}
 }

@@ -52,6 +52,14 @@ public sealed class EcsDocumentCreationCache
 	public Service? Service { get; set; }
 	/// <summary> Cached <see cref="Process"/> for reuse </summary>
 	public Process? Process { get; set; }
+	/// <summary>
+	/// Cached <see cref="Container"/> for reuse. When null it is discovered once, on Linux, from the cgroup of the process (and the mounts, with cgroup v2):
+	/// the same way as the Elastic APM agents. Set it to give the container id yourself.
+	/// </summary>
+	public Container? Container { get; set; }
+
+	internal bool ContainerDiscovered { get; set; }
+
 	/// <summary> Cached <see cref="Ecs"/> for reuse </summary>
 	public Ecs Ecs { get; } = new() { Version = EcsDocument.Version };
 
@@ -102,7 +110,10 @@ public partial class EcsDocument
 		};
 
 		if (options?.IncludeHost is null or true)
+		{
 			doc.Host = GetHost(initialCache);
+			doc.Container = GetContainer(initialCache);
+		}
 		if (options?.IncludeProcess is null or true)
 			doc.Process = GetProcess(initialCache);
 		if (options?.IncludeUser is null or true)
@@ -156,6 +167,18 @@ public partial class EcsDocument
 			.FirstOrDefault();
 		var version = versionAttribute?.InformationalVersion ?? name?.Version?.ToString();
 		return (type, version);
+	}
+
+	private static Container? GetContainer(EcsDocumentCreationCache cache)
+	{
+		if (cache.Container != null || cache.ContainerDiscovered)
+			return cache.Container;
+		// the resource attributes of OpenTelemetry give the id, when they do
+		cache.ContainerDiscovered = true;
+		var id = cache.OTelResourceAttributes != null && cache.OTelResourceAttributes.TryGetValue("container.id", out var fromAttributes) && !string.IsNullOrWhiteSpace(fromAttributes)
+			? fromAttributes
+			: ContainerIdDiscovery.Discover();
+		return cache.Container = string.IsNullOrEmpty(id) ? null : new Container { Id = id };
 	}
 
 	private static Host GetHost(EcsDocumentCreationCache cache)
