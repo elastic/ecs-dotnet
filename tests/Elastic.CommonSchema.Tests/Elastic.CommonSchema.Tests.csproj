@@ -11,6 +11,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- the discovery is internal and the assemblies are signed: the test project compiles its own copy of this one file -->
+    <Compile Include="..\..\src\Elastic.CommonSchema\ContainerIdDiscovery.cs" Link="ContainerIdDiscovery.cs" />
+    <!-- the test cases the Elastic APM agents share: https://github.com/elastic/apm/blob/main/tests/agents/json-specs/container_metadata_discovery.json -->
+    <None Include="Data\container_metadata_discovery.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Elastic.CommonSchema\Elastic.CommonSchema.csproj"/>
   </ItemGroup>
 
