@@ -5,6 +5,8 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Elastic.CommonSchema;
@@ -117,12 +119,54 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 			var response = await context.Transport
 				.RequestAsync<StringResponse>(HttpMethod.PUT, $"_component_template/{name}", PostData.String(body), cancellationToken: ctx)
 				.ConfigureAwait(false);
+			if (!response.ApiCallDetails.HasSuccessfulStatusCode && SyntheticSourceKeep.IsRejected(response))
+			{
+				// a cluster before the parameter existed refuses the mapping; "none" is what such a cluster does anyway, so the template without it is the same template
+				response = await context.Transport
+					.RequestAsync<StringResponse>(HttpMethod.PUT, $"_component_template/{name}", PostData.String(SyntheticSourceKeep.Strip(body)), cancellationToken: ctx)
+					.ConfigureAwait(false);
+			}
 			if (response.ApiCallDetails.HasSuccessfulStatusCode)
 				return null;
 			var message = $"Failure to create component template `{name}` for {inputs.TemplateWildcard}: {response}";
 			if (response.ApiCallDetails.HttpStatusCode is 401 or 403)
 				message += $" Elasticsearch refused the request ({response.ApiCallDetails.HttpStatusCode}): these credentials cannot manage templates. If they are managed elsewhere, set BootstrapMethod.None on the channel options.";
 			return Fail(message, response.ApiCallDetails.OriginalException);
+		}
+	}
+
+	/// <summary> The <c>synthetic_source_keep</c> mapping parameter, which older Elasticsearch versions do not know </summary>
+	internal static class SyntheticSourceKeep
+	{
+		private const string Parameter = "synthetic_source_keep";
+
+		/// <summary> Whether the cluster answered that it does not know the parameter </summary>
+		public static bool IsRejected(StringResponse response) =>
+			response.ApiCallDetails.HttpStatusCode is 400 && response.Body?.Contains(Parameter, StringComparison.Ordinal) == true;
+
+		/// <summary> The template with each <c>"synthetic_source_keep": "none"</c> left out, which is the default where the parameter exists </summary>
+		public static string Strip(string template)
+		{
+			var node = JsonNode.Parse(template);
+			Remove(node);
+			return node?.ToJsonString() ?? template;
+		}
+
+		private static void Remove(JsonNode? node)
+		{
+			switch (node)
+			{
+				case JsonObject o:
+					if (o.TryGetPropertyValue(Parameter, out var value) && value is JsonValue v && v.TryGetValue<string>(out var mode) && mode == "none")
+						o.Remove(Parameter);
+					foreach (var child in o.Select(kv => kv.Value).ToArray())
+						Remove(child);
+					break;
+				case JsonArray a:
+					foreach (var child in a)
+						Remove(child);
+					break;
+			}
 		}
 	}
 
