@@ -7,6 +7,7 @@ using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILo
 using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
+using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: ITransport
 using Microsoft.Extensions.Configuration: IConfiguration
 using Microsoft.Extensions.Hosting: IHostEnvironment
@@ -81,6 +82,7 @@ namespace Elastic.Extensions.Logging.Options
     ElasticTransportSettings ShipTo { get; set; }
     string[]? Tags { get; set; }
     ITransport? Transport { get; set; }
+    WiredStreamIngestEndpoint? WiredStream { get; set; }
     ElasticTransportSettings ToTransportSettings()
 
   class IndexNameOptions

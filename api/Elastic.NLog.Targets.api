@@ -45,6 +45,7 @@ namespace NLog.Targets
     Layout? ProxyUsername { get; set; }
     IRequestInvoker? RequestInvoker { get; set; }
     Layout? Username { get; set; }
+    Layout? WiredStream { get; set; }
     protected override void CloseTarget()
     protected override void InitializeTarget()
     protected override void Write(AsyncLogEventInfo logEvent)

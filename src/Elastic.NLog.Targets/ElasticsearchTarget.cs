@@ -10,6 +10,7 @@ using Elastic.CommonSchema.NLog;
 using Elastic.CommonSchema.Serialization;
 using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
+using Elastic.Mapping;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Transport;
 using NLog.Layouts;
@@ -65,6 +66,12 @@ namespace NLog.Targets
 
 		/// <inheritdoc cref="ITransportConfiguration.CertificateFingerprint"/>
 		public Layout? CertificateFingerprint { get; set; }
+
+		/// <summary>
+		/// Write to an Elasticsearch wired stream instead of a data stream or an index: <c>LogsEcs</c> (<c>logs.ecs</c>), <c>LogsOtel</c> or <c>Logs</c>. Wired streams are in preview:
+		/// <c>logs.ecs</c> needs Elasticsearch 9.4 or serverless, and Elasticsearch manages the stream, so there is nothing to bootstrap and the data stream and index settings do not apply.
+		/// </summary>
+		public Layout? WiredStream { get; set; }
 
 		/// <summary>
 		/// Gets or sets the format string for the Elastic search index. The current <c>DateTimeOffset</c> is passed as parameter 0.
@@ -216,6 +223,15 @@ namespace NLog.Targets
 			var indexOffsetHours = IndexOffsetHours?.Render(LogEventInfo.CreateNullEvent()) ?? string.Empty;
 			var indexOffset = string.IsNullOrEmpty(indexOffsetHours) ? default(TimeSpan?) : TimeSpan.FromHours(int.Parse(indexOffsetHours));
 
+			var wiredStreamName = WiredStream?.Render(LogEventInfo.CreateNullEvent());
+			WiredStreamIngestEndpoint? wiredStream = null;
+			if (!string.IsNullOrWhiteSpace(wiredStreamName))
+			{
+				if (!Enum.TryParse<WiredStreamIngestEndpoint>(wiredStreamName!.Trim(), true, out var parsed))
+					throw new NLogConfigurationException($"ElasticSearch WiredStream '{wiredStreamName}' is not one of: {string.Join(", ", Enum.GetNames(typeof(WiredStreamIngestEndpoint)))}");
+				wiredStream = parsed;
+			}
+
 			TransportConfigurationDescriptor config;
 			try
 			{
@@ -229,9 +245,11 @@ namespace NLog.Targets
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
 			try
 			{
-				_channel = !string.IsNullOrEmpty(indexFormat)
-					? CreateIndexChannel(transport, indexFormat, indexOffset)
-					: CreateDataStreamChannel(transport);
+				_channel = wiredStream is { } wired
+					? CreateWiredStreamChannel(transport, wired)
+					: !string.IsNullOrEmpty(indexFormat)
+						? CreateIndexChannel(transport, indexFormat, indexOffset)
+						: CreateDataStreamChannel(transport);
 			}
 			catch
 			{
@@ -271,6 +289,16 @@ namespace NLog.Targets
 			SetupChannelOptions(channelOptions);
 			// the channel registers the templates, when asked to, before its first export: initializing the target does not wait for Elasticsearch
 			return new EcsDataStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
+		}
+
+		private EcsWiredStreamChannel<NLogEcsDocument> CreateWiredStreamChannel(DistributedTransport<ITransportConfiguration> transport, WiredStreamIngestEndpoint endpoint)
+		{
+			var channelOptions = new EcsWiredStreamChannelOptions<NLogEcsDocument>(transport, endpoint)
+			{
+				SerializerContexts = [EcsJsonContext.Default, NLogEcsJsonContext.Default]
+			};
+			SetupChannelOptions(channelOptions);
+			return new EcsWiredStreamChannel<NLogEcsDocument>(channelOptions, new[] { new InternalLoggerCallbackListener<NLogEcsDocument>() });
 		}
 
 		private EcsIndexChannel<NLogEcsDocument> CreateIndexChannel(DistributedTransport<ITransportConfiguration> transport, string indexFormat, TimeSpan? indexOffset)

@@ -222,6 +222,16 @@ namespace Elastic.Extensions.Logging
 		private IngestChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport)
 		{
 			// the channel registers the templates, when asked to, before its first export: creating it does not wait for Elasticsearch
+			if (loggerOptions.WiredStream is { } wiredStream)
+			{
+				var wiredOptions = new EcsWiredStreamChannelOptions<LogEvent>(transport, wiredStream)
+				{
+					EventWriter = LogEventWriterInstance,
+					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
+				};
+				SetupChannelOptions(_channelConfigurations, wiredOptions);
+				return new EcsWiredStreamChannel<LogEvent>(wiredOptions);
+			}
 			if (loggerOptions.Index != null)
 			{
 				var indexChannelOptions = new EcsIndexChannelOptions<LogEvent>(transport, loggerOptions.Index.Format, loggerOptions.Index.IsWriteAlias)

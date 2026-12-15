@@ -5,6 +5,7 @@ using Elastic.CommonSchema: EcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
+using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
 using System: Action<>, Exception, Func<,>, IDisposable, Uri
 using struct System: DateTimeOffset, TimeSpan
@@ -38,6 +39,14 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
   class EcsIndexChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
     EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
     EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options)
+
+  class EcsWiredStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsWiredStreamChannelOptions(ITransport transport, WiredStreamIngestEndpoint endpoint = WiredStreamIngestEndpoint.LogsEcs)
+    WiredStreamIngestEndpoint Endpoint { get; }
+
+  class EcsWiredStreamChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
+    EcsWiredStreamChannel(EcsWiredStreamChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
+    EcsWiredStreamChannel(EcsWiredStreamChannelOptions<TEcsDocument> options)
 
   enum ElasticNodePoolKind
     Unknown = 0

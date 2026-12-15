@@ -75,6 +75,13 @@ namespace Elastic.Extensions.Logging.Options
 		public IndexNameOptions? Index { get; set; }
 
 		/// <summary>
+		/// Write to an Elasticsearch wired stream, <c>logs.ecs</c> for <c>LogsEcs</c>, instead of a data stream or an index. Wired streams are in preview:
+		/// <c>logs.ecs</c> needs Elasticsearch 9.4 or serverless, and Elasticsearch manages the stream, so there is nothing to bootstrap and
+		/// <see cref="BootstrapMethod"/>, <see cref="IlmPolicy"/>, <see cref="DataStream"/> and <see cref="Index"/> do not apply.
+		/// </summary>
+		public Elastic.Mapping.WiredStreamIngestEndpoint? WiredStream { get; set; }
+
+		/// <summary>
 		/// Gets or sets flag indicating if the logger is enabled. Default is <c>true</c>.
 		/// </summary>
 		public bool IsEnabled { get; set; } = true;

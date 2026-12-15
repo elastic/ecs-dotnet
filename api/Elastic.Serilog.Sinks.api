@@ -4,6 +4,7 @@ using Elastic.CommonSchema.Serilog: EcsTextFormatterConfiguration<>, IEcsTextFor
 using Elastic.Ingest.Elasticsearch: IngestChannelOptions<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
+using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: ITransport, TransportConfigurationDescriptor
 using Serilog: LoggerConfiguration
 using Serilog.Configuration: LoggerSinkConfiguration
@@ -19,8 +20,8 @@ using struct System.Threading.Channels: BoundedChannelFullMode
 
 namespace Elastic.Serilog.Sinks
   static class ConfigSinkExtensions
-    static LoggerConfiguration ElasticCloud(this LoggerSinkConfiguration loggerConfiguration, BootstrapMethod bootstrapMethod, Uri? endpoint = null, string? cloudId = null, string? apiKey = null, string? username = null, string? password = null, string? dataStream = null, string? ilmPolicy = null, bool? includeHost = default, bool? includeActivity = default, bool? includeProcess = default, bool? includeUser = default, ICollection<string>? filterProperties = null, int? maxRetries = default, int? maxConcurrency = default, int? maxInflight = default, int? maxExportSize = default, TimeSpan? maxLifeTime = default, BoundedChannelFullMode? fullMode = default, Uri? proxy = null, string? proxyUsername = null, string? proxyPassword = null, string? fingerprint = null, bool debugMode = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose, string? indexFormat = null, int? indexOffsetHours = default, bool indexIsWriteAlias = false)
-    static LoggerConfiguration Elasticsearch(this LoggerSinkConfiguration loggerConfiguration, BootstrapMethod bootstrapMethod, ICollection<Uri> nodes, bool useSniffing = false, string? dataStream = null, string? ilmPolicy = null, string? apiKey = null, string? username = null, string? password = null, bool? includeHost = default, bool? includeActivity = default, bool? includeProcess = default, bool? includeUser = default, ICollection<string>? filterProperties = null, int? maxRetries = default, int? maxConcurrency = default, int? maxInflight = default, int? maxExportSize = default, TimeSpan? maxLifeTime = default, BoundedChannelFullMode? fullMode = default, Uri? proxy = null, string? proxyUsername = null, string? proxyPassword = null, string? fingerprint = null, bool debugMode = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose, string? indexFormat = null, int? indexOffsetHours = default, bool indexIsWriteAlias = false)
+    static LoggerConfiguration ElasticCloud(this LoggerSinkConfiguration loggerConfiguration, BootstrapMethod bootstrapMethod, Uri? endpoint = null, string? cloudId = null, string? apiKey = null, string? username = null, string? password = null, string? dataStream = null, string? ilmPolicy = null, bool? includeHost = default, bool? includeActivity = default, bool? includeProcess = default, bool? includeUser = default, ICollection<string>? filterProperties = null, int? maxRetries = default, int? maxConcurrency = default, int? maxInflight = default, int? maxExportSize = default, TimeSpan? maxLifeTime = default, BoundedChannelFullMode? fullMode = default, Uri? proxy = null, string? proxyUsername = null, string? proxyPassword = null, string? fingerprint = null, bool debugMode = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose, string? indexFormat = null, int? indexOffsetHours = default, bool indexIsWriteAlias = false, WiredStreamIngestEndpoint? wiredStream = default)
+    static LoggerConfiguration Elasticsearch(this LoggerSinkConfiguration loggerConfiguration, BootstrapMethod bootstrapMethod, ICollection<Uri> nodes, bool useSniffing = false, string? dataStream = null, string? ilmPolicy = null, string? apiKey = null, string? username = null, string? password = null, bool? includeHost = default, bool? includeActivity = default, bool? includeProcess = default, bool? includeUser = default, ICollection<string>? filterProperties = null, int? maxRetries = default, int? maxConcurrency = default, int? maxInflight = default, int? maxExportSize = default, TimeSpan? maxLifeTime = default, BoundedChannelFullMode? fullMode = default, Uri? proxy = null, string? proxyUsername = null, string? proxyPassword = null, string? fingerprint = null, bool debugMode = false, LoggingLevelSwitch? levelSwitch = null, LogEventLevel restrictedToMinimumLevel = LogEventLevel.Verbose, string? indexFormat = null, int? indexOffsetHours = default, bool indexIsWriteAlias = false, WiredStreamIngestEndpoint? wiredStream = default)
 
   class ElasticsearchSink : ElasticsearchSink<LogEventEcsDocument>
     ElasticsearchSink(ElasticsearchSinkOptions options)
@@ -53,6 +54,7 @@ namespace Elastic.Serilog.Sinks
     LoggingLevelSwitch? LevelSwitch { get; set; }
     LogEventLevel? MinimumLevel { get; set; }
     EcsTextFormatterConfiguration<TEcsDocument> TextFormatting { get; set; }
+    WiredStreamIngestEndpoint? WiredStream { get; set; }
 
   class ElasticsearchSink<TEcsDocument> : ILogEventSink, IDisposable, ISetLoggingFailureListener where TEcsDocument : LogEventEcsDocument, new()
     ElasticsearchSink(ElasticsearchSinkOptions<TEcsDocument> options)
