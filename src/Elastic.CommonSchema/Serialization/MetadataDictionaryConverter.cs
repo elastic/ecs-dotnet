@@ -83,6 +83,8 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 					// If a getter throws an exception we risk not logging anything
 
 					var bytes = JsonSerializer.SerializeToUtf8Bytes(kvp.Value, options);
+					if (kvp.Value is double or float or decimal)
+						bytes = WithDecimalPoint(bytes);
 					writer.WritePropertyName(propertyName);
 					writer.WriteRawValue(bytes);
 				}
@@ -99,6 +101,23 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 			JsonSerializer.Serialize(writer, failures, typeof(List<MetaDataSerializationFailure>), options);
 		}
 		writer.WriteEndObject();
+	}
+
+	/// <summary>
+	/// The serializer writes a floating point number that is whole as <c>1</c>, and Elasticsearch maps a field it first sees as <c>1</c> to
+	/// <c>long</c> and then rejects <c>0.5</c>. A number without a fraction or an exponent gets a <c>.0</c>.
+	/// </summary>
+	private static byte[] WithDecimalPoint(byte[] json)
+	{
+		foreach (var b in json)
+			if (b != (byte)'-' && (b < (byte)'0' || b > (byte)'9'))
+				return json;
+
+		var result = new byte[json.Length + 2];
+		json.CopyTo(result, 0);
+		result[json.Length] = (byte)'.';
+		result[json.Length + 1] = (byte)'0';
+		return result;
 	}
 
 	private object? ExtractValue(ref Utf8JsonReader reader, JsonSerializerOptions options)
