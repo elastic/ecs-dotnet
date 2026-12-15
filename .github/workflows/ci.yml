@@ -1,5 +1,8 @@
-name: test
+name: ci
 
+# One workflow builds, tests and packs, and the packages that are pushed are the ones this run built and tested.
+# A pull request runs the tests and stops. A push to main publishes a canary. A published release is release.yml, which
+# calls this workflow and pushes to nuget.org: NuGet trusted publishing is tied to that workflow's name.
 on:
   push:
     branches:
@@ -14,13 +17,14 @@ on:
     - '*.md'
     - '*.asciidoc'
     - 'docs/**'
+  workflow_call: # release.yml builds and tests the tag of a release with this workflow
 
 # nothing by default: each job asks for what it needs
 permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   ELASTIC_STACK_VERSION: '9.6.1'
@@ -47,18 +51,8 @@ jobs:
       env:
         MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
             
-    - uses: actions/cache@v6
-      with:
-        path: ~/.nuget/packages
-        key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-nuget-
-            
-    - uses: actions/cache@v6
-      with:
-        path: ~\AppData\Local\ElasticManaged\elasticsearch-${{ env.ELASTIC_STACK_VERSION }}
-        key: ${{ runner.os }}-elastic-managed-${{ env.ELASTIC_STACK_VERSION }}
-        
+    # No actions/cache here: this workflow publishes, and a cache that a pull request wrote must not reach a package.
+
     - name: Build the solution
       run: build.bat build -s
       shell: cmd
@@ -106,8 +100,18 @@ jobs:
       if: ${{ vars.ECS_CI_FULL == 'true' }}
       run: ./build.sh integrate -s
     
-    - name: Run release -c false 
+    # Packs, validates and diffs the public API of what was just built. The publish job pushes these files and no others.
+    - name: Pack the packages and validate them
       run: ./build.sh release -c false
+
+    - name: Keep the packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: packages
+        path: |
+          build/output/*.nupkg
+          build/output/breaking-changes-*.md
+        if-no-files-found: error
 
   aot-validate:
     # TEMPORARY: off unless the repository variable ECS_CI_FULL is true.
@@ -142,3 +146,50 @@ jobs:
 
       - name: Invoke AOT
         run: ./.artifacts/publish/ecs-aot-smoketest/release/${{ matrix.os.binary }}
+
+  # Publishes the canary. It holds the tokens, runs no code of a pull request, and pushes what test-linux packed.
+  # A paused job (see ECS_CI_FULL) is skipped, not failed, and does not hold it back.
+  # Not the release to nuget.org: that is release.yml.
+  canary:
+    needs: [test-linux, test-windows, aot-validate]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      artifact-metadata: write
+      attestations: write
+      id-token: write
+      packages: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: packages
+        path: build/output
+
+    - name: Generate build provenance
+      uses: actions/attest-build-provenance@v4
+      with:
+        subject-path: "${{ github.workspace }}/build/output/*.nupkg"
+
+    - name: Release a canary to feedz.io
+      env:
+        FEEDZ_IO_API_KEY: ${{ secrets.FEEDZ_IO_API_KEY }}
+        FEEDZ_IO_API_URL: ${{ secrets.FEEDZ_IO_API_URL }}
+      run: dotnet nuget push 'build/output/*.nupkg' -k "$FEEDZ_IO_API_KEY" -s "$FEEDZ_IO_API_URL" --skip-duplicate --no-symbols
+
+    - name: Publish the canary to the GitHub package repository
+      shell: bash
+      timeout-minutes: 10
+      continue-on-error: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+          until dotnet nuget push 'build/output/*.nupkg' -k "$GITHUB_TOKEN" --skip-duplicate --no-symbols -s https://nuget.pkg.github.com/elastic/index.json; do echo "Retrying"; sleep 1; done;
+
+    - if: ${{ failure() }}
+      uses: elastic/oblt-actions/slack/send@v1
+      with:
+        bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+        channel-id: "#apm-agent-dotnet"
+        message: |
+          :large_yellow_circle: [${{ github.repository }}] The canary could not be published.
+          Build: (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|here>)
