@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using AwesomeAssertions;
@@ -33,6 +34,23 @@ namespace Elastic.CommonSchema.Serilog.Tests
 
 			var (_, info) = ecsEvents.First();
 			info.Message.Should().Be("My log message!");
+		});
+
+		[Test]
+		public void ANamedPropertyDoesNotOverwriteTheFieldsOfTheEvent() => TestLogger((logger, getLogEvents) =>
+		{
+			var then = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+			logger.Information("Info {Message} {Timestamp} {LogLevel} {EcsVersion}", "X", then, "Loud", "0.1");
+
+			var ecsEvents = ToEcsEvents(getLogEvents());
+
+			var (_, info) = ecsEvents.Single();
+			info.Message.Should().StartWith("Info \"X\" ").And.EndWith(" \"Loud\" \"0.1\"");
+			info.Timestamp.Should().NotBe(new DateTimeOffset(then));
+			info.Log!.Level.Should().Be("Information");
+			info.Ecs!.Version.Should().NotBe("0.1");
+			info.Labels.Should().Contain("Message", "X").And.Contain("LogLevel", "Loud").And.Contain("EcsVersion", "0.1");
+			info.Metadata.Should().ContainKey("Timestamp");
 		});
 
 		[Test]
