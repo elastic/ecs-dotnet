@@ -8,7 +8,7 @@ using System.Linq;
 using AwesomeAssertions;
 using CsCheck;
 using log4net.Core;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 using TUnit.Core;
 using SpecCheck = Elastic.CommonSchema.Tests.Specs.Spec;
 
@@ -74,6 +74,6 @@ public class SpecProperties : LogTestsBase
 			var logs = events();
 			logs.Should().HaveCount(1);
 			// the spec check parses the document: invalid JSON fails here, a missing or misplaced required field in Validate
-			JObject.Parse(logs[0]);
+			JsonDocument.Parse(logs[0]).Dispose();
 		}), iter: int.TryParse(Environment.GetEnvironmentVariable("CSCHECK_ITERATIONS"), out var n) ? n : 200, threads: 1);
 }

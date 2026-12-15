@@ -2,7 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 
 namespace Elastic.CommonSchema.Generator.Schema.DTO
 {
@@ -11,7 +11,7 @@ namespace Elastic.CommonSchema.Generator.Schema.DTO
 	/// </summary>
 	public enum FieldLevel
 	{
-		[EnumMember(Value = "core")] Core,
-		[EnumMember(Value = "extended")] Extended
+		[JsonStringEnumMemberName("core")] Core,
+		[JsonStringEnumMemberName("extended")] Extended
 	}
 }

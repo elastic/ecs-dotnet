@@ -7,7 +7,7 @@ using System;
 using System.Linq;
 using AwesomeAssertions;
 using CsCheck;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 using NLog;
 using NLog.Targets;
 using TUnit.Core;
@@ -77,7 +77,7 @@ namespace Elastic.CommonSchema.NLog.Tests
 				memoryTarget.Logs.Should().HaveCount(1);
 				var json = memoryTarget.Logs[0];
 				// the spec check parses the document: invalid JSON fails here, a missing or misplaced required field in Validate
-				JObject.Parse(json);
+				JsonDocument.Parse(json).Dispose();
 				SpecCheck.Validate(json);
 			}, iter: int.TryParse(Environment.GetEnvironmentVariable("CSCHECK_ITERATIONS"), out var n) ? n : 200, threads: 1);
 		}

@@ -2,35 +2,34 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace Elastic.CommonSchema.Generator.Schema.DTO
 {
-	[JsonObject(MemberSerialization.OptIn)]
 	public class FieldMultiField
 	{
 		/// <summary>
 		///  Name of the field, defaults to multi_fields type (optional)
 		/// </summary>
-		[JsonProperty("name")]
+		[JsonPropertyName("name")]
 		public string Name { get; set; }
 
 		/// <summary>
 		///  Type of the multi_fields (required)
 		/// </summary>
-		[JsonProperty("type", Required = Required.Always)]
+		[JsonPropertyName("type"), JsonRequired]
 		public string Type { get; set; }
 
 		/// <summary>
 		///  The name of this field, separated by dots.
 		/// </summary>
-		[JsonProperty("flat_name")]
+		[JsonPropertyName("flat_name")]
 		public string FlatName { get; set; }
 
 		/// <summary>
 		///  https://www.elastic.co/guide/en/elasticsearch/reference/current/norms.html
 		/// </summary>
-		[JsonProperty("norms")]
+		[JsonPropertyName("norms")]
 		public bool? Norms { get; set; }
 	}
 }

@@ -9,7 +9,7 @@ using System.Linq;
 using AwesomeAssertions;
 using CsCheck;
 using SpecCheck = Elastic.CommonSchema.Tests.Specs.Spec;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 using Serilog.Events;
 using Serilog.Parsing;
 using TUnit.Core;
@@ -81,9 +81,9 @@ namespace Elastic.CommonSchema.Serilog.Tests
 			{
 				var json = Format(i);
 				// the spec check parses the document: invalid JSON fails here, a missing or misplaced required field in Validate
-				var parsed = JObject.Parse(json);
+				using var parsed = JsonDocument.Parse(json);
 				SpecCheck.Validate(json);
-				parsed["log.level"]!.Value<string>().Should().NotBeNullOrEmpty();
+				parsed.RootElement.GetProperty("log.level").GetString().Should().NotBeNullOrEmpty();
 			}, iter: int.TryParse(Environment.GetEnvironmentVariable("CSCHECK_ITERATIONS"), out var n) ? n : 200);
 	}
 }
