@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for more information
 
 using System;
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 
 namespace Elastic.Extensions.Logging.Options
 {
@@ -25,7 +26,7 @@ namespace Elastic.Extensions.Logging.Options
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
 		/// <c>Static</c>, <c>Sticky</c>, or force to <c>SingleNode</c>.
 		/// </summary>
-		public NodePoolType NodePoolType { get; set; }
+		public ElasticNodePoolKind NodePoolType { get; set; }
 
 		/// <summary>
 		/// Gets or sets the URIs of the Elasticsearch nodes in the connection pool. If not specified the default single node

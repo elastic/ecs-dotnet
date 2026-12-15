@@ -5,6 +5,7 @@
 using System;
 using Elastic.Extensions.Logging.Options;
 using Elastic.Ingest.Elasticsearch;
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Transport;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -37,7 +38,7 @@ namespace Elastic.Extensions.Logging
 
 			void configure(ElasticsearchLoggerOptions options)
 			{
-				options.ShipTo.NodePoolType = NodePoolType.Cloud;
+				options.ShipTo.NodePoolType = ElasticNodePoolKind.Cloud;
 				options.ShipTo.CloudId = cloudId;
 				options.ShipTo.ApiKey = apiKey;
 			}
@@ -68,7 +69,7 @@ namespace Elastic.Extensions.Logging
 
 			void configure(ElasticsearchLoggerOptions options)
 			{
-				options.ShipTo.NodePoolType = NodePoolType.Cloud;
+				options.ShipTo.NodePoolType = ElasticNodePoolKind.Cloud;
 				options.ShipTo.CloudId = cloudId;
 				options.ShipTo.Username = username;
 				options.ShipTo.Password = password;

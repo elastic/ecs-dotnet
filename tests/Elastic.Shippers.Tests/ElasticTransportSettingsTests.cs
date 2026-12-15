@@ -39,7 +39,7 @@ public class ElasticTransportSettingsTests
 		new ElasticTransportSettings { Nodes = Nodes(2), Sniffing = false }.CreateNodePool().Should().BeOfType<StaticNodePool>();
 
 	[Test]
-	[Arguments(ElasticNodePoolKind.Single, typeof(SingleNodePool))]
+	[Arguments(ElasticNodePoolKind.SingleNode, typeof(SingleNodePool))]
 	[Arguments(ElasticNodePoolKind.Sniffing, typeof(SniffingNodePool))]
 	[Arguments(ElasticNodePoolKind.Static, typeof(StaticNodePool))]
 	[Arguments(ElasticNodePoolKind.Sticky, typeof(StickyNodePool))]

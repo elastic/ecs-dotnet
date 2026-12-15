@@ -117,7 +117,7 @@ The ShipTo settings can have the following properties, depending on the type of 
 |--------------| ---- | ----------- |
 | ApiKey       | string | API Key, where connection pool type is Cloud, and authenticating via API Key. |
 | CloudId      | string | Cloud ID, where connection pool type is Cloud. |
-| NodePoolType | enum | Default is `Singlenode`, or `Sniffing` for multiple nodes, or `Cloud` if `CloudId` is provided. Other supported values are `Static` or `Sticky`. |
+| NodePoolType | enum | Default is `SingleNode`, or `Sniffing` for multiple nodes, or `Cloud` if `CloudId` is provided. Other supported values are `Static` or `Sticky`. |
 | NodeUris     | array | URI(s) of the Elasticsearch nodes to connect to. Default is a single node `[ "http://localhost:9200" ]` |
 | Password     | string | Password, where connection pool type is Cloud, and authenticating via username/password. |
 | Username     | string | Username, where connection pool type is Cloud, and authenticating via username/password. |

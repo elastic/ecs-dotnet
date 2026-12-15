@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,7 +36,7 @@ namespace NLog.Targets.Elastic.IntegrationTests
 				cfg.DataStreamSet = "dotnet";
 				var nodesUris = string.Join(",", Client.ElasticsearchClientSettings.NodePool.Nodes.Select(n => n.Uri.ToString()).ToArray());
 				cfg.NodeUris = nodesUris;
-				cfg.NodePoolType = ElasticPoolType.Static;
+				cfg.NodePoolType = ElasticNodePoolKind.Static;
 			});
 
 			// the event is stamped by NLog's time source: pin it, so the index of the event is known

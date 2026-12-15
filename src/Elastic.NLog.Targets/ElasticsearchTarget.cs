@@ -40,7 +40,7 @@ namespace NLog.Targets
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
 		/// <c>Static</c>, <c>Sticky</c>, or force to <c>SingleNode</c>.
 		/// </summary>
-		public ElasticPoolType NodePoolType { get; set; }
+		public ElasticNodePoolKind NodePoolType { get; set; }
 
 		/// <summary>
 		/// Gets or sets the URIs of the Elasticsearch nodes in the connection pool. If not specified the default single node
@@ -154,8 +154,8 @@ namespace NLog.Targets
 			set
 			{
 				_cloudId = value;
-				if (NodePoolType == ElasticPoolType.Unknown && value != null)
-					NodePoolType = ElasticPoolType.Cloud;
+				if (NodePoolType == ElasticNodePoolKind.Unknown && value != null)
+					NodePoolType = ElasticNodePoolKind.Cloud;
 			}
 		}
 		private Layout? _cloudId;
@@ -339,17 +339,7 @@ namespace NLog.Targets
 			return new ElasticTransportSettings
 			{
 				Nodes = nodeUris,
-				NodePool = NodePoolType switch
-				{
-					ElasticPoolType.Unknown => ElasticNodePoolKind.Auto,
-					ElasticPoolType.SingleNode => ElasticNodePoolKind.Single,
-					ElasticPoolType.Sniffing => ElasticNodePoolKind.Sniffing,
-					ElasticPoolType.Static => ElasticNodePoolKind.Static,
-					ElasticPoolType.Sticky => ElasticNodePoolKind.Sticky,
-					ElasticPoolType.StickySniffing => ElasticNodePoolKind.StickySniffing,
-					ElasticPoolType.Cloud => ElasticNodePoolKind.Cloud,
-					_ => throw new NLogConfigurationException($"Unrecognised ElasticSearch connection pool type '{NodePoolType}' specified in the configuration.")
-				},
+				NodePool = NodePoolType,
 				CloudId = Render(CloudId),
 				ApiKey = Render(ApiKey),
 				Username = Render(Username),

@@ -115,23 +115,11 @@ namespace Elastic.Extensions.Logging.Options
 			if (shipTo.NodeUris is { Length: > 0 } && shipTo.Nodes is { Length: > 0 })
 				throw new InvalidOperationException($"Both '{nameof(ShipToOptions.NodeUris)}' and '{nameof(ShipToOptions.Nodes)}' are set: they are the same key, use one of them");
 
-			var kind = shipTo.NodePoolType switch
-			{
-				NodePoolType.Unknown => ElasticNodePoolKind.Auto,
-				NodePoolType.SingleNode => ElasticNodePoolKind.Single,
-				NodePoolType.Sniffing => ElasticNodePoolKind.Sniffing,
-				NodePoolType.Static => ElasticNodePoolKind.Static,
-				NodePoolType.Sticky => ElasticNodePoolKind.Sticky,
-				NodePoolType.StickySniffing => ElasticNodePoolKind.StickySniffing,
-				NodePoolType.Cloud => ElasticNodePoolKind.Cloud,
-				_ => throw new ArgumentException($"Unrecognised connection pool type '{shipTo.NodePoolType}' specified in the configuration.", nameof(loggerOptions))
-			};
-
 			return new ElasticTransportSettings
 			{
 				Uri = shipTo.Uri,
 				Nodes = shipTo.NodeUris is { Length: > 0 } ? shipTo.NodeUris : shipTo.Nodes,
-				NodePool = kind,
+				NodePool = shipTo.NodePoolType,
 				Sniffing = shipTo.Sniffing,
 				CloudId = shipTo.CloudId,
 				ApiKey = shipTo.ApiKey,
