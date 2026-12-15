@@ -130,6 +130,19 @@ Log.Information("The time is {TraceId}", "my-trace-id");
 Will override `trace.id` on the resulting ECS json document.
 
 
+## When events cannot be delivered
+
+The sink reports events that it could not export to Serilog's failure listener. With `FallbackChain` (in Serilog 4.3, which this repository builds against) the events go to a second sink, for instance a file that [Filebeat](https://www.elastic.co/beats/filebeat) or Elastic Agent ships later:
+
+```csharp
+.WriteTo.FallbackChain(
+	wt => wt.Elasticsearch(new[] { new Uri("http://localhost:9200") }, opts => { /* ... */ }),
+	wt => wt.File(new EcsTextFormatter(), "failed-logs.json")
+)
+```
+
+A bulk request that Elasticsearch answers with `429` or `503` is sent again, up to `BufferOptions.ExportMaxRetries` times (`maxRetries` in `appsettings.json`). A request that throws, for instance because the node is down, is not sent again, as it may have reached the cluster and would be indexed twice: its events are handed to the failure listener, and `ConfigureChannel` with `ExportExceptionCallback` receives the exception.
+
 ## Troubleshooting [_troubleshooting]
 
 In case of issues, you can enable the [Serilog Self-Log feature](https://github.com/serilog/serilog/wiki/Debugging-and-Diagnostics#selflog) to expose any error you might have encountered.
