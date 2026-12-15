@@ -632,6 +632,7 @@ namespace Elastic.CommonSchema
     [DataMember(Name = "x509")]
     [JsonPropertyName("x509")]
     X509? X509 { get; set; }
+    void AssignEventProperty(string name, object value)
     void AssignField(string path, object value)
     static Agent CreateAgent(Type typeFromAgentLibrary)
     static TEcsDocument CreateNewWithDefaults<TEcsDocument>(DateTimeOffset? timestamp = default, Exception? exception = null, IEcsDocumentCreationOptions? options = null, EcsDocumentCreationCache? initialCache = null) where TEcsDocument : EcsDocument, new()

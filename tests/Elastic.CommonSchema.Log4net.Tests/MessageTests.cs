@@ -33,6 +33,17 @@ public class MessageTests : LogTestsBase
 	});
 
 	[Test]
+	public void ToEcs_AnyEvent_DoesNotSetTheAgent() => TestLogger((log, getLogEvents) =>
+	{
+		log.Info("DummyText");
+
+		var (_, info) = ToEcsEvents(getLogEvents()).Single();
+
+		// whatever collects the events adds its own agent; this library is not the agent
+		info.Agent.Should().BeNull();
+	});
+
+	[Test]
 	public void ToEcs_AnyEvent_PopulatesLogField() => TestLogger((log, getLogEvents) =>
 	{
 		log.Info("DummyText");

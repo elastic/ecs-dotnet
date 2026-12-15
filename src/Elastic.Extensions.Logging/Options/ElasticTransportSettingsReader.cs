@@ -45,16 +45,16 @@ namespace Elastic.Extensions.Logging.Options
 				throw new InvalidOperationException(
 					$"The transport configuration at '{Path(section)}' has keys that the transport does not know: {string.Join(", ", unknown)}. The keys are: {string.Join(", ", known)}.");
 
-			var apiKey = section["ApiKey"];
-			var username = section["Username"];
-			var password = section["Password"];
+			var apiKey = Text(section, "ApiKey");
+			var username = Text(section, "Username");
+			var password = Text(section, "Password");
 			if (apiKey is not null && (username is not null || password is not null))
 				throw new InvalidOperationException($"The transport configuration at '{Path(section)}' sets both ApiKey and Username/Password. Set one.");
 			if ((username is null) != (password is null))
 				throw new InvalidOperationException($"The transport configuration at '{Path(section)}' sets only one of Username and Password. Set both.");
 
-			var cloudId = section["CloudId"];
-			var uri = section["Uri"];
+			var cloudId = Text(section, "CloudId");
+			var uri = Text(section, "Uri");
 			var nodes = Uris(section, "Nodes");
 			var nodeUris = Uris(section, "NodeUris");
 			var chosen = (cloudId is not null ? 1 : 0) + (uri is not null ? 1 : 0) + (nodes.Length > 0 || nodeUris.Length > 0 ? 1 : 0);
@@ -101,6 +101,9 @@ namespace Elastic.Extensions.Logging.Options
 			};
 			return settings;
 		}
+
+		/// <summary> An empty value, as an environment variable that is set to nothing gives, is no value </summary>
+		private static string? Text(IConfiguration section, string key) => section[key] is { Length: > 0 } value ? value : null;
 
 		private static string Path(IConfiguration section) => section is IConfigurationSection s ? s.Path : "(root)";
 

@@ -28,8 +28,6 @@ namespace Elastic.CommonSchema.Serilog
 	/// </summary>
 	public static class LogEventConverter
 	{
-		private static Agent DefaultAgent { get; } = EcsDocument.CreateAgent(typeof(LogEventConverter));
-
 		/// <summary>
 		/// Converts a <see cref="LogEvent"/> to an <typeparamref name="TEcsDocument"/>
 		/// </summary>
@@ -69,7 +67,7 @@ namespace Elastic.CommonSchema.Serilog
 
 			ecsEvent.Message = logEvent.RenderMessage(configuration.MessageFormatProvider);
 			ecsEvent.Log = GetLog(logEvent);
-			ecsEvent.Agent = GetAgent(logEvent) ?? DefaultAgent;
+			ecsEvent.Agent = GetAgent(logEvent);
 			ecsEvent.Event = GetEvent(logEvent);
 			ecsEvent.Server = GetServer(logEvent, configuration);
 			ecsEvent.Http = GetHttp(logEvent, configuration);
@@ -79,7 +77,7 @@ namespace Elastic.CommonSchema.Serilog
 
 			var metaData = GetMetadata(logEvent, configuration.LogEventPropertiesToFilter);
 			foreach (var kv in metaData)
-				ecsEvent.AssignField(kv.Key, kv.Value);
+				ecsEvent.AssignEventProperty(kv.Key, kv.Value);
 
 			if (configuration.MapCustom != null)
 				ecsEvent = configuration.MapCustom(ecsEvent, logEvent);

@@ -75,6 +75,34 @@ namespace Elastic.CommonSchema.NLog.Tests
 		});
 
 		[Test]
+		public void ANamedPropertyDoesNotOverwriteTheFieldsOfTheEvent() => TestLogger((logger, getLogEvents) =>
+		{
+			var then = new DateTime(2001, 2, 3, 4, 5, 6, DateTimeKind.Utc);
+			logger.Info("Info {Message} {Timestamp} {LogLevel} {EcsVersion}", "X", then, "Loud", "0.1");
+
+			var ecsEvents = ToEcsEvents(getLogEvents());
+
+			var (_, info) = ecsEvents.Single();
+			info.Message.Should().StartWith("Info X ").And.EndWith(" Loud 0.1");
+			info.Timestamp.Should().NotBe(new DateTimeOffset(then));
+			info.Log.Level.Should().Be("Info");
+			info.Ecs.Version.Should().NotBe("0.1");
+			info.Labels.Should().Contain("Message", "X").And.Contain("LogLevel", "Loud").And.Contain("EcsVersion", "0.1");
+			info.Metadata.Should().ContainKey("Timestamp");
+		});
+
+		[Test]
+		public void TheLayoutDoesNotSetTheAgentByDefault() => TestLogger((logger, getLogEvents) =>
+		{
+			logger.Info("Info");
+
+			var (_, info) = ToEcsEvents(getLogEvents()).Single();
+
+			// whatever collects the events adds its own agent; this library is not the agent
+			info.Agent.Should().BeNull();
+		});
+
+		[Test]
 		public void SeesMessageWithSafeProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {@SafeValue}", new NiceObject { ValueX = "X", SomeY = 2.2 });

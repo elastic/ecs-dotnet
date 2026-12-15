@@ -60,9 +60,21 @@ public static class LogEventBuilderExtensions
 			return;
 		}
 		var value = FormatValue(kvp.Value, options);
-		if (!AssignKnownHttpKeys(logEvent, kvp.Key, value))
-			logEvent.AssignField(kvp.Key, value);
+		if (AssignKnownHttpKeys(logEvent, kvp.Key, value))
+			return;
+		// a number stays a number, in the metadata, so that it can be filtered and aggregated; labels are strings
+		logEvent.AssignEventProperty(kvp.Key, IsNumber(kvp.Value) ? kvp.Value : value);
 	}
+
+	/// <summary> A number that JSON can write as one: not a <c>byte</c>, which is written as hex, and not NaN or an infinity </summary>
+	private static bool IsNumber(object? value) =>
+		value switch
+		{
+			sbyte or short or ushort or int or uint or long or ulong or decimal => true,
+			double d => !double.IsNaN(d) && !double.IsInfinity(d),
+			float f => !float.IsNaN(f) && !float.IsInfinity(f),
+			_ => false
+		};
 
 	private static bool AssignKnownHttpKeys(LogEvent logEvent, string key, object value)
 	{

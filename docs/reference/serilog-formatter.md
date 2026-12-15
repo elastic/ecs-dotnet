@@ -32,19 +32,18 @@ In the code snippet above `new EcsTextFormatter()` enables the text formatter an
 In ASP.NET (core) applications
 
 ```csharp
-.UseSerilog((ctx, config) =>
+.UseSerilog((ctx, services, config) =>
 {
-	// Ensure HttpContextAccessor is accessible
-	var httpAccessor = ctx.Configuration.Get<HttpContextAccessor>();
-
 	config
 		.ReadFrom.Configuration(ctx.Configuration)
-		.Enrich.WithEcsHttpContext(httpAccessor)
+		.Enrich.WithEcsHttpContext(services.GetRequiredService<IHttpContextAccessor>())
 		.WriteTo.Async(a => a.Console(new EcsTextFormatter()));
 })
 ```
 
 The `WithEcsHttpContext` ensures logs will be enriched with `HttpContext` data.
+
+Register the accessor with `services.AddHttpContextAccessor()` (`builder.Services.AddHttpContextAccessor()` in a minimal API) and resolve it from the services that `UseSerilog` passes in (`GetRequiredService` is in `Microsoft.Extensions.DependencyInjection`).
 
 An example of the output is given below:
 
@@ -83,6 +82,35 @@ An example of the output is given below:
 | `LogEventPropertiesToFilter` | A `Set<string>` of properties that should not be emitted as `labels.*` or `metadata.*` |
 | `MapCustom` | A Func that allows you to mutate the EcsDocument before its fully converted. |
 
+
+## Configuring the formatter in `appsettings.json`
+
+With [Serilog.Settings.Configuration](https://github.com/serilog/serilog-settings-configuration) a sink that takes a formatter, such as Console or File, can build the `EcsTextFormatter` from the section. To set its options, give the formatter as an object with its `type` and its `configuration`:
+
+```json
+{
+  "Serilog": {
+    "WriteTo": [
+      {
+        "Name": "Console",
+        "Args": {
+          "formatter": {
+            "type": "Elastic.CommonSchema.Serilog.EcsTextFormatter, Elastic.CommonSchema.Serilog",
+            "configuration": {
+              "IncludeHost": false,
+              "IncludeProcess": false,
+              "IncludeUser": false,
+              "IncludeActivityData": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+`"formatter": "Elastic.CommonSchema.Serilog.EcsTextFormatter, Elastic.CommonSchema.Serilog"` builds the formatter with its defaults. Keys next to `formatter` in `Args`, such as `includeHost`, are arguments of the sink and not of the formatter, so they do not change it. The names under `configuration` are the properties of `EcsTextFormatterConfiguration`.
 
 ## ECS aware message templates [_ecs_aware_message_templates_2]
 
