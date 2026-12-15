@@ -200,10 +200,7 @@ namespace Elastic.Serilog.Sinks
 		}
 
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
-		public void Dispose()
-		{
-			ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e));
-		}
+		public void Dispose() => ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e));
 
 		void ISetLoggingFailureListener.SetFailureListener(ILoggingFailureListener failureListener) =>
 			_failureListener = failureListener ?? throw new ArgumentNullException(nameof(failureListener));

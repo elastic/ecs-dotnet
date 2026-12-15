@@ -252,11 +252,8 @@ namespace Elastic.Extensions.Logging
 
 			public IngestChannel<LogEvent> Channel { get; }
 
-			public void Dispose()
-			{
-				ChannelShutdown.DrainAndDispose(Channel, _ownedConfiguration,
+			public void Dispose() => ChannelShutdown.DrainAndDispose(Channel, _ownedConfiguration,
 					e => System.Diagnostics.Debug.WriteLine($"Waiting for the Elasticsearch events to be exported failed: {e}"));
-			}
 		}
 
 		private sealed class LogEventWriter : IElasticsearchEventWriter<LogEvent>
