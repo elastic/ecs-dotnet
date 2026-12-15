@@ -86,4 +86,34 @@ public class EcsServiceTests
 		b.Service.Environment.Should().Be("production");
 	}
 
+	[Test] public void DotnetEnvironmentIsTheServiceEnvironment()
+	{
+		using var env1 = new Env("DOTNET_ENVIRONMENT", "Testing");
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
+		b.Service.Environment.Should().Be("Testing");
+	}
+	[Test] public void AspNetCoreEnvironmentHasPrecedenceOverDotnetEnvironment()
+	{
+		using var env1 = new Env("DOTNET_ENVIRONMENT", "Testing");
+		using var env2 = new Env("ASPNETCORE_ENVIRONMENT", "Staging");
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
+		b.Service.Environment.Should().Be("Staging");
+	}
+	[Test] public void ApmAndOtelEnvironmentHavePrecedenceOverTheHostEnvironment()
+	{
+		using var env1 = new Env("ASPNETCORE_ENVIRONMENT", "Staging");
+		using var env2 = new Env("ELASTIC_APM_ENVIRONMENT", "apm");
+		var apm = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
+		using var env3 = new Env("OTEL_RESOURCE_ATTRIBUTES", "deployment.environment=otel");
+		var otel = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
+
+		apm.Service.Environment.Should().Be("apm");
+		otel.Service.Environment.Should().Be("otel");
+	}
+	[Test] public void ABlankHostEnvironmentIsNoEnvironment()
+	{
+		using var env1 = new Env("DOTNET_ENVIRONMENT", " ");
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
+		b.Service.Environment.Should().NotBe(" ");
+	}
 }
