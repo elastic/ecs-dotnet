@@ -79,27 +79,13 @@ namespace Elastic.CommonSchema.Serilog
 
 			var metaData = GetMetadata(logEvent, configuration.LogEventPropertiesToFilter);
 			foreach (var kv in metaData)
-			{
-				// a property of the message template that is named like a field of the event, {Message} or {LogLevel}, is data of the event and must not replace what is read from it
-				if (!DerivedFields.Contains(kv.Key))
-					ecsEvent.AssignField(kv.Key, kv.Value);
-				else if (kv.Value is string or bool)
-					(ecsEvent.Labels ??= new Labels())[kv.Key] = kv.Value is bool flag ? (flag ? "true" : "false") : (string)kv.Value;
-				else
-					(ecsEvent.Metadata ??= new MetadataDictionary())[kv.Key] = kv.Value;
-			}
+				ecsEvent.AssignEventProperty(kv.Key, kv.Value);
 
 			if (configuration.MapCustom != null)
 				ecsEvent = configuration.MapCustom(ecsEvent, logEvent);
 
 			return ecsEvent;
 		}
-
-		/// <summary> The fields that are set from the log event itself, by the name of the field in ECS or in .NET </summary>
-		private static readonly HashSet<string> DerivedFields = new(StringComparer.OrdinalIgnoreCase)
-		{
-			"message", "@timestamp", "Timestamp", "log.level", "LogLevel", "ecs.version", "EcsVersion"
-		};
 
 		private static Service? GetService(LogEvent logEvent)
 		{

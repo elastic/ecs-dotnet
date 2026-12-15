@@ -62,18 +62,8 @@ public static class LogEventBuilderExtensions
 		var value = FormatValue(kvp.Value, options);
 		if (AssignKnownHttpKeys(logEvent, kvp.Key, value))
 			return;
-		// a value named like a field of the event, {Message} or {LogLevel}, is data of the event and must not replace what is read from it
-		if (!DerivedFields.Contains(kvp.Key))
-			logEvent.AssignField(kvp.Key, value);
-		else
-			(logEvent.Labels ??= new Labels())[kvp.Key] = value;
+		logEvent.AssignEventProperty(kvp.Key, value);
 	}
-
-	/// <summary> The fields that are set from the log entry itself, by the name of the field in ECS or in .NET </summary>
-	private static readonly HashSet<string> DerivedFields = new(StringComparer.OrdinalIgnoreCase)
-	{
-		"message", "@timestamp", "Timestamp", "log.level", "LogLevel", "ecs.version", "EcsVersion"
-	};
 
 	private static bool AssignKnownHttpKeys(LogEvent logEvent, string key, object value)
 	{
