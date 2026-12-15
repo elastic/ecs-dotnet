@@ -125,6 +125,12 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> Whether to skip the ping before a request to a node </summary>
 		public bool? DisablePing { get; set; }
 
+		/// <summary> Whether to stop recording the audit trail of a request </summary>
+		public bool? DisableAuditTrail { get; set; }
+
+		/// <summary> Whether a failed request throws instead of returning the failed response </summary>
+		public bool? ThrowExceptions { get; set; }
+
 		/// <summary> Whether to leave out the client meta header </summary>
 		public bool? DisableMetaHeader { get; set; }
 
@@ -262,6 +268,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 				config.EnableHttpCompression(EnableHttpCompression.Value);
 			if (DisablePing.HasValue)
 				config.DisablePing(DisablePing.Value);
+			if (DisableAuditTrail.HasValue)
+				config.DisableAuditTrail(DisableAuditTrail.Value);
+			if (ThrowExceptions.HasValue)
+				config.ThrowExceptions(ThrowExceptions.Value);
 			if (DisableMetaHeader.HasValue)
 				config.DisableMetaHeader(DisableMetaHeader.Value);
 			if (SniffOnStartup.HasValue)
