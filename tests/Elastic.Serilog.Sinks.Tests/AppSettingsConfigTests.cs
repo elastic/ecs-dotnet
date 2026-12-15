@@ -7,6 +7,7 @@ using Elastic.CommonSchema.Serilog;
 using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Mapping;
+using Elastic.Transport;
 using AwesomeAssertions;
 using TUnit.Core;
 
@@ -158,41 +159,107 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		transportConfig.Authentication.Should().NotBeNull();
 	}
 
+	// ---- the section overload: Args.settings
+
+	private static string Section(string settings) => CreateJson("Elasticsearch", "{ \"settings\": " + settings + " }");
+
 	[Test]
-	public void AnIndexFormatIsAnIndexChannelAndTheOffsetAndTheAliasAreSet()
+	public void ASettingsSectionIsADataStreamChannelByDefault()
 	{
-		var json = CreateJson("Elasticsearch", // language=json
-			"""
-			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexFormat": "app-{0:yyyy.MM.dd}", "indexOffsetHours": 2 }
-			""");
+		var json = Section("""{ "Nodes": [ "http://elastichost:9200" ], "DataStream": "logs-myapp-prod", "IlmPolicy": "p", "BootstrapMethod": "Silent" }""");
 
-		var channel = GetChannel(json).Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Subject;
+		GetBits(json, out var sink, out _, out var channel, out _);
 
-		var options = channel.Options.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Subject;
-		options.IsWriteAlias.Should().BeFalse();
-		options.IndexOffset.Should().Be(TimeSpan.FromHours(2));
+		sink.Options.DataStream.ToString().Should().Be("logs-myapp-prod");
+		sink.Options.IlmPolicy.Should().Be("p");
+		sink.Options.BootstrapMethod.Should().Be(BootstrapMethod.Silent);
+		channel.Options.Strategy.Target.BulkUrl.Should().StartWith("logs-myapp-prod/");
 	}
 
 	[Test]
-	public void AWriteAliasIsSetByIndexIsWriteAlias()
+	public void ASettingsSectionBindsTheIndexTheOffsetAndTheAlias()
 	{
-		var json = CreateJson("Elasticsearch", // language=json
-			"""
-			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexFormat": "app-write", "indexIsWriteAlias": true }
-			""");
+		var index = GetChannel(Section("""{ "Nodes": [ "http://elastichost:9200" ], "IndexFormat": "app-{0:yyyy.MM.dd}", "IndexOffsetHours": 2 }"""))
+			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Which.Options.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Subject;
+		index.IsWriteAlias.Should().BeFalse();
+		index.IndexOffset.Should().Be(TimeSpan.FromHours(2));
 
-		GetChannel(json).Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Which.Options
-			.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Which.IsWriteAlias.Should().BeTrue();
+		var alias = GetChannel(Section("""{ "Nodes": [ "http://elastichost:9200" ], "IndexFormat": "app-write", "IndexIsWriteAlias": true }"""))
+			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Which.Options.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Subject;
+		alias.IsWriteAlias.Should().BeTrue();
 	}
 
 	[Test]
-	public void WithoutAnIndexFormatItIsADataStreamChannel()
+	public void ASettingsSectionBindsAWiredStreamThatWinsOverTheIndex()
 	{
-		var json = CreateJson("Elasticsearch", // language=json
-			"""
-			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexIsWriteAlias": true, "indexOffsetHours": 1 }
+		var json = Section("""{ "Nodes": [ "http://elastichost:9200" ], "WiredStream": "LogsEcs", "IndexFormat": "ignored" }""");
+
+		GetChannel(json).Should().BeOfType<EcsWiredStreamChannel<LogEventEcsDocument>>().Which.Options
+			.Should().BeOfType<EcsWiredStreamChannelOptions<LogEventEcsDocument>>().Which.Endpoint.Should().Be(WiredStreamIngestEndpoint.LogsEcs);
+	}
+
+	[Test]
+	public void ASettingsSectionBindsTheBufferTheTransportAndTheFormatter()
+	{
+		var json = Section("""
+			{ "Uri": "http://elastichost:9200", "ApiKey": "key", "MaxRetries": 2, "MaxConcurrency": 20, "MaxInflight": 1000, "MaxExportSize": 100, "MaxLifeTime": "00:01:00", "FullMode": "DropNewest",
+			  "RequestTimeout": "00:00:07", "IncludeHost": false, "IncludeUser": false, "FilterProperties": [ "a", "b" ] }
 			""");
 
-		GetChannel(json).Should().BeOfType<EcsDataStreamChannel<LogEventEcsDocument>>();
+		GetBits(json, out var sink, out _, out var channel, out var transportConfig);
+
+		var buffer = channel.Options.BufferOptions;
+		buffer.ExportMaxRetries.Should().Be(2);
+		buffer.ExportMaxConcurrency.Should().Be(20);
+		buffer.InboundBufferMaxSize.Should().Be(1000);
+		buffer.OutboundBufferMaxSize.Should().Be(100);
+		buffer.OutboundBufferMaxLifetime.Should().Be(TimeSpan.FromMinutes(1));
+		buffer.BoundedChannelFullMode.Should().Be(BoundedChannelFullMode.DropNewest);
+		transportConfig.RequestTimeout.Should().Be(TimeSpan.FromSeconds(7));
+		sink.Options.EcsTextFormatterConfiguration.IncludeHost.Should().BeFalse();
+		sink.Options.EcsTextFormatterConfiguration.IncludeUser.Should().BeFalse();
+		sink.Options.EcsTextFormatterConfiguration.IncludeProcess.Should().BeTrue("what is not set keeps its default");
+		sink.Options.EcsTextFormatterConfiguration.LogEventPropertiesToFilter.Should().BeEquivalentTo("a", "b");
+	}
+
+	[Test]
+	public void ASettingsSectionWithAKeyItDoesNotKnowIsAnError()
+	{
+		// the overloads with an argument for each setting ignore what they do not know: here a misspelled key says so
+		foreach (var typo in new[] { "IndexFormt", "WiredStreem", "RequestTimout", "indexformat2" })
+		{
+			var json = Section("{ \"Nodes\": [ \"http://elastichost:9200\" ], \"" + typo + "\": \"x\" }");
+
+			var act = () => GetChannel(json);
+
+			act.Should().Throw<Exception>().Which.ToString().Should().Contain(typo);
+		}
+	}
+
+	[Test]
+	public void ASettingsSectionWithAValueThatDoesNotParseOrSettingsThatConflictIsAnError()
+	{
+		foreach (var (settings, expected) in new[]
+		{
+			("""{ "Nodes": [ "http://x:9200" ], "WiredStream": "LogsNope" }""", "LogsEcs"),
+			("""{ "Nodes": [ "http://x:9200" ], "MaxRetries": "many" }""", "whole number"),
+			("""{ "Nodes": [ "http://x:9200" ], "IncludeHost": "maybe" }""", "true or false"),
+			("""{ "Nodes": [ "http://x:9200" ], "BootstrapMethod": "Later" }""", "Silent"),
+			("""{ "Nodes": [ "http://x:9200" ], "CloudId": "a:b" }""", "exactly one"),
+			("""{ "Nodes": [ "http://x:9200" ], "ApiKey": "k", "Username": "u", "Password": "p" }""", "ApiKey"),
+			("""{ }""", "exactly one"),
+		})
+		{
+			var act = () => GetChannel(Section(settings));
+
+			act.Should().Throw<Exception>().Which.ToString().Should().Contain(expected);
+		}
+	}
+
+	[Test]
+	public void TheKeysAreNotCaseSensitive()
+	{
+		GetChannel(Section("""{ "nodes": [ "http://elastichost:9200" ], "indexformat": "app", "indexiswritealias": true }"""))
+			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>();
 	}
 }

@@ -7,9 +7,10 @@ using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
 using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
+using Microsoft.Extensions.Configuration: IConfiguration
 using System: Action<>, Exception, Func<,>, IDisposable, Uri
 using struct System: DateTimeOffset, TimeSpan
-using System.Collections.Generic: ICollection<>
+using System.Collections.Generic: ICollection<>, IEnumerable<>
 using struct System.Threading.Channels: BoundedChannelFullMode
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
@@ -96,3 +97,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     TransportConfigurationDescriptor CreateConfiguration()
     NodePool CreateNodePool()
     static string Describe(NodeStateChange change)
+
+  static class TransportSettingsConfiguration
+    static ElasticTransportSettings Read(IConfiguration section, IEnumerable<string>? additionalKeys)
+    static ElasticTransportSettings Read(IConfiguration section)
