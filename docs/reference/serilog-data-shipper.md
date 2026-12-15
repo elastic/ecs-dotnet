@@ -69,7 +69,7 @@ Writing to `Elastic Cloud`:
 | `DataStream` | Where to write data, defaults to the `logs-dotnet-default` data stream. |
 | `BootstrapMethod` | Whether the sink should attempt to install component and index templates to ensure the data stream has ECS mappings. Can be either `None` (the default), `Silent` (attempt but fail silently), `Failure` (attempt and report a failure to the logging failure listener). The templates are registered in the background: creating the sink does not wait for Elasticsearch, so the first events can be sent before the templates exist. |
 | `TextFormatting` | Allows explicit control of over the `EcsTextFormatterConfiguration` used to emit ECS json documents. See [`Elastic.CommonSchema.Serilog`](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.CommonSchema.Serilog) for available options. |
-| `ConfigureChannel` | A callback receiving the `DatastreamChannelOptions` which allows you to control sizing, backpressure etc. See [`Elastic.Ingest.Elasticsearch`](https://github.com/elastic/elastic-ingest-dotnet/blob/main/src/Elastic.Ingest.Elasticsearch/README.md#elasticingestelasticsearch) for more information. |
+| `ConfigureChannel` | A callback receiving the `DatastreamChannelOptions` which allows you to control sizing, backpressure etc. This is also where the ingest pipeline is set, `channelOpts.Pipeline = "my-pipeline"`. See [`Elastic.Ingest.Elasticsearch`](https://github.com/elastic/elastic-ingest-dotnet/blob/main/src/Elastic.Ingest.Elasticsearch/README.md#elasticingestelasticsearch) for more information. |
 
 Note that you can also pass `ElasticsearchSinkOptions` directly
 
