@@ -116,4 +116,31 @@ public class EcsServiceTests
 		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache());
 		b.Service.Environment.Should().NotBe(" ");
 	}
+
+	[Test] public void TheHostNamesAreTheServiceNameAndEnvironment()
+	{
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache { HostApplicationName = "My.App", HostEnvironmentName = "Hosted" });
+		b.Service.Name.Should().Be("My.App");
+		b.Service.Environment.Should().Be("Hosted");
+	}
+	[Test] public void TheHostEnvironmentHasPrecedenceOverTheEnvironmentVariables()
+	{
+		using var env1 = new Env("ASPNETCORE_ENVIRONMENT", "Staging");
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache { HostEnvironmentName = "Hosted" });
+		b.Service.Environment.Should().Be("Hosted");
+	}
+	[Test] public void OtelAndApmHavePrecedenceOverTheHostNames()
+	{
+		using var env1 = new Env("OTEL_SERVICE_NAME", "otel-service");
+		using var env2 = new Env("ELASTIC_APM_ENVIRONMENT", "apm");
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache { HostApplicationName = "My.App", HostEnvironmentName = "Hosted" });
+		b.Service.Name.Should().Be("otel-service");
+		b.Service.Environment.Should().Be("apm");
+	}
+	[Test] public void BlankHostNamesAreNoNames()
+	{
+		var b = EcsDocument.CreateNewWithDefaults<EcsDocument>(initialCache: new EcsDocumentCreationCache { HostApplicationName = " ", HostEnvironmentName = "" });
+		b.Service.Name.Should().NotBeNullOrWhiteSpace();
+		b.Service.Environment.Should().NotBe("");
+	}
 }

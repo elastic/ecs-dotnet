@@ -31,6 +31,8 @@
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />
     <!-- 11.x of the Microsoft packages has no net8.0 asset: net8.0 takes the newest 10.x. -->
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />

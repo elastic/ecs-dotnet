@@ -654,6 +654,8 @@ namespace Elastic.CommonSchema
     EcsDocumentCreationCache()
     Ecs Ecs { get; }
     Host? Host { get; set; }
+    string? HostApplicationName { get; set; }
+    string? HostEnvironmentName { get; set; }
     IDictionary<string, string>? OTelResourceAttributes { get; set; }
     Process? Process { get; set; }
     Service? Service { get; set; }

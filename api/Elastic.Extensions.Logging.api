@@ -9,6 +9,7 @@ using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
 using Elastic.Transport: ITransport
 using Microsoft.Extensions.Configuration: IConfiguration
+using Microsoft.Extensions.Hosting: IHostEnvironment
 using Microsoft.Extensions.Logging: IExternalScopeProvider, ILoggingBuilder, ProviderAliasAttribute
 using struct Microsoft.Extensions.Logging: EventId, LogLevel
 using interface Microsoft.Extensions.Logging: ILogger, ILoggerProvider, ISupportExternalScope
@@ -30,6 +31,7 @@ namespace Elastic.Extensions.Logging
 
   [ProviderAlias("Elasticsearch")]
   class ElasticsearchLoggerProvider : ILoggerProvider, IDisposable, ISupportExternalScope
+    ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options, IEnumerable<IChannelSetup> channelConfigurations, IHostEnvironment? hostEnvironment)
     ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options, IEnumerable<IChannelSetup> channelConfigurations)
     IChannelDiagnosticsListener? DiagnosticsListener { get; }
     static Func<DateTimeOffset> LocalDateTimeProvider { get; set; }

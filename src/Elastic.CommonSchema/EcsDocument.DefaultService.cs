@@ -19,16 +19,16 @@ public partial class EcsDocument
 			return cache.Service;
 
 		var entryAssembly = GetEntryAssembly();
-		var serviceName = DiscoverDefaultServiceName(entryAssembly);
+		var serviceName = string.IsNullOrWhiteSpace(cache.HostApplicationName) ? DiscoverDefaultServiceName(entryAssembly) : cache.HostApplicationName;
 		var serviceVersion = DiscoverServiceVersion(entryAssembly);
 		var service = new Service { Name = serviceName, Version = serviceVersion, Type = "dotnet" };
 		var resourceAttributes = cache.OTelResourceAttributes ?? new Dictionary<string, string>();
-		UpdateServiceWithEnvironmentConfig(service, resourceAttributes);
+		UpdateServiceWithEnvironmentConfig(service, resourceAttributes, cache.HostEnvironmentName);
 		cache.Service = service;
 		return cache.Service;
 	}
 
-	private static void UpdateServiceWithEnvironmentConfig(Service service, IDictionary<string, string> resourceAttributes)
+	private static void UpdateServiceWithEnvironmentConfig(Service service, IDictionary<string, string> resourceAttributes, string? hostEnvironmentName)
 	{
 		//ServiceName
 		var oTelServiceName = Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME");
@@ -60,12 +60,14 @@ public partial class EcsDocument
 			service.Environment = resourceEnvironment;
 		else if (!string.IsNullOrWhiteSpace(apmEnvironment))
 			service.Environment = apmEnvironment;
-		else if (HostEnvironmentName() is { } hostEnvironment)
+		else if (!string.IsNullOrWhiteSpace(hostEnvironmentName))
+			service.Environment = hostEnvironmentName;
+		else if (HostEnvironmentNameFromVariables() is { } hostEnvironment)
 			service.Environment = hostEnvironment;
 	}
 
 	/// <summary> The environment that a .NET host is given by its environment variables, which is what <c>IHostEnvironment.EnvironmentName</c> is without a command line argument </summary>
-	private static string? HostEnvironmentName()
+	private static string? HostEnvironmentNameFromVariables()
 	{
 		var aspNet = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
 		if (!string.IsNullOrWhiteSpace(aspNet))

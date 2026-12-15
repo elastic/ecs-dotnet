@@ -57,6 +57,18 @@ public sealed class EcsDocumentCreationCache
 
 	/// <summary> Cached parsed OpenTelemetry resource attributes </summary>
 	public IDictionary<string, string>? OTelResourceAttributes { get; set; }
+
+	/// <summary>
+	/// The name of the application that a .NET host gives (<c>IHostEnvironment.ApplicationName</c>), for <c>service.name</c>.
+	/// <para>It has less precedence than the OpenTelemetry and Elastic APM settings and more than the name of the entry assembly.</para>
+	/// </summary>
+	public string? HostApplicationName { get; set; }
+
+	/// <summary>
+	/// The environment that a .NET host gives (<c>IHostEnvironment.EnvironmentName</c>, which includes the <c>--environment</c> argument), for <c>service.environment</c>.
+	/// <para>It has less precedence than the OpenTelemetry and Elastic APM settings and more than <c>ASPNETCORE_ENVIRONMENT</c> and <c>DOTNET_ENVIRONMENT</c>.</para>
+	/// </summary>
+	public string? HostEnvironmentName { get; set; }
 }
 
 public partial class EcsDocument
