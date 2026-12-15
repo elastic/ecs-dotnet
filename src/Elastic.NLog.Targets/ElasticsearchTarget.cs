@@ -329,7 +329,7 @@ namespace NLog.Targets
 			return new ElasticTransportSettings
 			{
 				Nodes = nodeUris,
-				NodePool = NodePoolType,
+				NodePoolType = NodePoolType,
 				CloudId = Render(CloudId),
 				ApiKey = Render(ApiKey),
 				Username = Render(Username),

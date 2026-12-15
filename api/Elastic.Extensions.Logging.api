@@ -7,13 +7,12 @@ using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILo
 using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
-using struct Elastic.Ingest.Elasticsearch.CommonSchema: ElasticNodePoolKind
 using Elastic.Transport: ITransport
 using Microsoft.Extensions.Logging: IExternalScopeProvider, ILoggingBuilder, ProviderAliasAttribute
 using struct Microsoft.Extensions.Logging: EventId, LogLevel
 using interface Microsoft.Extensions.Logging: ILogger, ILoggerProvider, ISupportExternalScope
 using Microsoft.Extensions.Options: IOptionsMonitor<>
-using System: Action<>, Exception, Func<,,>, Func<,>, Func<>, IServiceProvider, Uri
+using System: Action<>, Exception, Func<,,>, Func<,>, Func<>, IServiceProvider
 using struct System: DateTimeOffset, TimeSpan
 using interface System: IDisposable
 using System.Collections.Generic: IEnumerable<>
@@ -73,7 +72,7 @@ namespace Elastic.Extensions.Logging.Options
     bool IsEnabled { get; set; }
     string ListSeparator { get; set; }
     Action<LogEvent>? MapCustom { get; set; }
-    ShipToOptions ShipTo { get; set; }
+    ElasticTransportSettings ShipTo { get; set; }
     string[]? Tags { get; set; }
     ITransport? Transport { get; set; }
     ElasticTransportSettings ToTransportSettings()
@@ -82,34 +81,3 @@ namespace Elastic.Extensions.Logging.Options
     IndexNameOptions()
     string Format { get; set; }
     TimeSpan? IndexOffset { get; set; }
-
-  class ShipToOptions
-    ShipToOptions()
-    string? ApiKey { get; set; }
-    string? CertificateFingerprint { get; set; }
-    string? CloudId { get; set; }
-    int? ConnectionLimit { get; set; }
-    TimeSpan? DeadTimeout { get; set; }
-    bool? DisableLogging { get; set; }
-    bool? DisableMetaHeader { get; set; }
-    bool? DisablePing { get; set; }
-    TimeSpan? DnsRefreshTimeout { get; set; }
-    bool? EnableHttpCompression { get; set; }
-    TimeSpan? MaxDeadTimeout { get; set; }
-    TimeSpan? MaxRetryTimeout { get; set; }
-    int? MaximumRetries { get; set; }
-    ElasticNodePoolKind NodePoolType { get; set; }
-    Uri[]? NodeUris { get; set; }
-    Uri[]? Nodes { get; set; }
-    string? Password { get; set; }
-    TimeSpan? PingTimeout { get; set; }
-    Uri? Proxy { get; set; }
-    string? ProxyPassword { get; set; }
-    string? ProxyUsername { get; set; }
-    TimeSpan? RequestTimeout { get; set; }
-    TimeSpan? SniffLifeSpan { get; set; }
-    bool? SniffOnConnectionFault { get; set; }
-    bool? SniffOnStartup { get; set; }
-    bool? Sniffing { get; set; }
-    Uri? Uri { get; set; }
-    string? Username { get; set; }

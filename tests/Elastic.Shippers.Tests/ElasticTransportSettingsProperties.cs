@@ -31,7 +31,7 @@ public class ElasticTransportSettingsProperties
 	{
 		Uri = i.HasUri ? new Uri("http://single:9200") : null,
 		Nodes = i.NodeCount == 0 ? null : NodesOf(i.NodeCount),
-		NodePool = i.Kind,
+		NodePoolType = i.Kind,
 		Sniffing = i.Sniffing,
 		CloudId = i.HasCloudId ? CloudId : null,
 		ApiKey = i.HasApiKey ? "key" : null,
@@ -129,7 +129,7 @@ public class ElasticTransportSettingsProperties
 			{
 				var options = new ElasticsearchLoggerOptions
 				{
-					ShipTo = new ShipToOptions
+					ShipTo = new ElasticTransportSettings
 					{
 						NodePoolType = t.type,
 						NodeUris = t.nodes == 0 ? null : NodesOf(t.nodes),

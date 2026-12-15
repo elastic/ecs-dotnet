@@ -29,7 +29,7 @@ public class ExtensionsLogger(ITransport<ITransportConfiguration> transport)
 			o.Transport = transport;
 			o.DataStream = new DataStreamNameOptions { Type = "x", Namespace = s, DataSet = "dotnet" };
 			var nodes = transport.Configuration.NodePool.Nodes.Select(n => n.Uri).ToArray();
-			o.ShipTo = new ShipToOptions { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
+			o.ShipTo = new ElasticTransportSettings { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
 		});
 
 		var channelSetup = new IChannelSetup[]

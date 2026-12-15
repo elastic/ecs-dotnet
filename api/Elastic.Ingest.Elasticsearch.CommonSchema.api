@@ -53,6 +53,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     string? CloudId { get; set; }
     int? ConnectionLimit { get; set; }
     TimeSpan? DeadTimeout { get; set; }
+    bool? DisableLogging { get; set; }
     bool? DisableMetaHeader { get; set; }
     bool? DisablePing { get; set; }
     TimeSpan? DnsRefreshTimeout { get; set; }
@@ -61,7 +62,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     TimeSpan? MaxDeadTimeout { get; set; }
     TimeSpan? MaxRetryTimeout { get; set; }
     int? MaximumRetries { get; set; }
-    ElasticNodePoolKind NodePool { get; set; }
+    ElasticNodePoolKind NodePoolType { get; set; }
+    Uri[]? NodeUris { get; set; }
     Uri[]? Nodes { get; set; }
     Action<NodeStateChange>? OnNodeStateChanged { get; set; }
     string? Password { get; set; }
@@ -77,6 +79,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     bool? Sniffing { get; set; }
     Uri? Uri { get; set; }
     string? Username { get; set; }
+    ElasticTransportSettings Clone()
     TransportConfigurationDescriptor CreateConfiguration()
     NodePool CreateNodePool()
     static string Describe(NodeStateChange change)

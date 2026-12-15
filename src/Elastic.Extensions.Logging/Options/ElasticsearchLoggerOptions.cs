@@ -87,7 +87,7 @@ namespace Elastic.Extensions.Logging.Options
 		/// <summary>
 		/// Gets or sets the type of connection and details to use, e.g. pool URIs, cloud API key, etc.
 		/// </summary>
-		public ShipToOptions ShipTo { get; set; } = new ShipToOptions();
+		public ElasticTransportSettings ShipTo { get; set; } = new ElasticTransportSettings();
 
 		/// <summary>
 		/// Gets or sets additional tags to pass in the message, for example you can tag with the environment name ('Development',
@@ -105,45 +105,15 @@ namespace Elastic.Extensions.Logging.Options
 		public Action<LogEvent>? MapCustom { get; set; }
 
 		/// <summary>
-		/// Maps <see cref="ShipTo"/> to the settings shared by the shippers. Throws an <see cref="InvalidOperationException"/> when keys that are
-		/// aliases of each other are both set.
+		/// A copy of <see cref="ShipTo"/> with the settings of this logger that <see cref="ShipTo"/> leaves open: the top level
+		/// <see cref="CertificateFingerprint"/> is the fallback.
 		/// </summary>
 		public ElasticTransportSettings ToTransportSettings()
 		{
-			var loggerOptions = this;
-			var shipTo = loggerOptions.ShipTo;
-			if (shipTo.NodeUris is { Length: > 0 } && shipTo.Nodes is { Length: > 0 })
-				throw new InvalidOperationException($"Both '{nameof(ShipToOptions.NodeUris)}' and '{nameof(ShipToOptions.Nodes)}' are set: they are the same key, use one of them");
-
-			return new ElasticTransportSettings
-			{
-				Uri = shipTo.Uri,
-				Nodes = shipTo.NodeUris is { Length: > 0 } ? shipTo.NodeUris : shipTo.Nodes,
-				NodePool = shipTo.NodePoolType,
-				Sniffing = shipTo.Sniffing,
-				CloudId = shipTo.CloudId,
-				ApiKey = shipTo.ApiKey,
-				Username = shipTo.Username,
-				Password = shipTo.Password,
-				RequestTimeout = shipTo.RequestTimeout,
-				PingTimeout = shipTo.PingTimeout,
-				DeadTimeout = shipTo.DeadTimeout,
-				MaxDeadTimeout = shipTo.MaxDeadTimeout,
-				MaxRetryTimeout = shipTo.MaxRetryTimeout,
-				DnsRefreshTimeout = shipTo.DnsRefreshTimeout,
-				SniffLifeSpan = shipTo.SniffLifeSpan,
-				MaximumRetries = shipTo.MaximumRetries,
-				ConnectionLimit = shipTo.ConnectionLimit,
-				EnableHttpCompression = shipTo.EnableHttpCompression,
-				DisablePing = shipTo.DisablePing,
-				DisableMetaHeader = shipTo.DisableMetaHeader,
-				SniffOnStartup = shipTo.SniffOnStartup,
-				SniffOnConnectionFault = shipTo.SniffOnConnectionFault,
-				CertificateFingerprint = shipTo.CertificateFingerprint.IsNullOrEmpty() ? loggerOptions.CertificateFingerprint : shipTo.CertificateFingerprint,
-				Proxy = shipTo.Proxy,
-				ProxyUsername = shipTo.ProxyUsername,
-				ProxyPassword = shipTo.ProxyPassword
-			};
+			var settings = ShipTo.Clone();
+			if (settings.CertificateFingerprint.IsNullOrEmpty())
+				settings.CertificateFingerprint = CertificateFingerprint;
+			return settings;
 		}
 	}
 }

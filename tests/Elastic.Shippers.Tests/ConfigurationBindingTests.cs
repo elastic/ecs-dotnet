@@ -30,7 +30,7 @@ public class ConfigurationBindingTests
 	{
 		var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["NodePoolType"] = name }).Build();
 
-		configuration.Get<ShipToOptions>()!.NodePoolType.Should().Be(expected);
+		configuration.Get<ElasticTransportSettings>()!.NodePoolType.Should().Be(expected);
 	}
 
 	[Test]
@@ -48,10 +48,38 @@ public class ConfigurationBindingTests
 
 		var settings = options.ToTransportSettings();
 
-		settings.NodePool.Should().Be(ElasticNodePoolKind.Static);
-		settings.Nodes.Should().HaveCount(2);
+		settings.NodePoolType.Should().Be(ElasticNodePoolKind.Static);
+		settings.CreateNodePool().Nodes.Should().HaveCount(2);
 		settings.Username.Should().Be("u");
 		settings.Password.Should().Be("p");
+	}
+
+	/// <summary> Every key the ShipTo section of earlier versions had, with the value it was written with </summary>
+	private static readonly Dictionary<string, string?> EveryShipToKey = new()
+	{
+		["ApiKey"] = "key", ["CloudId"] = CloudId, ["NodePoolType"] = "Sniffing", ["NodeUris:0"] = "http://node1:9200", ["Password"] = "p", ["Username"] = "u",
+		["Uri"] = "http://node:9200", ["Nodes:0"] = "http://node2:9200", ["Sniffing"] = "true", ["RequestTimeout"] = "00:00:05", ["PingTimeout"] = "00:00:01",
+		["DeadTimeout"] = "00:00:30", ["MaxDeadTimeout"] = "00:01:00", ["MaxRetryTimeout"] = "00:00:10", ["DnsRefreshTimeout"] = "00:05:00",
+		["SniffLifeSpan"] = "01:00:00", ["MaximumRetries"] = "3", ["ConnectionLimit"] = "9", ["EnableHttpCompression"] = "true", ["DisablePing"] = "true",
+		["DisableMetaHeader"] = "true", ["SniffOnStartup"] = "true", ["SniffOnConnectionFault"] = "true", ["CertificateFingerprint"] = "AB:CD",
+		["Proxy"] = "http://proxy:3128", ["ProxyUsername"] = "pu", ["ProxyPassword"] = "pp", ["DisableLogging"] = "true"
+	};
+
+	[Test]
+	public void ShipToBindsEveryKeyItHadBefore()
+	{
+		var configuration = new ConfigurationBuilder().AddInMemoryCollection(EveryShipToKey).Build();
+		var settings = configuration.Get<ElasticTransportSettings>()!;
+
+		foreach (var key in EveryShipToKey.Keys.Select(k => k.Split(':')[0]).Distinct())
+		{
+			var property = typeof(ElasticTransportSettings).GetProperty(key);
+			property.Should().NotBeNull($"'{key}' is a key of the ShipTo section");
+			var value = property!.GetValue(settings);
+			value.Should().NotBeNull($"'{key}' is bound");
+			if (value is not string s || s.Length > 0)
+				value.Should().NotBe(property.PropertyType.IsValueType ? Activator.CreateInstance(property.PropertyType) : null, $"'{key}' is bound");
+		}
 	}
 
 	private static global::NLog.Targets.ElasticsearchTarget Target(string attributes)

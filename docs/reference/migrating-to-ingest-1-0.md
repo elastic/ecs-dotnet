@@ -20,7 +20,8 @@ The shippers and `Elastic.Ingest.Elasticsearch.CommonSchema` build on `Elastic.I
 | Serilog `ElasticsearchSinkOptions.ConfigureChannel`: `Action<DataStreamChannelOptions<T>>` | `Action<IngestChannelOptions<T>>` |
 | NLog `IndexOperation` (an enum) | Obsolete `string`, ignored, a warning is logged when set |
 | BenchmarkDotNet `ChannelOptionsCallback` | Takes `IngestChannelOptions<T>` |
-| `Elastic.Extensions.Logging.Options.NodePoolType` and `NLog.Targets.ElasticPoolType` | Removed. Both use `Elastic.Ingest.Elasticsearch.CommonSchema.ElasticNodePoolKind`, which has the same member names. `ShipToOptions.NodePoolType` and the NLog `NodePoolType` property keep their names, so appsettings values and NLog attributes bind as before |
+| `Elastic.Extensions.Logging.Options.NodePoolType` and `NLog.Targets.ElasticPoolType` | Removed. Both use `Elastic.Ingest.Elasticsearch.CommonSchema.ElasticNodePoolKind`, which has the same member names. The NLog `NodePoolType` property keeps its name, so appsettings values and NLog attributes bind as before |
+| `ElasticsearchLoggerOptions.ShipTo` of type `ShipToOptions` | `ElasticTransportSettings`, the type the other shippers use. It has the same property names (`NodeUris`, `Nodes`, `Uri`, `NodePoolType`, ...), so the `Logging:Elasticsearch:ShipTo` section binds unchanged. `ToTransportSettings()` returns a copy with the top level `CertificateFingerprint` as the fallback |
 
 The full public API diff is in `api/`.
 
