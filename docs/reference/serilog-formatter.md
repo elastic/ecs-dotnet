@@ -84,6 +84,35 @@ An example of the output is given below:
 | `MapCustom` | A Func that allows you to mutate the EcsDocument before its fully converted. |
 
 
+## Configuring the formatter in `appsettings.json`
+
+With [Serilog.Settings.Configuration](https://github.com/serilog/serilog-settings-configuration) a sink that takes a formatter, such as Console or File, can build the `EcsTextFormatter` from the section. To set its options, give the formatter as an object with its `type` and its `configuration`:
+
+```json
+{
+  "Serilog": {
+    "WriteTo": [
+      {
+        "Name": "Console",
+        "Args": {
+          "formatter": {
+            "type": "Elastic.CommonSchema.Serilog.EcsTextFormatter, Elastic.CommonSchema.Serilog",
+            "configuration": {
+              "IncludeHost": false,
+              "IncludeProcess": false,
+              "IncludeUser": false,
+              "IncludeActivityData": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+`"formatter": "Elastic.CommonSchema.Serilog.EcsTextFormatter, Elastic.CommonSchema.Serilog"` builds the formatter with its defaults. Keys next to `formatter` in `Args`, such as `includeHost`, are arguments of the sink and not of the formatter, so they do not change it. The names under `configuration` are the properties of `EcsTextFormatterConfiguration`.
+
 ## ECS aware message templates [_ecs_aware_message_templates_2]
 
 This formatter also allows you to set ECS fields directly from the message template using properties that adhere to the [https://messagetemplates.org/](https://messagetemplates.org/) format.
