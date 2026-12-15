@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.Text.Json.Serialization;
 using BenchmarkDotNet.Mathematics;
@@ -50,6 +51,14 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		/// <summary></summary>
 		[JsonPropertyName("all_outliers"), DataMember(Name = "all_outliers"), JsonInclude]
 		public double[] AllOutliers { get; internal set; }
+
+		/// <summary>
+		/// The columns of the BenchmarkDotNet summary table that were asked for, by header, as BenchmarkDotNet formats them for the table
+		/// (<c>"1.234 us"</c>). Only set with <see cref="ElasticsearchBenchmarkExporterOptions.IncludeAllColumns"/> or <see cref="ElasticsearchBenchmarkExporterOptions.IncludeColumns"/>.
+		/// A dot in a header is written as an underscore, since Elasticsearch reads a dot in a field name as an object.
+		/// </summary>
+		[JsonPropertyName("columns"), DataMember(Name = "columns"), JsonInclude]
+		public Dictionary<string, string> Columns { get; internal set; }
 
 		/// <summary></summary>
 		[JsonPropertyName("confidence_interval"), DataMember(Name = "confidence_interval"), JsonInclude]
