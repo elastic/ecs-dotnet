@@ -7,7 +7,6 @@
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
     <PackageVersion Include="Bogus" Version="35.6.5" />
-    <PackageVersion Include="Cogito.Json.Schema.Validation" Version="1.0.1" />
     <PackageVersion Include="CsCheck" Version="5.0.2" />
     <PackageVersion Include="ConfigureAwaitChecker.Analyzer" Version="5.0.0.1" />
     <PackageVersion Include="CsQuery.Core" Version="2.0.1" />
@@ -21,7 +20,6 @@
     <PackageVersion Include="Elastic.Transport.Extensions.DependencyInjection" Version="2.0.1" />
     <PackageVersion Include="Elastic.Transport.VirtualizedCluster" Version="2.0.1" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.1" />
-    <PackageVersion Include="JsonDiffPatch" Version="2.0.49" />
     <PackageVersion Include="JsonDiffPatch.Net" Version="2.1.0" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="10.0.16" Condition="'$(TargetFramework)' == 'net8.0'" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="11.0.1" Condition="'$(TargetFramework)' != 'net8.0'" />

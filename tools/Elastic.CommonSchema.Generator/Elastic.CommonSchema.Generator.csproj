@@ -13,9 +13,7 @@
   <ItemGroup>
     <PackageReference Include="Octokit" />
     <PackageReference Include="RazorLight" />
-    <PackageReference Include="Cogito.Json.Schema.Validation" />
     <PackageReference Include="CsQuery.Core" />
-    <PackageReference Include="JsonDiffPatch" />
     <PackageReference Include="JsonDiffPatch.Net" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="ShellProgressBar" />
