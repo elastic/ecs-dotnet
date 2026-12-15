@@ -4,6 +4,7 @@ using Elastic.CommonSchema.Serilog: EcsTextFormatterConfiguration<>, IEcsTextFor
 using Elastic.Ingest.Elasticsearch: IngestChannelOptions<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
+using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: ITransport, TransportConfigurationDescriptor
 using Serilog: LoggerConfiguration
 using Serilog.Configuration: LoggerSinkConfiguration
@@ -53,6 +54,7 @@ namespace Elastic.Serilog.Sinks
     LoggingLevelSwitch? LevelSwitch { get; set; }
     LogEventLevel? MinimumLevel { get; set; }
     EcsTextFormatterConfiguration<TEcsDocument> TextFormatting { get; set; }
+    WiredStreamIngestEndpoint? WiredStream { get; set; }
 
   class ElasticsearchSink<TEcsDocument> : ILogEventSink, IDisposable, ISetLoggingFailureListener where TEcsDocument : LogEventEcsDocument, new()
     ElasticsearchSink(ElasticsearchSinkOptions<TEcsDocument> options)

@@ -15,6 +15,7 @@ using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Ingest.Elasticsearch.Serialization;
+using Elastic.Mapping;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
 using Serilog.Core;
@@ -97,6 +98,13 @@ namespace Elastic.Serilog.Sinks
 		public DataStreamName DataStream { get; set; } = new("logs", "dotnet");
 
 		/// <summary>
+		/// Write to an Elasticsearch wired stream, <c>logs.ecs</c> for <see cref="WiredStreamIngestEndpoint.LogsEcs"/>, instead of a data stream or an index. Wired streams are in preview:
+		/// <c>logs.ecs</c> needs Elasticsearch 9.4 or serverless, and Elasticsearch manages the stream, so there is nothing to bootstrap and <see cref="BootstrapMethod"/>,
+		/// <see cref="IlmPolicy"/>, <see cref="DataStream"/> and <see cref="IndexFormat"/> do not apply. See <see cref="EcsWiredStreamChannelOptions{TEcsDocument}"/>.
+		/// </summary>
+		public WiredStreamIngestEndpoint? WiredStream { get; set; }
+
+		/// <summary>
 		/// Write to an index (or an alias) instead of the <see cref="DataStream"/>: the name, or with a placeholder the format of the name, the timestamp of the event is
 		/// <c>{0}</c> of: <c>logs-{0:yyyy.MM.dd}</c>. A name without a placeholder is one fixed index. When this is set, <see cref="DataStream"/> is not used.
 		/// <para>Data streams are the better choice for logs, this is for the cases that need an index, or a rollover that Elasticsearch does.</para>
@@ -177,7 +185,16 @@ namespace Elastic.Serilog.Sinks
 			_formatterConfiguration = options.TextFormatting;
 			var listeners = new[] { new SelfLogCallbackListener<TEcsDocument>(options) };
 			// the channel registers the templates, when asked to, before its first export: nothing here waits for Elasticsearch
-			if (!string.IsNullOrEmpty(options.IndexFormat))
+			if (options.WiredStream is { } wiredStream)
+			{
+				var wiredOptions = new EcsWiredStreamChannelOptions<TEcsDocument>(options.Transport, wiredStream)
+				{
+					ExportMaxRetriesCallback = EmitExportFailures
+				};
+				options.ConfigureChannel?.Invoke(wiredOptions);
+				_channel = new EcsWiredStreamChannel<TEcsDocument>(wiredOptions, listeners);
+			}
+			else if (!string.IsNullOrEmpty(options.IndexFormat))
 			{
 				var indexOptions = new EcsIndexChannelOptions<TEcsDocument>(options.Transport, options.IndexFormat!, options.IndexIsWriteAlias)
 				{
@@ -268,7 +285,7 @@ namespace Elastic.Serilog.Sinks
 		// ReSharper enable UnassignedGetOnlyAutoProperty
 
 		private static string Target(ElasticsearchSinkOptions<TEcsDocument> options) =>
-			string.IsNullOrEmpty(options.IndexFormat) ? options.DataStream.ToString() : options.IndexFormat!;
+			options.WiredStream is { } wired ? wired.ToBulkPathPrefix() : string.IsNullOrEmpty(options.IndexFormat) ? options.DataStream.ToString() : options.IndexFormat!;
 
 		public SelfLogCallbackListener(ElasticsearchSinkOptions<TEcsDocument> options)
 		{

@@ -6,6 +6,7 @@ using System.Threading.Channels;
 using Elastic.CommonSchema.Serilog;
 using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
+using Elastic.Mapping;
 using AwesomeAssertions;
 using TUnit.Core;
 

@@ -16,12 +16,17 @@ internal sealed class BulkRecorder : IRequestInvoker
 
 	public ResponseFactory ResponseFactory => _ok.ResponseFactory;
 
+	/// <summary> The method and path of every request, bulk or not </summary>
+	public List<string> Requests { get; } = [];
+
 	/// <summary> The path, and the body, of the first bulk request </summary>
 	public Task<string> Request() => _request.Task.WaitAsync(TimeSpan.FromSeconds(20));
 
 	public TResponse Request<TResponse>(Endpoint endpoint, BoundConfiguration boundConfiguration, PostData? postData)
 		where TResponse : TransportResponse, new()
 	{
+		lock (Requests)
+			Requests.Add(endpoint.Method + " " + endpoint.Uri.AbsolutePath);
 		if (postData is not null && endpoint.Uri.AbsolutePath.Contains("_bulk", StringComparison.Ordinal))
 		{
 			using var stream = new MemoryStream();
@@ -34,6 +39,8 @@ internal sealed class BulkRecorder : IRequestInvoker
 	public async Task<TResponse> RequestAsync<TResponse>(Endpoint endpoint, BoundConfiguration boundConfiguration, PostData? postData, CancellationToken cancellationToken)
 		where TResponse : TransportResponse, new()
 	{
+		lock (Requests)
+			Requests.Add(endpoint.Method + " " + endpoint.Uri.AbsolutePath);
 		if (postData is not null && endpoint.Uri.AbsolutePath.Contains("_bulk", StringComparison.Ordinal))
 		{
 			using var stream = new MemoryStream();
