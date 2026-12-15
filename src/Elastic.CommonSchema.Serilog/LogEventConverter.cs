@@ -75,6 +75,9 @@ namespace Elastic.CommonSchema.Serilog
 			ecsEvent.UserAgent = GetUserAgent(logEvent, configuration);
 			ecsEvent.Client = GetClient(logEvent, configuration);
 
+			if (logEvent.TryGetScalarPropertyValue(SpecialKeys.EcsDocument, out var preparedValue) && preparedValue.Value is EcsDocument prepared)
+				ApplyPrepared(ecsEvent, prepared);
+
 			var metaData = GetMetadata(logEvent, configuration.LogEventPropertiesToFilter);
 			foreach (var kv in metaData)
 				ecsEvent.AssignEventProperty(kv.Key, kv.Value);
@@ -83,6 +86,25 @@ namespace Elastic.CommonSchema.Serilog
 				ecsEvent = configuration.MapCustom(ecsEvent, logEvent);
 
 			return ecsEvent;
+		}
+
+		// The prepared document wins per top level field over what is derived from the log event. The labels and the metadata
+		// are copied, so the properties of the log event do not end up in the document of the caller.
+		private static void ApplyPrepared(EcsDocument target, EcsDocument prepared)
+		{
+			target.OverlayWith(prepared);
+			if (prepared.Labels is { } labels)
+			{
+				target.Labels = new Labels();
+				foreach (var kv in labels)
+					target.Labels[kv.Key] = kv.Value;
+			}
+			if (prepared.Metadata is { } metadata)
+			{
+				target.Metadata = new MetadataDictionary();
+				foreach (var kv in metadata)
+					target.Metadata[kv.Key] = kv.Value;
+			}
 		}
 
 		private static Service? GetService(LogEvent logEvent)
@@ -158,6 +180,7 @@ namespace Elastic.CommonSchema.Serilog
 			{
 				// already mapped as structured ECS event
 				case SpecialKeys.SourceContext:
+				case SpecialKeys.EcsDocument:
 				case SpecialKeys.EnvironmentUserName:
 				case SpecialKeys.Host:
 				case SpecialKeys.ActionCategory:

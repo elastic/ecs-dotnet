@@ -1,6 +1,7 @@
 assembly Elastic.CommonSchema.Serilog
 using Elastic.CommonSchema: Client, EcsDocument, EcsDocumentCreationCache, Http, Server, Url, User, UserAgent
 using interface Elastic.CommonSchema: IEcsDocumentCreationOptions
+using Serilog: ILogger
 using Serilog.Events: LogEvent
 using interface Serilog.Formatting: ITextFormatter
 using System: Func<,,>, IFormatProvider
@@ -51,6 +52,9 @@ namespace Elastic.CommonSchema.Serilog
     [JsonIgnore]
     LogEvent LogEvent { get; set; }
 
+  static class PreparedEcsDocumentExtensions
+    static ILogger ForEcsDocument(this ILogger logger, EcsDocument document)
+
   static class SpecialProperties
     class HttpContextEnrichments
       HttpContextEnrichments()
@@ -72,6 +76,7 @@ namespace Elastic.CommonSchema.Serilog
       const string ApplicationVersion = "ApplicationVersion"
       const string ContentType = "ContentType"
       const string DefaultLogger = "Elastic.CommonSchema.Serilog"
+      const string EcsDocument = "EcsDocument"
       const string Elapsed = "Elapsed"
       const string ElapsedMilliseconds = "ElapsedMilliseconds"
       const string EnvironmentUserName = "EnvironmentUserName"
