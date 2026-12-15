@@ -60,6 +60,18 @@ public partial class EcsDocument
 			service.Environment = resourceEnvironment;
 		else if (!string.IsNullOrWhiteSpace(apmEnvironment))
 			service.Environment = apmEnvironment;
+		else if (HostEnvironmentName() is { } hostEnvironment)
+			service.Environment = hostEnvironment;
+	}
+
+	/// <summary> The environment that a .NET host is given by its environment variables, which is what <c>IHostEnvironment.EnvironmentName</c> is without a command line argument </summary>
+	private static string? HostEnvironmentName()
+	{
+		var aspNet = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+		if (!string.IsNullOrWhiteSpace(aspNet))
+			return aspNet;
+		var dotnet = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+		return string.IsNullOrWhiteSpace(dotnet) ? null : dotnet;
 	}
 
 	internal static string? DiscoverDefaultServiceName(Assembly? entryAssembly)
