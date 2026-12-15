@@ -315,7 +315,15 @@ namespace Elastic.CommonSchema.NLog
 			if (metadata?.Count > 0)
 			{
 				foreach (var kv in metadata)
-					ecsEvent.AssignField(kv.Key, kv.Value);
+				{
+					// a property of the message template that is named like a field of the event, {Message} or {LogLevel}, is data of the event and must not replace what is read from it
+					if (!DerivedFields.Contains(kv.Key))
+						ecsEvent.AssignField(kv.Key, kv.Value);
+					else if (kv.Value is string or bool)
+						(ecsEvent.Labels ??= new Labels())[kv.Key] = kv.Value is bool flag ? (flag ? "true" : "false") : (string)kv.Value;
+					else
+						(ecsEvent.Metadata ??= new MetadataDictionary())[kv.Key] = kv.Value;
+				}
 			}
 
 			//Give any deriving classes a chance to enrich the event
@@ -346,6 +354,12 @@ namespace Elastic.CommonSchema.NLog
 			RenderFormattedMessage(logEvent, sb);
 			return sb.ToString();
 		}
+
+		/// <summary> The fields that are set from the log event itself, by the name of the field in ECS or in .NET </summary>
+		private static readonly HashSet<string> DerivedFields = new(StringComparer.OrdinalIgnoreCase)
+		{
+			"message", "@timestamp", "Timestamp", "log.level", "LogLevel", "ecs.version", "EcsVersion"
+		};
 
 		private MetadataDictionary GetMetadata(LogEventInfo e)
 		{
