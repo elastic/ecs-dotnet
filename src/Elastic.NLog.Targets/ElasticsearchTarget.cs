@@ -236,16 +236,13 @@ namespace NLog.Targets
 
 		private void SetupChannelOptions(IngestChannelOptionsBase<NLogEcsDocument> channelOptions)
 		{
-			if (InboundBufferMaxSize > 0)
-				channelOptions.BufferOptions.InboundBufferMaxSize = InboundBufferMaxSize;
-			if (OutboundBufferMaxSize > 0)
-				channelOptions.BufferOptions.OutboundBufferMaxSize = OutboundBufferMaxSize;
-			if (OutboundBufferMaxLifetimeSeconds > 0)
-				channelOptions.BufferOptions.OutboundBufferMaxLifetime = TimeSpan.FromSeconds(OutboundBufferMaxLifetimeSeconds);
-			if (ExportMaxConcurrency > 0)
-				channelOptions.BufferOptions.ExportMaxConcurrency = ExportMaxConcurrency;
-			if (ExportMaxRetries >= 0)
-				channelOptions.BufferOptions.ExportMaxRetries = ExportMaxRetries;
+			// the target's settings use a number that is not positive (not negative for the retries) for "not set"
+			channelOptions.BufferOptions.Apply(
+				exportMaxRetries: ExportMaxRetries >= 0 ? ExportMaxRetries : null,
+				exportMaxConcurrency: ExportMaxConcurrency > 0 ? ExportMaxConcurrency : null,
+				inboundBufferMaxSize: InboundBufferMaxSize > 0 ? InboundBufferMaxSize : null,
+				outboundBufferMaxSize: OutboundBufferMaxSize > 0 ? OutboundBufferMaxSize : null,
+				outboundBufferMaxLifetime: OutboundBufferMaxLifetimeSeconds > 0 ? TimeSpan.FromSeconds(OutboundBufferMaxLifetimeSeconds) : null);
 			ConfigureChannel?.Invoke(channelOptions);
 		}
 
@@ -290,20 +287,13 @@ namespace NLog.Targets
 		{
 			try
 			{
-				// the channel first: it can still be exporting through the transport
 				if (_channel != null)
-				{
-					// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
-					try
-					{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
-					catch (Exception e) when (e is not OutOfMemoryException)
-					{ Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"); }
-					_channel.Dispose();
-				}
+					ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"));
+				else
+					_ownedConfiguration?.Dispose();
 			}
 			finally
 			{
-				_ownedConfiguration?.Dispose();
 				_ownedConfiguration = null;
 			}
 			base.CloseTarget();

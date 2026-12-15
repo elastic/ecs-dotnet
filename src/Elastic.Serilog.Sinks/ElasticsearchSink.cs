@@ -202,17 +202,7 @@ namespace Elastic.Serilog.Sinks
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
 		public void Dispose()
 		{
-			// the channel first: it can still be exporting through the transport
-			try
-			{
-				// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
-				try
-				{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
-				catch (Exception e) when (e is not OutOfMemoryException)
-				{ SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e); }
-				_channel.Dispose();
-			}
-			finally { _ownedConfiguration?.Dispose(); }
+			ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e));
 		}
 
 		void ISetLoggingFailureListener.SetFailureListener(ILoggingFailureListener failureListener) =>
