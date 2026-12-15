@@ -62,7 +62,7 @@ public class PermanentRejectionTests
 		}
 
 		cluster.Bulks.Should().Be(1, "a rejection for good is not sent again");
-		selfLog.Should().Contain(l => l.Contains("Failed to create document") && l.Contains("400"), "the rejection is reported with its status");
+		selfLog.Should().Contain(l => l.Contains("Failed to create document status: 400"), "the rejection is reported with its status");
 		listener.Failures.Should().Be(0, "the events were not lost to a failed export");
 	}
 

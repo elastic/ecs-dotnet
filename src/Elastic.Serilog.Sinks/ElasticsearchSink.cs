@@ -263,7 +263,7 @@ namespace Elastic.Serilog.Sinks
 				// ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
 				var errorItems = response.Items?.Where(i => i.Status >= 300).ToArray() ?? Array.Empty<BulkResponseItem>();
 				foreach (var errorItem in errorItems)
-					SelfLog.WriteLine("{0}", $"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
+					SelfLog.WriteLine("{0}", $"Failed to {errorItem.Action} document status: {errorItem.Status}, error: {errorItem.Error}");
 
 			};
 		}
