@@ -11,6 +11,7 @@ using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 
@@ -32,15 +33,13 @@ namespace AspnetCoreExample
 						.UseStartup<Startup>()
 						.UseKestrel();
 				})
-				.UseSerilog((ctx, config) =>
+				.UseSerilog((ctx, services, config) =>
 				{
-					// Ensure HttpContextAccessor is accessible
-					var httpAccessor = ctx.Configuration.Get<IHttpContextAccessor>();
-
 					config
 						.ReadFrom.Configuration(ctx.Configuration)
 						.Enrich.WithElasticApmCorrelationInfo()
-						.Enrich.WithEcsHttpContext(httpAccessor);
+						// the accessor is registered by services.AddHttpContextAccessor() in Startup
+						.Enrich.WithEcsHttpContext(services.GetRequiredService<IHttpContextAccessor>());
 
 					//config.WriteTo.Console(formatter);
 					config.WriteTo.Async(a => a.Console(new EcsTextFormatter()));

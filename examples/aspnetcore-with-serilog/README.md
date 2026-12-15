@@ -31,14 +31,11 @@ The creation of the `EcsTextFormatter` in `Program.cs:`
 public static IWebHost BuildWebHost(string[] args) =>
 	WebHost.CreateDefaultBuilder(args)
 		.UseStartup<Startup>()
-		.UseSerilog((ctx, config) =>
+		.UseSerilog((ctx, services, config) =>
 		{
-      // Ensure HttpContextAccessor is accessible
-			var httpAccessor = ctx.Configuration.Get<HttpContextAccessor>();
-
 			config
         .ReadFrom.Configuration(ctx.Configuration)
-        .Enrich.WithEcsHttpContext(httpAccessor)
+        .Enrich.WithEcsHttpContext(services.GetRequiredService<IHttpContextAccessor>())
         .WriteTo.Async(a => a.Console(new EcsTextFormatter()));
 		})
 		.UseKestrel()

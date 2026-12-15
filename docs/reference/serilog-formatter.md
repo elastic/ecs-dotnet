@@ -32,19 +32,18 @@ In the code snippet above `new EcsTextFormatter()` enables the text formatter an
 In ASP.NET (core) applications
 
 ```csharp
-.UseSerilog((ctx, config) =>
+.UseSerilog((ctx, services, config) =>
 {
-	// Ensure HttpContextAccessor is accessible
-	var httpAccessor = ctx.Configuration.Get<HttpContextAccessor>();
-
 	config
 		.ReadFrom.Configuration(ctx.Configuration)
-		.Enrich.WithEcsHttpContext(httpAccessor)
+		.Enrich.WithEcsHttpContext(services.GetRequiredService<IHttpContextAccessor>())
 		.WriteTo.Async(a => a.Console(new EcsTextFormatter()));
 })
 ```
 
 The `WithEcsHttpContext` ensures logs will be enriched with `HttpContext` data.
+
+Register the accessor with `services.AddHttpContextAccessor()` (`builder.Services.AddHttpContextAccessor()` in a minimal API) and resolve it from the services that `UseSerilog` passes in (`GetRequiredService` is in `Microsoft.Extensions.DependencyInjection`).
 
 An example of the output is given below:
 

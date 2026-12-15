@@ -3,11 +3,15 @@
 Adds extension methods for ASP.NET Core to enrich emitted ECS data with important HTTP information.
 
 ```csharp
-.UseSerilog((ctx, config) =>
-{
-  // Ensure HttpContextAccessor is accessible
-  var httpAccessor = ctx.Configuration.Get<HttpContextAccessor>();
+services.AddHttpContextAccessor();
 
+// ...
+
+.UseSerilog((ctx, services, config) =>
+{
   config
-    .Enrich.WithEcsHttpContext(httpAccessor);
+    .Enrich.WithEcsHttpContext(services.GetRequiredService<IHttpContextAccessor>());
+})
 ```
+
+`AddHttpContextAccessor()` registers the accessor; `UseSerilog` passes in the services to resolve it from.
