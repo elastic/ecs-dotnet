@@ -89,7 +89,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 				else if (errorItems.Count == 0)
 					logger.WriteLine("Successfully indexed benchmark results");
 				foreach (var errorItem in errorItems)
-					logger.WriteError($"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
+					logger.WriteError($"Failed to {errorItem.Action} document status: {errorItem.Status}, error: {errorItem.Error}");
 			};
 			Options.ChannelOptionsCallback?.Invoke(options);
 			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
@@ -98,15 +98,23 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			// the channel registers the templates, when asked to, before its first export:
 			// BootstrapMethod.Failure fails that export, and ExportExceptionCallback sees it.
 
-			var benchmarks = CreateBenchmarkDocuments(summary);
-			var writeResult = benchmarks.Select(b => channel.TryWrite(b)).All(b => b);
-
-			var completedOnTime = waitHandle.Wait(TimeSpan.FromSeconds(20));
-			if (!completedOnTime)
+			try
 			{
-				logger.WriteError($"No flush in 20 seconds, published: {writeResult}, possible error: {observedException?.Message}");
-				if (observedException != null)
-					logger.WriteError(observedException.ToString());
+				var benchmarks = CreateBenchmarkDocuments(summary);
+				// every document is offered: All() on the lazy sequence would stop at the first one the channel refuses
+				var writeResult = benchmarks.Select(b => channel.TryWrite(b)).ToList().All(b => b);
+
+				var completedOnTime = waitHandle.Wait(TimeSpan.FromSeconds(20));
+				if (!completedOnTime)
+				{
+					logger.WriteError($"No flush in 20 seconds, published: {writeResult}, possible error: {observedException?.Message}");
+					if (observedException != null)
+						logger.WriteError(observedException.ToString());
+				}
+			}
+			finally
+			{
+				channel.Dispose();
 			}
 		}
 
