@@ -13,9 +13,15 @@ namespace Elastic.Shippers.Tests;
 /// shipper holds its transport. The shippers have no public way to get at the configuration they create.
 /// </summary>
 public sealed record TransportSnapshot(
-	string Pool, string[] Nodes, string? Authentication, string? Proxy, string? ProxyUser, string? Fingerprint, bool DebugMode)
+	string Pool, string[] Nodes, string? Authentication, string? Proxy, string? ProxyUser, string? Fingerprint, bool DebugMode,
+	string? Detail = null)
 {
-	public static TransportSnapshot Of(ITransportConfiguration c)
+	/// <summary> The same pool kind, nodes (in any order), credentials, proxy, fingerprint and, when recorded, the other settings </summary>
+	public static bool SameOnTheWire(TransportSnapshot a, TransportSnapshot b) =>
+		a.Pool == b.Pool && a.Nodes.Order().SequenceEqual(b.Nodes.Order()) && a.Authentication == b.Authentication && a.Proxy == b.Proxy
+		&& a.ProxyUser == b.ProxyUser && a.Fingerprint == b.Fingerprint && a.DebugMode == b.DebugMode && a.Detail == b.Detail;
+
+	public static TransportSnapshot Of(ITransportConfiguration c, bool detailed = false)
 	{
 		var pool = c.NodePool;
 		var auth = c.Authentication ?? (pool as CloudNodePool)?.AuthenticationHeader;
@@ -26,10 +32,17 @@ public sealed record TransportSnapshot(
 			c.ProxyAddress,
 			c.ProxyUsername,
 			c.CertificateFingerprint,
-			c.DisableDirectStreaming == true);
+			c.DisableDirectStreaming == true,
+			detailed ? DescribeSettings(c) : null);
 	}
 
 	public static TransportSnapshot Of(object shipper) => Of(Find(shipper));
+
+	/// <summary> Every setting a configuration section can give, in one string </summary>
+	private static string DescribeSettings(ITransportConfiguration c) => string.Join(";",
+		c.RequestTimeout, c.PingTimeout, c.DeadTimeout, c.MaxDeadTimeout, c.MaxRetryTimeout, c.DnsRefreshTimeout, c.SniffInformationLifeSpan, c.MaxRetries,
+		c.ConnectionLimit, c.EnableHttpCompression, c.DisableAuditTrail, c.DisablePings, c.DisableMetaHeader, c.ThrowExceptions, c.SniffsOnStartup,
+		c.SniffsOnConnectionFault);
 
 	/// <summary> The first <see cref="ITransportConfiguration"/> reachable from <paramref name="root"/> through the shipper's own types </summary>
 	public static ITransportConfiguration Find(object root)
