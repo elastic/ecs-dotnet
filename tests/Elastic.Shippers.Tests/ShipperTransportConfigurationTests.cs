@@ -60,7 +60,7 @@ public class ShipperTransportConfigurationTests
 				using var oracle = settings.CreateConfiguration();
 				var expected = TransportSnapshot.Of(oracle);
 
-				var provider = Provider(new ShipToOptions
+				var provider = Provider(new ElasticTransportSettings
 				{
 					Nodes = nodes, Sniffing = c.Sniff, CloudId = settings.CloudId, ApiKey = settings.ApiKey, Username = settings.Username, Password = settings.Password
 				});
@@ -217,7 +217,7 @@ public class ShipperTransportConfigurationTests
 
 	// Microsoft.Extensions.Logging ---------------------------------------------------------------------------------------------------------
 
-	private static TransportSnapshot Provider(ShipToOptions shipTo, string? fingerprint = null)
+	private static TransportSnapshot Provider(ElasticTransportSettings shipTo, string? fingerprint = null)
 	{
 		var options = new ElasticsearchLoggerOptions { ShipTo = shipTo, CertificateFingerprint = fingerprint };
 		using var config = options.ToTransportSettings().CreateConfiguration();
@@ -225,29 +225,29 @@ public class ShipperTransportConfigurationTests
 	}
 
 	[Test]
-	public void ProviderOneNodeIsASingleNodePool() => Provider(new ShipToOptions { Nodes = [One] }).Pool.Should().Be("SingleNodePool");
+	public void ProviderOneNodeIsASingleNodePool() => Provider(new ElasticTransportSettings { Nodes = [One] }).Pool.Should().Be("SingleNodePool");
 
 	[Test]
-	public void ProviderSeveralNodesSniffByDefault() => Provider(new ShipToOptions { Nodes = Two }).Pool.Should().Be("SniffingNodePool");
+	public void ProviderSeveralNodesSniffByDefault() => Provider(new ElasticTransportSettings { Nodes = Two }).Pool.Should().Be("SniffingNodePool");
 
 	[Test]
 	public void ProviderTheApiKeyWinsOverBasicAuthentication() =>
-		Provider(new ShipToOptions { Nodes = Two, ApiKey = "key", Username = "u", Password = "p" }).Authentication.Should().Be("ApiKey key");
+		Provider(new ElasticTransportSettings { Nodes = Two, ApiKey = "key", Username = "u", Password = "p" }).Authentication.Should().Be("ApiKey key");
 
 	[Test]
 	public void ProviderACloudIdWinsOverNodes()
 	{
-		var s = Provider(new ShipToOptions { Nodes = Two, CloudId = CloudId, ApiKey = "key" });
+		var s = Provider(new ElasticTransportSettings { Nodes = Two, CloudId = CloudId, ApiKey = "key" });
 		s.Pool.Should().Be("CloudNodePool");
 		s.Nodes.Should().Equal(CloudHost);
 	}
 
 	[Test]
-	public void ProviderOneNodeThatSniffsIsASniffingPool() => Provider(new ShipToOptions { Nodes = [One], Sniffing = true }).Pool.Should().Be("SniffingNodePool");
+	public void ProviderOneNodeThatSniffsIsASniffingPool() => Provider(new ElasticTransportSettings { Nodes = [One], Sniffing = true }).Pool.Should().Be("SniffingNodePool");
 
 	[Test]
 	public void ProviderTheTopLevelFingerprintIsTheFallback() =>
-		Provider(new ShipToOptions { Nodes = Two }, "TOP").Fingerprint.Should().Be("TOP");
+		Provider(new ElasticTransportSettings { Nodes = Two }, "TOP").Fingerprint.Should().Be("TOP");
 
 	// NLog ----------------------------------------------------------------------------------------------------------------------------
 

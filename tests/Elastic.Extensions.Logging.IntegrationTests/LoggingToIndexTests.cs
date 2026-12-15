@@ -34,7 +34,7 @@ namespace Elastic.Extensions.Logging.IntegrationTests
 				var pre = $"logs-{s}";
 				o.Index = new IndexNameOptions { Format = $"{pre}-{{0:yyyy.MM.dd}}" };
 				var nodes = Client.ElasticsearchClientSettings.NodePool.Nodes.Select(n => n.Uri).ToArray();
-				o.ShipTo = new ShipToOptions { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
+				o.ShipTo = new ElasticTransportSettings { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
 			});
 
 		[Test]

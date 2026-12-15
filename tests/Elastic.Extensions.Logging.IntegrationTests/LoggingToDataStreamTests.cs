@@ -33,7 +33,7 @@ namespace Elastic.Extensions.Logging.IntegrationTests
 			{
 				o.DataStream = new DataStreamNameOptions { Type = "x", Namespace = s, DataSet = "dotnet" };
 				var nodes = Client.ElasticsearchClientSettings.NodePool.Nodes.Select(n => n.Uri).ToArray();
-				o.ShipTo = new ShipToOptions { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
+				o.ShipTo = new ElasticTransportSettings { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
 			});
 
 		// ReSharper disable once UnusedMember.Local

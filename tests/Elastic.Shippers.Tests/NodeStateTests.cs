@@ -21,7 +21,7 @@ public class NodeStateTests
 		var settings = new ElasticTransportSettings
 		{
 			Nodes = [new Uri("http://node1:9200"), new Uri("http://node2:9200")],
-			NodePool = ElasticNodePoolKind.Static,
+			NodePoolType = ElasticNodePoolKind.Static,
 			DisablePing = true,
 			RequestInvoker = broken,
 			OnNodeStateChanged = c => { lock (changes) changes.Add(c); }

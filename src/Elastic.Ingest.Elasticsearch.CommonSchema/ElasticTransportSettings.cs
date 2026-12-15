@@ -9,7 +9,7 @@ using Elastic.Transport.Products.Elasticsearch;
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
 {
-	/// <summary> The kind of <see cref="NodePool"/> to connect with </summary>
+	/// <summary> The kind of node pool to connect with </summary>
 	public enum ElasticNodePoolKind
 	{
 		/// <summary>
@@ -65,10 +65,19 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> The nodes of the cluster. Cannot be combined with <see cref="Uri"/> </summary>
 		public Uri[]? Nodes { get; set; }
 
-		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Unknown"/> for the default </summary>
-		public ElasticNodePoolKind NodePool { get; set; }
+		/// <summary> An alias of <see cref="Nodes"/>, the name the Microsoft.Extensions.Logging and NLog configuration used first: set one of the two </summary>
+		public Uri[]? NodeUris { get; set; }
 
-		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePool"/> is not set </summary>
+		/// <summary>
+		/// Accepted so that a configuration section shared with <c>Elastic.Transport.Extensions.DependencyInjection</c> binds, and ignored:
+		/// a shipper cannot log through the logger it ships, see <see cref="OnNodeStateChanged"/> for node changes
+		/// </summary>
+		public bool? DisableLogging { get; set; }
+
+		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Unknown"/> for the default </summary>
+		public ElasticNodePoolKind NodePoolType { get; set; }
+
+		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePoolType"/> is not set </summary>
 		public bool? Sniffing { get; set; }
 
 		/// <summary> The Elastic Cloud id, which wins over <see cref="Uri"/> and <see cref="Nodes"/>. Needs <see cref="ApiKey"/> or <see cref="Username"/> and <see cref="Password"/> </summary>
@@ -143,17 +152,23 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> Replaces the request invoker of the transport </summary>
 		public IRequestInvoker? RequestInvoker { get; set; }
 
+		/// <summary> A shallow copy, for a caller that adjusts the settings without changing the original </summary>
+		public ElasticTransportSettings Clone() => (ElasticTransportSettings)MemberwiseClone();
+
 		/// <summary>
 		/// Creates the node pool, or throws an <see cref="InvalidOperationException"/> when the settings contradict each other or lack
 		/// what the pool needs
 		/// </summary>
 		public NodePool CreateNodePool()
 		{
-			if (Uri != null && Nodes is { Length: > 0 })
-				throw new InvalidOperationException($"Both '{nameof(Uri)}' and '{nameof(Nodes)}' are set: use one of them");
+			if (NodeUris is { Length: > 0 } && Nodes is { Length: > 0 })
+				throw new InvalidOperationException($"Both '{nameof(NodeUris)}' and '{nameof(Nodes)}' are set: they are the same key, use one of them");
+			var listed = NodeUris is { Length: > 0 } ? NodeUris : Nodes;
+			if (Uri != null && listed is { Length: > 0 })
+				throw new InvalidOperationException($"Both '{nameof(Uri)}' and '{(ReferenceEquals(listed, NodeUris) ? nameof(NodeUris) : nameof(Nodes))}' are set: use one of them");
 
-			var nodes = Uri != null ? [Uri] : Nodes ?? [];
-			var kind = NodePool;
+			var nodes = Uri != null ? [Uri] : listed ?? [];
+			var kind = NodePoolType;
 			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Unknown && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
 				throw new InvalidOperationException($"'{nameof(Sniffing)}' cannot be combined with the node pool kind '{kind}'");
 
