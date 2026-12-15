@@ -252,20 +252,8 @@ namespace Elastic.Extensions.Logging
 
 			public IngestChannel<LogEvent> Channel { get; }
 
-			public void Dispose()
-			{
-				// the channel first: it can still be exporting through the transport
-				try
-				{
-					// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
-					try
-					{ Channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
-					catch (Exception e) when (e is not OutOfMemoryException)
-					{ System.Diagnostics.Debug.WriteLine($"Waiting for the Elasticsearch events to be exported failed: {e}"); }
-					Channel.Dispose();
-				}
-				finally { _ownedConfiguration?.Dispose(); }
-			}
+			public void Dispose() => ChannelShutdown.DrainAndDispose(Channel, _ownedConfiguration,
+					e => System.Diagnostics.Debug.WriteLine($"Waiting for the Elasticsearch events to be exported failed: {e}"));
 		}
 
 		private sealed class LogEventWriter : IElasticsearchEventWriter<LogEvent>

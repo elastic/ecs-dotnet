@@ -159,21 +159,7 @@ namespace Elastic.Serilog.Sinks
 			TimeSpan? maxLifeTime, BoundedChannelFullMode? fullMode
 		) =>
 			sinkOptions.ConfigureChannel = channelOpts =>
-			{
-				var b = channelOpts.BufferOptions;
-				if (maxRetries.HasValue)
-					b.ExportMaxRetries = maxRetries.Value;
-				if (maxConcurrency.HasValue)
-					b.ExportMaxConcurrency = maxConcurrency.Value;
-				if (maxInflight.HasValue)
-					b.InboundBufferMaxSize = maxInflight.Value;
-				if (maxExportSize.HasValue)
-					b.OutboundBufferMaxSize = maxExportSize.Value;
-				if (maxLifeTime.HasValue)
-					b.OutboundBufferMaxLifetime = maxLifeTime.Value;
-				if (fullMode.HasValue)
-					b.BoundedChannelFullMode = fullMode.Value;
-			};
+				channelOpts.BufferOptions.Apply(maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
 
 		private static ElasticsearchSinkOptions CreateSinkOptions(
 			TransportConfigurationDescriptor transportConfig,

@@ -1,15 +1,23 @@
 assembly Elastic.Ingest.Elasticsearch.CommonSchema
+using Elastic.Channels: BufferOptions
 using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
 using Elastic.CommonSchema: EcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
 using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
-using System: Action<>, Func<,>, Uri
+using System: Action<>, Exception, Func<,>, IDisposable, Uri
 using struct System: DateTimeOffset, TimeSpan
 using System.Collections.Generic: ICollection<>
+using struct System.Threading.Channels: BoundedChannelFullMode
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
+  static class BufferOptionsExtensions
+    static void Apply(this BufferOptions options, int? exportMaxRetries = default, int? exportMaxConcurrency = default, int? inboundBufferMaxSize = default, int? outboundBufferMaxSize = default, TimeSpan? outboundBufferMaxLifetime = default, BoundedChannelFullMode? fullMode = default)
+
+  static class ChannelShutdown
+    static void DrainAndDispose<TDocument>(IngestChannel<TDocument> channel, IDisposable? ownedConfiguration, Action<Exception> reportDrainFailure) where TDocument : class
+
   class EcsDataStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
     EcsDataStreamChannelOptions(ITransport transport, DataStreamName dataStream)
     string? IlmPolicy { get; set; }
