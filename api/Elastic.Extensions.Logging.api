@@ -7,8 +7,10 @@ using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILo
 using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
+using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: ITransport
 using Microsoft.Extensions.Configuration: IConfiguration
+using Microsoft.Extensions.Hosting: IHostEnvironment
 using Microsoft.Extensions.Logging: IExternalScopeProvider, ILoggingBuilder, ProviderAliasAttribute
 using struct Microsoft.Extensions.Logging: EventId, LogLevel
 using interface Microsoft.Extensions.Logging: ILogger, ILoggerProvider, ISupportExternalScope
@@ -30,6 +32,7 @@ namespace Elastic.Extensions.Logging
 
   [ProviderAlias("Elasticsearch")]
   class ElasticsearchLoggerProvider : ILoggerProvider, IDisposable, ISupportExternalScope
+    ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options, IEnumerable<IChannelSetup> channelConfigurations, IHostEnvironment? hostEnvironment)
     ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options, IEnumerable<IChannelSetup> channelConfigurations)
     IChannelDiagnosticsListener? DiagnosticsListener { get; }
     static Func<DateTimeOffset> LocalDateTimeProvider { get; set; }
@@ -79,9 +82,11 @@ namespace Elastic.Extensions.Logging.Options
     ElasticTransportSettings ShipTo { get; set; }
     string[]? Tags { get; set; }
     ITransport? Transport { get; set; }
+    WiredStreamIngestEndpoint? WiredStream { get; set; }
     ElasticTransportSettings ToTransportSettings()
 
   class IndexNameOptions
     IndexNameOptions()
     string Format { get; set; }
     TimeSpan? IndexOffset { get; set; }
+    bool IsWriteAlias { get; set; }

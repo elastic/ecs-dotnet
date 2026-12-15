@@ -12,7 +12,7 @@ using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Transport: TransportConfiguration
 using struct Perfolizer.Mathematics.Common: ConfidenceInterval, ConfidenceLevel
 using System: Action<,>, Action<>, Func<,>, Type, Uri
-using System.Collections.Generic: IEnumerable<>
+using System.Collections.Generic: Dictionary<,>, IEnumerable<>
 using System.Runtime.Serialization: DataMemberAttribute
 using System.Text.Json.Serialization: JsonConstructorAttribute, JsonConverterAttribute, JsonIgnoreAttribute, JsonIncludeAttribute, JsonPropertyNameAttribute
 
@@ -39,10 +39,16 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
     string GitCommitMessage { get; set; }
     string GitCommitSha { get; set; }
     string GitRepositoryIdentifier { get; set; }
+    bool IncludeAllColumns { get; set; }
+    string[] IncludeColumns { get; set; }
+    string IndexFormat { get; set; }
+    bool IndexIsWriteAlias { get; set; }
     Uri[] Nodes { get; }
+    string OutputDirectory { get; set; }
     string Password { get; set; }
     bool UseSniffingNodePool { get; set; }
     string Username { get; set; }
+    static ElasticsearchBenchmarkExporterOptions ToDirectory(string directory)
 
 namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
   class BenchmarkAgent : Agent
@@ -71,6 +77,10 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonInclude]
     [JsonPropertyName("all_outliers")]
     double[] AllOutliers { get; }
+    [DataMember(Name = "columns")]
+    [JsonInclude]
+    [JsonPropertyName("columns")]
+    Dictionary<string, string> Columns { get; }
     [DataMember(Name = "confidence_interval")]
     [JsonInclude]
     [JsonPropertyName("confidence_interval")]

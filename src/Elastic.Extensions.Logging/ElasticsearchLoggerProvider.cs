@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Elastic.Channels;
 using Elastic.Channels.Diagnostics;
+using Elastic.CommonSchema;
 using Elastic.CommonSchema.Serialization;
 using Elastic.Extensions.Logging.Common;
 using Elastic.Extensions.Logging.Options;
@@ -20,6 +21,7 @@ using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Ingest.Elasticsearch.Indices;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -32,6 +34,7 @@ namespace Elastic.Extensions.Logging
 	[ProviderAlias("Elasticsearch")]
 	public class ElasticsearchLoggerProvider : ILoggerProvider, ISupportExternalScope, IChannelProvider
 	{
+		private readonly EcsDocumentCreationCache? _creationCache;
 		private readonly IChannelSetup[] _channelConfigurations;
 		private readonly IOptionsMonitor<ElasticsearchLoggerOptions> _options;
 		private readonly IDisposable? _optionsReloadToken;
@@ -62,9 +65,21 @@ namespace Elastic.Extensions.Logging
 		/// <inheritdoc cref="ElasticsearchLoggerProvider"/>
 		public ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options,
 			IEnumerable<IChannelSetup> channelConfigurations
+		) : this(options, channelConfigurations, null) { }
+
+		/// <summary>
+		/// As <see cref="ElasticsearchLoggerProvider(IOptionsMonitor{ElasticsearchLoggerOptions}, IEnumerable{IChannelSetup})"/>, with the environment of the host:
+		/// its <see cref="IHostEnvironment.ApplicationName"/> and <see cref="IHostEnvironment.EnvironmentName"/> are the <c>service.name</c> and <c>service.environment</c>
+		/// of the documents, unless OpenTelemetry or Elastic APM settings give them. The host is optional: without one the defaults apply.
+		/// </summary>
+		public ElasticsearchLoggerProvider(IOptionsMonitor<ElasticsearchLoggerOptions> options,
+			IEnumerable<IChannelSetup> channelConfigurations, IHostEnvironment? hostEnvironment
 		)
 		{
 			_options = options ?? throw new ArgumentNullException(nameof(options));
+			_creationCache = hostEnvironment is null
+				? null
+				: new EcsDocumentCreationCache { HostApplicationName = hostEnvironment.ApplicationName, HostEnvironmentName = hostEnvironment.EnvironmentName };
 
 			if (channelConfigurations is null)
 				throw new ArgumentNullException(nameof(channelConfigurations));
@@ -82,7 +97,7 @@ namespace Elastic.Extensions.Logging
 
 		/// <inheritdoc cref="ILoggerProvider.CreateLogger"/>
 		public ILogger CreateLogger(string name) =>
-			new ElasticsearchLogger(name, this, _options.CurrentValue, _scopeProvider);
+			new ElasticsearchLogger(name, this, _options.CurrentValue, _scopeProvider, _creationCache);
 
 		/// <inheritdoc cref="IDisposable.Dispose"/>
 		public void Dispose()
@@ -207,9 +222,19 @@ namespace Elastic.Extensions.Logging
 		private IngestChannel<LogEvent> CreateIngestChannel(ElasticsearchLoggerOptions loggerOptions, ITransport transport)
 		{
 			// the channel registers the templates, when asked to, before its first export: creating it does not wait for Elasticsearch
+			if (loggerOptions.WiredStream is { } wiredStream)
+			{
+				var wiredOptions = new EcsWiredStreamChannelOptions<LogEvent>(transport, wiredStream)
+				{
+					EventWriter = LogEventWriterInstance,
+					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
+				};
+				SetupChannelOptions(_channelConfigurations, wiredOptions);
+				return new EcsWiredStreamChannel<LogEvent>(wiredOptions);
+			}
 			if (loggerOptions.Index != null)
 			{
-				var indexChannelOptions = new EcsIndexChannelOptions<LogEvent>(transport, loggerOptions.Index.Format)
+				var indexChannelOptions = new EcsIndexChannelOptions<LogEvent>(transport, loggerOptions.Index.Format, loggerOptions.Index.IsWriteAlias)
 				{
 					IndexOffset = loggerOptions.Index.IndexOffset,
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]

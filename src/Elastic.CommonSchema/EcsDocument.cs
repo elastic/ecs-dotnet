@@ -52,11 +52,31 @@ public sealed class EcsDocumentCreationCache
 	public Service? Service { get; set; }
 	/// <summary> Cached <see cref="Process"/> for reuse </summary>
 	public Process? Process { get; set; }
+	/// <summary>
+	/// Cached <see cref="Container"/> for reuse. When null it is discovered once, on Linux, from the cgroup of the process (and the mounts, with cgroup v2):
+	/// the same way as the Elastic APM agents. Set it to give the container id yourself.
+	/// </summary>
+	public Container? Container { get; set; }
+
+	internal bool ContainerDiscovered { get; set; }
+
 	/// <summary> Cached <see cref="Ecs"/> for reuse </summary>
 	public Ecs Ecs { get; } = new() { Version = EcsDocument.Version };
 
 	/// <summary> Cached parsed OpenTelemetry resource attributes </summary>
 	public IDictionary<string, string>? OTelResourceAttributes { get; set; }
+
+	/// <summary>
+	/// The name of the application that a .NET host gives (<c>IHostEnvironment.ApplicationName</c>), for <c>service.name</c>.
+	/// <para>It has less precedence than the OpenTelemetry and Elastic APM settings and more than the name of the entry assembly.</para>
+	/// </summary>
+	public string? HostApplicationName { get; set; }
+
+	/// <summary>
+	/// The environment that a .NET host gives (<c>IHostEnvironment.EnvironmentName</c>, which includes the <c>--environment</c> argument), for <c>service.environment</c>.
+	/// <para>It has less precedence than the OpenTelemetry and Elastic APM settings and more than <c>ASPNETCORE_ENVIRONMENT</c> and <c>DOTNET_ENVIRONMENT</c>.</para>
+	/// </summary>
+	public string? HostEnvironmentName { get; set; }
 }
 
 public partial class EcsDocument
@@ -90,7 +110,10 @@ public partial class EcsDocument
 		};
 
 		if (options?.IncludeHost is null or true)
+		{
 			doc.Host = GetHost(initialCache);
+			doc.Container = GetContainer(initialCache);
+		}
 		if (options?.IncludeProcess is null or true)
 			doc.Process = GetProcess(initialCache);
 		if (options?.IncludeUser is null or true)
@@ -144,6 +167,18 @@ public partial class EcsDocument
 			.FirstOrDefault();
 		var version = versionAttribute?.InformationalVersion ?? name?.Version?.ToString();
 		return (type, version);
+	}
+
+	private static Container? GetContainer(EcsDocumentCreationCache cache)
+	{
+		if (cache.Container != null || cache.ContainerDiscovered)
+			return cache.Container;
+		// the resource attributes of OpenTelemetry give the id, when they do
+		cache.ContainerDiscovered = true;
+		var id = cache.OTelResourceAttributes != null && cache.OTelResourceAttributes.TryGetValue("container.id", out var fromAttributes) && !string.IsNullOrWhiteSpace(fromAttributes)
+			? fromAttributes
+			: ContainerIdDiscovery.Discover();
+		return cache.Container = string.IsNullOrEmpty(id) ? null : new Container { Id = id };
 	}
 
 	private static Host GetHost(EcsDocumentCreationCache cache)

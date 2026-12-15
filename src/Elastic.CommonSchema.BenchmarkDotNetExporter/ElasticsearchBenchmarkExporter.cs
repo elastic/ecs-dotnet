@@ -4,7 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using BenchmarkDotNet.Engines;
 using BenchmarkDotNet.Environments;
@@ -14,6 +16,7 @@ using BenchmarkDotNet.Reports;
 using Elastic.Channels;
 using Elastic.CommonSchema.BenchmarkDotNetExporter.Domain;
 using Elastic.CommonSchema.Serialization;
+using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Transport;
@@ -64,22 +67,31 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 				return;
 			}
 
+			if (!string.IsNullOrWhiteSpace(Options.OutputDirectory))
+			{
+				ExportToDirectory(summary, logger);
+				return;
+			}
+
 			var waitHandle = new CountdownEvent(1);
 
 			var benchmarksCount = summary.Reports.Length;
 			Exception observedException = null;
-			var options = new EcsDataStreamChannelOptions<BenchmarkDocument>(
-				Transport,
-				new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace))
-			{
-				BootstrapMethod = Options.BootstrapMethod,
-				BufferOptions = new BufferOptions
+			IngestChannelOptions<BenchmarkDocument> options;
+			if (!string.IsNullOrEmpty(Options.IndexFormat))
+				options = new EcsIndexChannelOptions<BenchmarkDocument>(Transport, Options.IndexFormat, Options.IndexIsWriteAlias)
 				{
-					WaitHandle = waitHandle,
-					OutboundBufferMaxSize = benchmarksCount,
-					OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
-				}
-			};
+					BootstrapMethod = Options.BootstrapMethod,
+					BufferOptions = BufferOptionsFor(waitHandle, benchmarksCount)
+				};
+			else
+				options = new EcsDataStreamChannelOptions<BenchmarkDocument>(
+					Transport,
+					new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace))
+				{
+					BootstrapMethod = Options.BootstrapMethod,
+					BufferOptions = BufferOptionsFor(waitHandle, benchmarksCount)
+				};
 			options.ExportExceptionCallback = e => observedException ??= e;
 			options.ExportResponseCallback = (response, _) =>
 			{
@@ -92,7 +104,9 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 					logger.WriteError($"Failed to {errorItem.Action} document status: {errorItem.Status}, error: {errorItem.Error}");
 			};
 			Options.ChannelOptionsCallback?.Invoke(options);
-			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
+			IngestChannel<BenchmarkDocument> channel = options is EcsIndexChannelOptions<BenchmarkDocument> indexOptions
+				? new EcsIndexChannel<BenchmarkDocument>(indexOptions)
+				: new EcsDataStreamChannel<BenchmarkDocument>((EcsDataStreamChannelOptions<BenchmarkDocument>)options);
 			if (channel.DiagnosticsListener != null)
 				Options.ChannelDiagnosticsCallback?.Invoke(channel.DiagnosticsListener);
 			// the channel registers the templates, when asked to, before its first export:
@@ -118,8 +132,53 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			}
 		}
 
+		private static BufferOptions BufferOptionsFor(CountdownEvent waitHandle, int benchmarksCount) =>
+			new BufferOptions
+			{
+				WaitHandle = waitHandle,
+				OutboundBufferMaxSize = benchmarksCount,
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
+			};
+
+		private void ExportToDirectory(Summary summary, ILogger logger)
+		{
+			Directory.CreateDirectory(Options.OutputDirectory);
+			var timestamp = DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff", System.Globalization.CultureInfo.InvariantCulture);
+			var path = Path.Combine(Options.OutputDirectory, $"benchmarks-dotnet-{Options.DataStreamNamespace}-{timestamp}Z.ndjson");
+			var lines = CreateBenchmarkDocuments(summary).Select(d => d.Serialize());
+			System.IO.File.WriteAllText(path, string.Join("\n", lines) + "\n", new UTF8Encoding(false));
+			logger.WriteLine($"Wrote {summary.Reports.Length} benchmark results to {path}");
+		}
+
+		private Dictionary<BenchmarkDotNet.Running.BenchmarkCase, Dictionary<string, string>> CreateColumns(Summary summary)
+		{
+			var result = new Dictionary<BenchmarkDotNet.Running.BenchmarkCase, Dictionary<string, string>>();
+			if (!Options.IncludeAllColumns && (Options.IncludeColumns == null || Options.IncludeColumns.Length == 0))
+				return result;
+
+			var wanted = Options.IncludeAllColumns
+				? null
+				: new HashSet<string>(Options.IncludeColumns, StringComparer.OrdinalIgnoreCase);
+			var cases = summary.BenchmarksCases.ToList();
+			var table = summary.Table;
+			for (var row = 0; row < cases.Count; row++)
+			{
+				var values = new Dictionary<string, string>();
+				foreach (var column in table.Columns)
+				{
+					if (wanted != null && !wanted.Contains(column.Header))
+						continue;
+					if (row < column.Content.Length)
+						values[column.Header.Replace('.', '_')] = column.Content[row];
+				}
+				result[cases[row]] = values;
+			}
+			return result;
+		}
+
 		private List<BenchmarkDocument> CreateBenchmarkDocuments(Summary summary)
 		{
+			var columns = CreateColumns(summary);
 			var benchmarks = summary.Reports.Select(r =>
 				{
 					var gc = r.BenchmarkCase.Job.Environment.Gc;
@@ -199,6 +258,9 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 						Event = @event,
 						Benchmark = new BenchmarkData(r.ResultStatistics, r.Success),
 					};
+
+					if (columns.TryGetValue(r.BenchmarkCase, out var columnValues))
+						data.Benchmark.Columns = columnValues;
 
 					if (summary.BenchmarksCases.Any(c => c.Config.HasMemoryDiagnoser()))
 						data.Benchmark.Memory = new BenchmarkGcStats(r.GcStats, r.BenchmarkCase);

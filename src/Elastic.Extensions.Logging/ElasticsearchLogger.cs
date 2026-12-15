@@ -26,6 +26,7 @@ namespace Elastic.Extensions.Logging
 		private readonly IChannelProvider _channelProvider;
 		private readonly ElasticsearchLoggerOptions _options;
 		private readonly IExternalScopeProvider? _scopeProvider;
+		private readonly EcsDocumentCreationCache? _creationCache;
 
 		/// <inheritdoc cref="IChannelDiagnosticsListener"/>
 		public IChannelDiagnosticsListener? DiagnosticsListener => _channel.DiagnosticsListener;
@@ -34,9 +35,11 @@ namespace Elastic.Extensions.Logging
 			string categoryName,
 			IChannelProvider channelProvider,
 			ElasticsearchLoggerOptions options,
-			IExternalScopeProvider? scopeProvider
+			IExternalScopeProvider? scopeProvider,
+			EcsDocumentCreationCache? creationCache = null
 		)
 		{
+			_creationCache = creationCache;
 			_categoryName = categoryName;
 			_options = options;
 			_channelProvider = channelProvider;
@@ -86,7 +89,7 @@ namespace Elastic.Extensions.Logging
 		)
 		{
 			var timestamp = ElasticsearchLoggerProvider.LocalDateTimeProvider();
-			var logEvent = EcsDocument.CreateNewWithDefaults<LogEvent>(timestamp, exception, _options);
+			var logEvent = EcsDocument.CreateNewWithDefaults<LogEvent>(timestamp, exception, _options, _creationCache);
 
 			logEvent.Message = formatter(state, exception!);
 			logEvent.Log = new Log { Level = logLevel.ToEcsLogLevelString(), Logger = categoryName };

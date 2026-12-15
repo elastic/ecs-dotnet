@@ -15,6 +15,7 @@ using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Ingest.Elasticsearch.Serialization;
+using Elastic.Mapping;
 using Elastic.Transport;
 using Elastic.Transport.Products.Elasticsearch;
 using Serilog.Core;
@@ -97,7 +98,32 @@ namespace Elastic.Serilog.Sinks
 		public DataStreamName DataStream { get; set; } = new("logs", "dotnet");
 
 		/// <summary>
-		/// Allows you to configure the <see cref="EcsDataStreamChannel{TEcsDocument}"/> used by the sink to send data to Elasticsearch
+		/// Write to an Elasticsearch wired stream, <c>logs.ecs</c> for <see cref="WiredStreamIngestEndpoint.LogsEcs"/>, instead of a data stream or an index. Wired streams are in preview:
+		/// <c>logs.ecs</c> needs Elasticsearch 9.4 or serverless, and Elasticsearch manages the stream, so there is nothing to bootstrap and <see cref="BootstrapMethod"/>,
+		/// <see cref="IlmPolicy"/>, <see cref="DataStream"/> and <see cref="IndexFormat"/> do not apply. See <see cref="EcsWiredStreamChannelOptions{TEcsDocument}"/>.
+		/// </summary>
+		public WiredStreamIngestEndpoint? WiredStream { get; set; }
+
+		/// <summary>
+		/// Write to an index (or an alias) instead of the <see cref="DataStream"/>: the name, or with a placeholder the format of the name, the timestamp of the event is
+		/// <c>{0}</c> of: <c>logs-{0:yyyy.MM.dd}</c>. A name without a placeholder is one fixed index. When this is set, <see cref="DataStream"/> is not used.
+		/// <para>Data streams are the better choice for logs, this is for the cases that need an index, or a rollover that Elasticsearch does.</para>
+		/// </summary>
+		public string? IndexFormat { get; set; }
+
+		/// <summary>
+		/// The offset of the timestamp the <see cref="IndexFormat"/> is formatted from. Null is the local offset, use <c>TimeSpan.Zero</c> for UTC.
+		/// </summary>
+		public TimeSpan? IndexOffset { get; set; }
+
+		/// <summary>
+		/// <see cref="IndexFormat"/> is the write alias of the indices, a name as it is: documents are written to the alias and Elasticsearch rolls the index over.
+		/// The alias and its first index (<c>&lt;alias&gt;-000001</c> with <c>is_write_index</c>) have to exist, the sink does not create them.
+		/// </summary>
+		public bool IndexIsWriteAlias { get; set; }
+
+		/// <summary>
+		/// Allows you to configure the <see cref="EcsDataStreamChannel{TEcsDocument}"/> (or <see cref="EcsIndexChannel{TEcsDocument}"/>, with <see cref="IndexFormat"/>) used by the sink to send data to Elasticsearch
 		/// </summary>
 		public Action<IngestChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
 
@@ -144,7 +170,7 @@ namespace Elastic.Serilog.Sinks
 		private static readonly Agent SinkAgent = EcsDocument.CreateAgent(typeof(ElasticsearchSink));
 
 		private readonly EcsTextFormatterConfiguration<TEcsDocument> _formatterConfiguration;
-		private readonly EcsDataStreamChannel<TEcsDocument> _channel;
+		private readonly IngestChannel<TEcsDocument> _channel;
 		private readonly IDisposable? _ownedConfiguration;
 		private ILoggingFailureListener _failureListener = SelfLog.FailureListener;
 
@@ -157,15 +183,40 @@ namespace Elastic.Serilog.Sinks
 			Options = options;
 			_ownedConfiguration = options.OwnedConfiguration;
 			_formatterConfiguration = options.TextFormatting;
-			var channelOptions = new EcsDataStreamChannelOptions<TEcsDocument>(options.Transport, options.DataStream)
-			{
-				IlmPolicy = options.IlmPolicy,
-				BootstrapMethod = options.BootstrapMethod,
-				ExportMaxRetriesCallback = EmitExportFailures
-			};
-			options.ConfigureChannel?.Invoke(channelOptions);
+			var listeners = new[] { new SelfLogCallbackListener<TEcsDocument>(options) };
 			// the channel registers the templates, when asked to, before its first export: nothing here waits for Elasticsearch
-			_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, new[] { new SelfLogCallbackListener<TEcsDocument>(options) });
+			if (options.WiredStream is { } wiredStream)
+			{
+				var wiredOptions = new EcsWiredStreamChannelOptions<TEcsDocument>(options.Transport, wiredStream)
+				{
+					ExportMaxRetriesCallback = EmitExportFailures
+				};
+				options.ConfigureChannel?.Invoke(wiredOptions);
+				_channel = new EcsWiredStreamChannel<TEcsDocument>(wiredOptions, listeners);
+			}
+			else if (!string.IsNullOrEmpty(options.IndexFormat))
+			{
+				var indexOptions = new EcsIndexChannelOptions<TEcsDocument>(options.Transport, options.IndexFormat!, options.IndexIsWriteAlias)
+				{
+					IndexOffset = options.IndexOffset,
+					IlmPolicy = options.IlmPolicy,
+					BootstrapMethod = options.BootstrapMethod,
+					ExportMaxRetriesCallback = EmitExportFailures
+				};
+				options.ConfigureChannel?.Invoke(indexOptions);
+				_channel = new EcsIndexChannel<TEcsDocument>(indexOptions, listeners);
+			}
+			else
+			{
+				var channelOptions = new EcsDataStreamChannelOptions<TEcsDocument>(options.Transport, options.DataStream)
+				{
+					IlmPolicy = options.IlmPolicy,
+					BootstrapMethod = options.BootstrapMethod,
+					ExportMaxRetriesCallback = EmitExportFailures
+				};
+				options.ConfigureChannel?.Invoke(channelOptions);
+				_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, listeners);
+			}
 			if (_channel.DiagnosticsListener != null)
 				options.ChannelDiagnosticsCallback?.Invoke(_channel.DiagnosticsListener);
 		}
@@ -233,15 +284,18 @@ namespace Elastic.Serilog.Sinks
 		public Action<long>? ItemsAbandonedCallback { get; }
 		// ReSharper enable UnassignedGetOnlyAutoProperty
 
+		private static string Target(ElasticsearchSinkOptions<TEcsDocument> options) =>
+			options.WiredStream is { } wired ? wired.ToBulkPathPrefix() : string.IsNullOrEmpty(options.IndexFormat) ? options.DataStream.ToString() : options.IndexFormat!;
+
 		public SelfLogCallbackListener(ElasticsearchSinkOptions<TEcsDocument> options)
 		{
 			ItemExceedsBytesBudgetCallback = (_, bytes) =>
-				SelfLog.WriteLine("An event of {0} bytes is larger than the size budget of a bulk request to {1} and is dropped", bytes, options.DataStream);
+				SelfLog.WriteLine("An event of {0} bytes is larger than the size budget of a bulk request to {1} and is dropped", bytes, Target(options));
 			ItemsAbandonedCallback = count =>
 				SelfLog.WriteLine("{0} events were abandoned: the sink was disposed before they were exported to {1}", count, options.DataStream);
 			ExportExceptionCallback = e =>
 			{
-				SelfLog.WriteLine("Observed an exception while writing to {0}", options.DataStream);
+				SelfLog.WriteLine("Observed an exception while writing to {0}", Target(options));
 				SelfLog.WriteLine("{0}", e);
 			};
 			ExportResponseCallback = (response, _) =>

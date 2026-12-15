@@ -4,6 +4,7 @@
 
 using Elastic.CommonSchema;
 using Elastic.Extensions.Logging.Common;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Console;
@@ -16,10 +17,23 @@ public sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
 {
 	private readonly IDisposable? _optionsReloadToken;
 	private EcsConsoleFormatterOptions _options;
+	private readonly EcsDocumentCreationCache? _creationCache;
 
 	/// <summary></summary>
-	public EcsConsoleFormatter(IOptionsMonitor<EcsConsoleFormatterOptions> options) : base("ecs") =>
+	public EcsConsoleFormatter(IOptionsMonitor<EcsConsoleFormatterOptions> options) : this(options, null) { }
+
+	/// <summary>
+	/// As <see cref="EcsConsoleFormatter(IOptionsMonitor{EcsConsoleFormatterOptions})"/>, with the environment of the host: its <see cref="IHostEnvironment.ApplicationName"/> and
+	/// <see cref="IHostEnvironment.EnvironmentName"/> are the <c>service.name</c> and <c>service.environment</c> of the documents, unless OpenTelemetry or Elastic APM settings give them.
+	/// The host is optional: without one the defaults apply.
+	/// </summary>
+	public EcsConsoleFormatter(IOptionsMonitor<EcsConsoleFormatterOptions> options, IHostEnvironment? hostEnvironment) : base("ecs")
+	{
 		(_optionsReloadToken, _options) = (options.OnChange(ReloadLoggerOptions), options.CurrentValue);
+		_creationCache = hostEnvironment is null
+			? null
+			: new EcsDocumentCreationCache { HostApplicationName = hostEnvironment.ApplicationName, HostEnvironmentName = hostEnvironment.EnvironmentName };
+	}
 
 	private void ReloadLoggerOptions(EcsConsoleFormatterOptions options) =>
 		_options = options;
@@ -32,7 +46,7 @@ public sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
 		if (message is null)
 			return;
 
-		var logEvent = EcsDocument.CreateNewWithDefaults<LogEvent>(now, logEntry.Exception, _options);
+		var logEvent = EcsDocument.CreateNewWithDefaults<LogEvent>(now, logEntry.Exception, _options, _creationCache);
 		var logLevel = logEntry.LogLevel;
 		var categoryName = logEntry.Category;
 		var eventId = logEntry.EventId;
