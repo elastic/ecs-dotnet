@@ -65,9 +65,9 @@ Writing to `Elastic Cloud`:
 
 | Option | Description |
 | --- | --- |
-| `Transport` | An instance of `Elastic.Transport` that dictates where and how we are communicating to. Defaults to `http://localhost:9200` |
-| `DataStream` | Where to write data, defaults to the `logs-dotnet-default` datastream. |
-| `BootstrapMethod` | Wheter the sink should attempt to install component and index templates to ensure the datastream has ECS mappings. Can be be either `None` (the default), `Silent` (attempt but fail silently), `Failure` (attempt and report a failure to the logging failure listener). The templates are registered in the background: creating the sink does not wait for Elasticsearch, so the first events can be sent before the templates exist. |
+| `Transport` | An instance of `Elastic.Transport` that dictates where the sink sends its data and how it connects, for instance the `Transport` of an Elasticsearch client. Defaults to `http://localhost:9200` |
+| `DataStream` | Where to write data, defaults to the `logs-dotnet-default` data stream. |
+| `BootstrapMethod` | Whether the sink should attempt to install component and index templates to ensure the data stream has ECS mappings. Can be either `None` (the default), `Silent` (attempt but fail silently), `Failure` (attempt and report a failure to the logging failure listener). The templates are registered in the background: creating the sink does not wait for Elasticsearch, so the first events can be sent before the templates exist. |
 | `TextFormatting` | Allows explicit control of over the `EcsTextFormatterConfiguration` used to emit ECS json documents. See [`Elastic.CommonSchema.Serilog`](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.CommonSchema.Serilog) for available options. |
 | `ConfigureChannel` | A callback receiving the `DatastreamChannelOptions` which allows you to control sizing, backpressure etc. See [`Elastic.Ingest.Elasticsearch`](https://github.com/elastic/elastic-ingest-dotnet/blob/main/src/Elastic.Ingest.Elasticsearch/README.md#elasticingestelasticsearch) for more information. |
 
@@ -139,14 +139,14 @@ In case of issues, you can enable the [Serilog Self-Log feature](https://github.
 
 * `Serilog.Sinks.Elasticsearch` is an amazing community led sink that has a ton of options and works against older Elasticsearch versions `< 8.0`.
 * `Serilog.Sinks.Elasticsearch` is unofficially supported by Elastic with some of the .NET team helping to maintain it.
-* `Elastic.Serilog.Sinks` is **officially** supported by Elastic and was purposely build to adhere to newer best practices around logging, datastreams and ILM.
-* `Elastic.Serilog.Sinks` is purposely build to have fewer configuration options and be more prescriptive than `Serilog.Sinks.Elasticsearch`.
+* `Elastic.Serilog.Sinks` is **officially** supported by Elastic and was purposely built to adhere to newer best practices around logging, data streams and ILM.
+* `Elastic.Serilog.Sinks` is purposely built to have fewer configuration options and be more prescriptive than `Serilog.Sinks.Elasticsearch`.
 * That is not to say there aren’t plenty of configuration hooks in `Elastic.Serilog.Sinks`
 
 ### Notable absent features: [_notable_absent_features]
 
 * `Elastic.Serilog.Sinks` only works with `Elasticsearch 8.x` and up.
-* This is because the bootrapping (`BootstrapMethod`) attempts to load templates build for Elasticsearch 8.0 and up.
+* This is because the bootstrapping (`BootstrapMethod`) attempts to load templates built for Elasticsearch 8.0 and up.
 * `Elastic.Serilog.Sinks` has only one way it emits data to Elasticsearch confirming to the [ecs-logging specification](https://github.com/elastic/ecs-logging)
 * That doesn’t mean you can not introduce your own additional properties though.
 * `Elastic.Serilog.Sinks` has no durable mode.
