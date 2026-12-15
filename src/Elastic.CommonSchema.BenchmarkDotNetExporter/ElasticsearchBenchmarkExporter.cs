@@ -4,7 +4,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using BenchmarkDotNet.Engines;
 using BenchmarkDotNet.Environments;
@@ -64,6 +66,12 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 				return;
 			}
 
+			if (!string.IsNullOrWhiteSpace(Options.OutputDirectory))
+			{
+				ExportToDirectory(summary, logger);
+				return;
+			}
+
 			var waitHandle = new CountdownEvent(1);
 
 			var benchmarksCount = summary.Reports.Length;
@@ -118,8 +126,45 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			}
 		}
 
+		private void ExportToDirectory(Summary summary, ILogger logger)
+		{
+			Directory.CreateDirectory(Options.OutputDirectory);
+			var timestamp = DateTime.UtcNow.ToString("yyyyMMddTHHmmssfff", System.Globalization.CultureInfo.InvariantCulture);
+			var path = Path.Combine(Options.OutputDirectory, $"benchmarks-dotnet-{Options.DataStreamNamespace}-{timestamp}Z.ndjson");
+			var lines = CreateBenchmarkDocuments(summary).Select(d => d.Serialize());
+			System.IO.File.WriteAllText(path, string.Join("\n", lines) + "\n", new UTF8Encoding(false));
+			logger.WriteLine($"Wrote {summary.Reports.Length} benchmark results to {path}");
+		}
+
+		private Dictionary<BenchmarkDotNet.Running.BenchmarkCase, Dictionary<string, string>> CreateColumns(Summary summary)
+		{
+			var result = new Dictionary<BenchmarkDotNet.Running.BenchmarkCase, Dictionary<string, string>>();
+			if (!Options.IncludeAllColumns && (Options.IncludeColumns == null || Options.IncludeColumns.Length == 0))
+				return result;
+
+			var wanted = Options.IncludeAllColumns
+				? null
+				: new HashSet<string>(Options.IncludeColumns, StringComparer.OrdinalIgnoreCase);
+			var cases = summary.BenchmarksCases.ToList();
+			var table = summary.Table;
+			for (var row = 0; row < cases.Count; row++)
+			{
+				var values = new Dictionary<string, string>();
+				foreach (var column in table.Columns)
+				{
+					if (wanted != null && !wanted.Contains(column.Header))
+						continue;
+					if (row < column.Content.Length)
+						values[column.Header.Replace('.', '_')] = column.Content[row];
+				}
+				result[cases[row]] = values;
+			}
+			return result;
+		}
+
 		private List<BenchmarkDocument> CreateBenchmarkDocuments(Summary summary)
 		{
+			var columns = CreateColumns(summary);
 			var benchmarks = summary.Reports.Select(r =>
 				{
 					var gc = r.BenchmarkCase.Job.Environment.Gc;
@@ -199,6 +244,9 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 						Event = @event,
 						Benchmark = new BenchmarkData(r.ResultStatistics, r.Success),
 					};
+
+					if (columns.TryGetValue(r.BenchmarkCase, out var columnValues))
+						data.Benchmark.Columns = columnValues;
 
 					if (summary.BenchmarksCases.Any(c => c.Config.HasMemoryDiagnoser()))
 						data.Benchmark.Memory = new BenchmarkGcStats(r.GcStats, r.BenchmarkCase);

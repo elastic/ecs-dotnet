@@ -30,6 +30,30 @@ var options = new ElasticsearchBenchmarkExporterOptions(url)
 };
 ```
 
+### Extra columns
+
+The documents carry the statistics of the run. To add the columns of the BenchmarkDotNet summary table, the ones you add with `AddColumn` included, as `benchmark.columns.<header>`:
+
+```csharp
+var options = new ElasticsearchBenchmarkExporterOptions(url)
+{
+	IncludeAllColumns = true,                  // every column of the table
+	// IncludeColumns = ["Mean", "Allocated"], // or the ones with these headers
+};
+```
+
+The values are the text of the table (`"1.234 us"`), so keep the numeric statistics (`benchmark.mean` and the others) for aggregations. A dot in a header is written as `_`.
+
+### Write to a file instead of Elasticsearch
+
+Where the build cannot reach Elasticsearch, write the documents as newline delimited JSON and ship the file by other means (Filebeat, Elastic Agent, Logstash, or the bulk API):
+
+```csharp
+var exporter = new ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions.ToDirectory("artifacts/benchmarks"));
+```
+
+One file per run, `benchmarks-dotnet-<namespace>-<timestamp>.ndjson`, in that directory. `OutputDirectory` does the same on options created with nodes; nothing is sent to Elasticsearch then.
+
 Example _source from a search in Elasticsearch after a benchmark run:
 
 ```json
