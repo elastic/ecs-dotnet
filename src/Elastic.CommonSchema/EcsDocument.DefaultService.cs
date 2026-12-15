@@ -19,16 +19,16 @@ public partial class EcsDocument
 			return cache.Service;
 
 		var entryAssembly = GetEntryAssembly();
-		var serviceName = DiscoverDefaultServiceName(entryAssembly);
+		var serviceName = string.IsNullOrWhiteSpace(cache.HostApplicationName) ? DiscoverDefaultServiceName(entryAssembly) : cache.HostApplicationName;
 		var serviceVersion = DiscoverServiceVersion(entryAssembly);
 		var service = new Service { Name = serviceName, Version = serviceVersion, Type = "dotnet" };
 		var resourceAttributes = cache.OTelResourceAttributes ?? new Dictionary<string, string>();
-		UpdateServiceWithEnvironmentConfig(service, resourceAttributes);
+		UpdateServiceWithEnvironmentConfig(service, resourceAttributes, cache.HostEnvironmentName);
 		cache.Service = service;
 		return cache.Service;
 	}
 
-	private static void UpdateServiceWithEnvironmentConfig(Service service, IDictionary<string, string> resourceAttributes)
+	private static void UpdateServiceWithEnvironmentConfig(Service service, IDictionary<string, string> resourceAttributes, string? hostEnvironmentName)
 	{
 		//ServiceName
 		var oTelServiceName = Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME");
