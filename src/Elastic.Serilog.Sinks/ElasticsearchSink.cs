@@ -200,20 +200,7 @@ namespace Elastic.Serilog.Sinks
 		}
 
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
-		public void Dispose()
-		{
-			// the channel first: it can still be exporting through the transport
-			try
-			{
-				// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
-				try
-				{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
-				catch (Exception e) when (e is not OutOfMemoryException)
-				{ SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e); }
-				_channel.Dispose();
-			}
-			finally { _ownedConfiguration?.Dispose(); }
-		}
+		public void Dispose() => ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e));
 
 		void ISetLoggingFailureListener.SetFailureListener(ILoggingFailureListener failureListener) =>
 			_failureListener = failureListener ?? throw new ArgumentNullException(nameof(failureListener));
@@ -263,7 +250,7 @@ namespace Elastic.Serilog.Sinks
 				// ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
 				var errorItems = response.Items?.Where(i => i.Status >= 300).ToArray() ?? Array.Empty<BulkResponseItem>();
 				foreach (var errorItem in errorItems)
-					SelfLog.WriteLine("{0}", $"Failed to {errorItem.Action} document status: ${errorItem.Status}, error: ${errorItem.Error}");
+					SelfLog.WriteLine("{0}", $"Failed to {errorItem.Action} document status: {errorItem.Status}, error: {errorItem.Error}");
 
 			};
 		}

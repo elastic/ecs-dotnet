@@ -5,7 +5,7 @@
 // Measures what the Elastic.Extensions.Logging provider costs the thread that logs, and what it ships, against a fake bulk endpoint
 // that takes 20 ms to answer (or a local HttpListener with `http`).
 //
-//   dotnet run --project tools/Elastic.Shippers.Probe -c Release -- [all|latency|throughput|multi|blocking|hang|http|serilog]
+//   dotnet run --project benchmarks/Elastic.Shippers.Probe -c Release -- [all|latency|throughput|multi|blocking|hang|http|serilog]
 //
 // latency/multi  per-call cost of ILogger.Log at a paced rate: median, p99, p99.9, max, and the allocation per call
 // throughput     events exported per second for 1 to 8 writers and different export concurrency

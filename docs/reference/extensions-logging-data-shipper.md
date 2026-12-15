@@ -55,7 +55,9 @@ For deployment you will usually want to override the configuration with your act
 {
   "Logging": {
     "Elasticsearch": {
-      "NodeUris": [ "https://elastic-staging.example.com:9200" ],
+      "ShipTo": {
+        "NodeUris": [ "https://elastic-staging.example.com:9200" ]
+      },
       "Tags": [ "Staging" ]
     }
   }
@@ -112,7 +114,7 @@ The ShipTo settings can have the following properties, depending on the type of 
 | --- | --- | --- |
 | ApiKey | string | API Key, where connection pool type is Cloud, and authenticating via API Key. |
 | CloudId | string | Cloud ID, where connection pool type is Cloud. |
-| NodePoolType | enum | Default is `Singlenode`, or `Sniffing` for multiple nodes, or `Cloud` if `CloudId` is provided. Other supported values are `Static` or `Sticky`. |
+| NodePoolType | enum | Default is `SingleNode`, or `Sniffing` for multiple nodes, or `Cloud` if `CloudId` is provided. Other supported values are `Static` or `Sticky`. |
 | NodeUris | array | URI(s) of the Elasticsearch nodes to connect to. Default is a single node `[ "http://localhost:9200" ]` |
 | Password | string | Password, where connection pool type is Cloud, and authenticating via username/password. |
 | Username | string | Username, where connection pool type is Cloud, and authenticating via username/password. |
@@ -130,6 +132,8 @@ The ShipTo settings can have the following properties, depending on the type of 
 
 The keys are the ones of `Elastic.Transport.Extensions.DependencyInjection`, so the same section reads the same in both. Contradicting keys (`Nodes` together with `Uri` or `NodeUris`, `Sniffing` against an explicit `NodePoolType`, a cloud id without credentials) fail with a message that names them.
 
+The `ShipTo` section binds leniently, as it always did: a key that is not known is ignored. To read the same section strictly, where a misspelled key or a contradicting pair is an error and nothing uses reflection (trimmed and native AOT applications), call `ElasticTransportSettingsReader.Read(section)` and pass the result as `ShipTo`. It accepts the keys of `Elastic.Transport.Extensions.DependencyInjection` with the same rules and errors, plus `NodePoolType`, `NodeUris`, `ProxyUsername`, `ProxyPassword` and `EnableDebugMode`.
+
 If you want to configure from a different section, it can be configured manually:
 
 ```csharp
@@ -145,7 +149,7 @@ Configuration can, of course, also be done in code, e.g. to add the environment 
 
 ## Elastic Cloud configuration [_elastic_cloud_configuration]
 
-If `CloudId` is provided, the `ConnectionPoolType` defaults to `Cloud`:
+If `CloudId` is provided, the `NodePoolType` defaults to `Cloud`:
 
 ```json
 {
@@ -390,8 +394,6 @@ Then use the tool to create a semantic version number that can be used in your b
 dotnet tool restore
 dotnet gitversion
 ```
-
-% You are welcome to use the [`build.ps1`](../../build.ps1) script in this repository as an example.
 
 
 ## Tracing fields [_tracing_fields]

@@ -3,23 +3,16 @@
 // See the LICENSE file in the project root for more information
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Serialization.Metadata;
 using Elastic.Channels;
-using Elastic.Channels.Buffers;
 using Elastic.Channels.Diagnostics;
 using Elastic.CommonSchema.NLog;
 using Elastic.CommonSchema.Serialization;
 using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
-using Elastic.Ingest.Elasticsearch.Indices;
-using Elastic.Ingest.Elasticsearch.Serialization;
 using Elastic.Transport;
-using Elastic.Transport.Products.Elasticsearch;
 using NLog.Layouts;
-using static Elastic.CommonSchema.NLog.EcsLayout;
 
 namespace NLog.Targets
 {
@@ -40,7 +33,7 @@ namespace NLog.Targets
 		/// Gets or sets the connection pool type. Default for multiple nodes is <c>Sniffing</c>; other supported values are
 		/// <c>Static</c>, <c>Sticky</c>, or force to <c>SingleNode</c>.
 		/// </summary>
-		public ElasticPoolType NodePoolType { get; set; }
+		public ElasticNodePoolKind NodePoolType { get; set; }
 
 		/// <summary>
 		/// Gets or sets the URIs of the Elasticsearch nodes in the connection pool. If not specified the default single node
@@ -154,8 +147,8 @@ namespace NLog.Targets
 			set
 			{
 				_cloudId = value;
-				if (NodePoolType == ElasticPoolType.Unknown && value != null)
-					NodePoolType = ElasticPoolType.Cloud;
+				if (NodePoolType == ElasticNodePoolKind.Unknown && value != null)
+					NodePoolType = ElasticNodePoolKind.Cloud;
 			}
 		}
 		private Layout? _cloudId;
@@ -219,25 +212,30 @@ namespace NLog.Targets
 			}
 
 			var transport = new DistributedTransport<ITransportConfiguration>(config);
+			try
+			{
+				_channel = !string.IsNullOrEmpty(indexFormat)
+					? CreateIndexChannel(transport, indexFormat, indexOffset)
+					: CreateDataStreamChannel(transport);
+			}
+			catch
+			{
+				// a target that cannot be initialized is not closed: nobody else disposes what this attempt created
+				((IDisposable)config).Dispose();
+				throw;
+			}
 			_ownedConfiguration = config;
-			if (!string.IsNullOrEmpty(indexFormat))
-				_channel = CreateIndexChannel(transport, indexFormat, indexOffset);
-			else
-				_channel = CreateDataStreamChannel(transport);
 		}
 
 		private void SetupChannelOptions(IngestChannelOptionsBase<NLogEcsDocument> channelOptions)
 		{
-			if (InboundBufferMaxSize > 0)
-				channelOptions.BufferOptions.InboundBufferMaxSize = InboundBufferMaxSize;
-			if (OutboundBufferMaxSize > 0)
-				channelOptions.BufferOptions.OutboundBufferMaxSize = OutboundBufferMaxSize;
-			if (OutboundBufferMaxLifetimeSeconds > 0)
-				channelOptions.BufferOptions.OutboundBufferMaxLifetime = TimeSpan.FromSeconds(OutboundBufferMaxLifetimeSeconds);
-			if (ExportMaxConcurrency > 0)
-				channelOptions.BufferOptions.ExportMaxConcurrency = ExportMaxConcurrency;
-			if (ExportMaxRetries >= 0)
-				channelOptions.BufferOptions.ExportMaxRetries = ExportMaxRetries;
+			// the target's settings use a number that is not positive (not negative for the retries) for "not set"
+			channelOptions.BufferOptions.Apply(
+				exportMaxRetries: ExportMaxRetries >= 0 ? ExportMaxRetries : null,
+				exportMaxConcurrency: ExportMaxConcurrency > 0 ? ExportMaxConcurrency : null,
+				inboundBufferMaxSize: InboundBufferMaxSize > 0 ? InboundBufferMaxSize : null,
+				outboundBufferMaxSize: OutboundBufferMaxSize > 0 ? OutboundBufferMaxSize : null,
+				outboundBufferMaxLifetime: OutboundBufferMaxLifetimeSeconds > 0 ? TimeSpan.FromSeconds(OutboundBufferMaxLifetimeSeconds) : null);
 			ConfigureChannel?.Invoke(channelOptions);
 		}
 
@@ -282,20 +280,13 @@ namespace NLog.Targets
 		{
 			try
 			{
-				// the channel first: it can still be exporting through the transport
 				if (_channel != null)
-				{
-					// disposing a channel is not a flush: wait, bounded, for what was accepted to be exported (bootstrap included)
-					try
-					{ _channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
-					catch (Exception e) when (e is not OutOfMemoryException)
-					{ Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"); }
-					_channel.Dispose();
-				}
+					ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"));
+				else
+					_ownedConfiguration?.Dispose();
 			}
 			finally
 			{
-				_ownedConfiguration?.Dispose();
 				_ownedConfiguration = null;
 			}
 			base.CloseTarget();
@@ -331,17 +322,7 @@ namespace NLog.Targets
 			return new ElasticTransportSettings
 			{
 				Nodes = nodeUris,
-				NodePool = NodePoolType switch
-				{
-					ElasticPoolType.Unknown => ElasticNodePoolKind.Auto,
-					ElasticPoolType.SingleNode => ElasticNodePoolKind.Single,
-					ElasticPoolType.Sniffing => ElasticNodePoolKind.Sniffing,
-					ElasticPoolType.Static => ElasticNodePoolKind.Static,
-					ElasticPoolType.Sticky => ElasticNodePoolKind.Sticky,
-					ElasticPoolType.StickySniffing => ElasticNodePoolKind.StickySniffing,
-					ElasticPoolType.Cloud => ElasticNodePoolKind.Cloud,
-					_ => throw new NLogConfigurationException($"Unrecognised ElasticSearch connection pool type '{NodePoolType}' specified in the configuration.")
-				},
+				NodePoolType = NodePoolType,
 				CloudId = Render(CloudId),
 				ApiKey = Render(ApiKey),
 				Username = Render(Username),
@@ -353,66 +334,6 @@ namespace NLog.Targets
 				ProxyUsername = Render(ProxyUsername),
 				ProxyPassword = Render(ProxyPassword),
 				CertificateFingerprint = Render(CertificateFingerprint)
-			};
-		}
-	}
-
-	internal class InternalLoggerCallbackListener<TNLogEcsDocument> : IChannelCallbacks<TNLogEcsDocument, BulkResponse> where TNLogEcsDocument : NLogEcsDocument, new()
-	{
-		public Action<Exception>? ExportExceptionCallback { get; }
-		public Action<BulkResponse, IWriteTrackingBuffer>? ExportResponseCallback { get; }
-		public Action? PublishToInboundChannelFailureCallback { get; }
-		public Action? PublishToOutboundChannelFailureCallback { get; }
-
-		// ReSharper disable UnassignedGetOnlyAutoProperty
-		public Action<int, int>? ExportItemsAttemptCallback { get; }
-		public Action<IReadOnlyCollection<TNLogEcsDocument>>? ExportMaxRetriesCallback { get; }
-		public Action<IReadOnlyCollection<TNLogEcsDocument>>? ExportRetryCallback { get; }
-		public Action? PublishToInboundChannelCallback { get; }
-		public Action? PublishToOutboundChannelCallback { get; }
-		public Action? OutboundChannelStartedCallback { get; }
-		public Action? OutboundChannelExitedCallback { get; }
-		public Action? InboundChannelStartedCallback { get; }
-		public Action? ExportBufferCallback { get; }
-		public Action<int>? ExportRetryableCountCallback { get; }
-		public Action<TNLogEcsDocument, long>? ItemExceedsBytesBudgetCallback { get; }
-		public Action<long>? ItemsAbandonedCallback { get; }
-		// ReSharper enable UnassignedGetOnlyAutoProperty
-
-		public InternalLoggerCallbackListener()
-		{
-			ItemExceedsBytesBudgetCallback = (_, bytes) =>
-				Common.InternalLogger.Error("ElasticSearch - An event of {0} bytes is larger than the size budget of a bulk request and is dropped", bytes);
-			ItemsAbandonedCallback = count =>
-				Common.InternalLogger.Error("ElasticSearch - {0} events were abandoned: the target was closed before they were exported", count);
-			ExportExceptionCallback = ex =>
-			{
-				Common.InternalLogger.Error(ex, "ElasticSearch - Export Exception");
-			};
-			PublishToInboundChannelFailureCallback = () =>
-			{
-				Common.InternalLogger.Error("ElasticSearch - Inbound Channel Failure (Buffer full)");
-			};
-			PublishToOutboundChannelFailureCallback = () =>
-			{
-				Common.InternalLogger.Error("ElasticSearch - Outbound Channel Failure (Flush failed)");
-			};
-			ExportResponseCallback = (response, _) =>
-			{
-				if (response is null)
-					return;
-
-				if (response.TryGetElasticsearchServerError(out var error))
-					Common.InternalLogger.Error("ElasticSearch - Export Response Server Error - {0}", error);
-
-				if (response.Items?.Count > 0)
-				{
-					foreach (var itemResult in response.Items)
-					{
-						if (itemResult?.Status >= 300)
-							Common.InternalLogger.Error("ElasticSearch - Export Item failed to {0} document status {1} - {2}", itemResult.Action, itemResult.Status, itemResult.Error);
-					}
-				}
 			};
 		}
 	}

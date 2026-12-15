@@ -3,6 +3,7 @@ using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
 using Elastic.CommonSchema.NLog: NLogEcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
+using struct Elastic.Ingest.Elasticsearch.CommonSchema: ElasticNodePoolKind
 using Elastic.Transport: IRequestInvoker
 using struct NLog.Common: AsyncLogEventInfo
 using NLog.Layouts: Layout
@@ -10,15 +11,6 @@ using NLog.Targets: TargetAttribute, TargetWithLayout
 using System: Action<>, ObsoleteAttribute
 
 namespace NLog.Targets
-  enum ElasticPoolType
-    Unknown = 0
-    SingleNode = 1
-    Sniffing = 2
-    Static = 3
-    Sticky = 4
-    StickySniffing = 5
-    Cloud = 6
-
   [Target("Elasticsearch")]
   class ElasticsearchTarget : TargetWithLayout
     ElasticsearchTarget()
@@ -42,7 +34,7 @@ namespace NLog.Targets
     [Obsolete("Elastic.Ingest.Elasticsearch 1.0 chooses the bulk operation: index for a document with an IndexEventId, create for one without.")]
     string? IndexOperation { get; set; }
     override Layout Layout { get; set; }
-    ElasticPoolType NodePoolType { get; set; }
+    ElasticNodePoolKind NodePoolType { get; set; }
     Layout? NodeUris { get; set; }
     int OutboundBufferMaxLifetimeSeconds { get; set; }
     int OutboundBufferMaxSize { get; set; }

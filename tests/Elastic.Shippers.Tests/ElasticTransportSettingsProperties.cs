@@ -31,7 +31,7 @@ public class ElasticTransportSettingsProperties
 	{
 		Uri = i.HasUri ? new Uri("http://single:9200") : null,
 		Nodes = i.NodeCount == 0 ? null : NodesOf(i.NodeCount),
-		NodePool = i.Kind,
+		NodePoolType = i.Kind,
 		Sniffing = i.Sniffing,
 		CloudId = i.HasCloudId ? CloudId : null,
 		ApiKey = i.HasApiKey ? "key" : null,
@@ -45,18 +45,18 @@ public class ElasticTransportSettingsProperties
 		var nodes = i.HasUri ? 1 : i.NodeCount;
 		if (i.HasUri && i.NodeCount > 0)
 			return null;
-		if (i.Sniffing.HasValue && i.Kind is not (ElasticNodePoolKind.Auto or ElasticNodePoolKind.Sniffing or ElasticNodePoolKind.Static))
+		if (i.Sniffing.HasValue && i.Kind is not (ElasticNodePoolKind.Unknown or ElasticNodePoolKind.Sniffing or ElasticNodePoolKind.Static))
 			return null;
 
-		var kind = i.Kind == ElasticNodePoolKind.Auto && nodes == 0 && i.HasCloudId ? ElasticNodePoolKind.Cloud : i.Kind;
+		var kind = i.Kind == ElasticNodePoolKind.Unknown && i.HasCloudId ? ElasticNodePoolKind.Cloud : i.Kind;
 		if (nodes == 0 && kind != ElasticNodePoolKind.Cloud)
 			return typeof(SingleNodePool);
-		if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes == 1)
+		if (kind == ElasticNodePoolKind.SingleNode || kind == ElasticNodePoolKind.Unknown && nodes == 1 && i.Sniffing != true)
 			return typeof(SingleNodePool);
 
 		return kind switch
 		{
-			ElasticNodePoolKind.Auto => i.Sniffing == false ? typeof(StaticNodePool) : typeof(SniffingNodePool),
+			ElasticNodePoolKind.Unknown => i.Sniffing == false ? typeof(StaticNodePool) : typeof(SniffingNodePool),
 			ElasticNodePoolKind.Sniffing => i.Sniffing == false ? null : typeof(SniffingNodePool),
 			ElasticNodePoolKind.Static => i.Sniffing == true ? null : typeof(StaticNodePool),
 			ElasticNodePoolKind.Sticky => typeof(StickyNodePool),
@@ -92,24 +92,24 @@ public class ElasticTransportSettingsProperties
 		});
 
 	/// <summary> The node pool code the logger provider carried before the settings class, as the reference for "no behaviour change" </summary>
-	private static Type? Before(NodePoolType type, int nodeCount, bool cloudId, bool apiKey, bool user, bool password)
+	private static Type? Before(ElasticNodePoolKind type, int nodeCount, bool cloudId, bool apiKey, bool user, bool password)
 	{
 		var nodeUris = NodesOf(nodeCount);
-		if (nodeUris.Length == 0 && type != NodePoolType.Cloud)
+		if (nodeUris.Length == 0 && type != ElasticNodePoolKind.Cloud)
 			return typeof(SingleNodePool);
-		if (type == NodePoolType.SingleNode || type == NodePoolType.Unknown && nodeUris.Length == 1)
+		if (type == ElasticNodePoolKind.SingleNode || type == ElasticNodePoolKind.Unknown && nodeUris.Length == 1)
 			return typeof(SingleNodePool);
 
 		switch (type)
 		{
-			case NodePoolType.Unknown:
-			case NodePoolType.Sniffing:
+			case ElasticNodePoolKind.Unknown:
+			case ElasticNodePoolKind.Sniffing:
 				return typeof(SniffingNodePool);
-			case NodePoolType.Static:
+			case ElasticNodePoolKind.Static:
 				return typeof(StaticNodePool);
-			case NodePoolType.Sticky:
+			case ElasticNodePoolKind.Sticky:
 				return typeof(StickyNodePool);
-			case NodePoolType.Cloud:
+			case ElasticNodePoolKind.Cloud:
 				if (!cloudId)
 					return null;
 				if (apiKey || user && password)
@@ -122,14 +122,14 @@ public class ElasticTransportSettingsProperties
 
 	[Test]
 	public void ShipToPicksTheSamePoolAsTheCodeBeforeTheSettingsClass() =>
-		Gen.Select(Gen.Enum<NodePoolType>(), Gen.Int[0, 3], Gen.Bool, Gen.Bool, Gen.Bool, Gen.Bool, (type, nodes, cloudId, apiKey, user, password) => (type, nodes, cloudId, apiKey, user, password))
-			// the one documented change: a cloud id with no node and no pool type now selects the cloud pool
-			.Where(t => !(t.type == NodePoolType.Unknown && t.nodes == 0 && t.cloudId))
+		Gen.Select(Gen.Enum<ElasticNodePoolKind>(), Gen.Int[0, 3], Gen.Bool, Gen.Bool, Gen.Bool, Gen.Bool, (type, nodes, cloudId, apiKey, user, password) => (type, nodes, cloudId, apiKey, user, password))
+			// the documented changes: a cloud id with no pool type selects the cloud pool, whatever nodes are listed
+			.Where(t => !(t.type == ElasticNodePoolKind.Unknown && t.cloudId))
 			.Sample(t =>
 			{
 				var options = new ElasticsearchLoggerOptions
 				{
-					ShipTo = new ShipToOptions
+					ShipTo = new ElasticTransportSettings
 					{
 						NodePoolType = t.type,
 						NodeUris = t.nodes == 0 ? null : NodesOf(t.nodes),

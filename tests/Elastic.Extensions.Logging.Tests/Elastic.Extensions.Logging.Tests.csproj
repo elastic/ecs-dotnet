@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Elastic.Extensions.Logging.Console\Elastic.Extensions.Logging.Console.csproj" />
+    <ProjectReference Include="..\Elastic.CommonSchema.Specs\Elastic.CommonSchema.Specs.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -14,7 +14,7 @@ Log.Logger = new LoggerConfiguration()
 	.Enrich.FromLogContext()
 ```
 
-**NOTE:** Don't forget we also publish an [`Elastic.Apm.SerilogEnricher`](`https://github.com/elastic/ecs-dotnet/blob/main/src/Elastic.Apm.SerilogEnricher/readme.md`) for the Elastic APM Agent!
+**NOTE:** Don't forget we also publish an [`Elastic.Apm.SerilogEnricher`](https://github.com/elastic/ecs-dotnet/blob/main/src/Elastic.Apm.SerilogEnricher/README.md) for the Elastic APM Agent!
 
 Writing to `Elasticsearch`
 
@@ -27,7 +27,7 @@ Writing to `Elasticsearch`
 	{
 		channelOpts.BufferOptions = new BufferOptions 
 		{ 
-			ConcurrentConsumers = 10 
+			ExportMaxConcurrency = 10
 		};
 	};
 })
@@ -123,7 +123,7 @@ When configuring through `appsettings` only the `bootstrapMethod` configuration 
 
 When configuring through `appsettings` only the `bootstrapMethod` configuration is **required**
 
-You can specify either `endpoint` or `cloudId`, `cloudId` will take precedence.
+Specify either `endpoint` or `cloudId`; with both set, `cloudId` takes precedence.
 
 You'll need to specify either `apiKey` or `username` and `password`.
 
