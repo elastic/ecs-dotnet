@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for more information
 
 using System.Threading.Channels;
+using Elastic.CommonSchema.Serilog;
 using Elastic.Ingest.Elasticsearch;
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using AwesomeAssertions;
 using TUnit.Core;
 
@@ -153,5 +155,43 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		//because debugMode was set
 		transportConfig.DisableDirectStreaming.Should().Be(true);
 		transportConfig.Authentication.Should().NotBeNull();
+	}
+
+	[Test]
+	public void AnIndexFormatIsAnIndexChannelAndTheOffsetAndTheAliasAreSet()
+	{
+		var json = CreateJson("Elasticsearch", // language=json
+			"""
+			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexFormat": "app-{0:yyyy.MM.dd}", "indexOffsetHours": 2 }
+			""");
+
+		var channel = GetChannel(json).Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Subject;
+
+		var options = channel.Options.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Subject;
+		options.IsWriteAlias.Should().BeFalse();
+		options.IndexOffset.Should().Be(TimeSpan.FromHours(2));
+	}
+
+	[Test]
+	public void AWriteAliasIsSetByIndexIsWriteAlias()
+	{
+		var json = CreateJson("Elasticsearch", // language=json
+			"""
+			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexFormat": "app-write", "indexIsWriteAlias": true }
+			""");
+
+		GetChannel(json).Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Which.Options
+			.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Which.IsWriteAlias.Should().BeTrue();
+	}
+
+	[Test]
+	public void WithoutAnIndexFormatItIsADataStreamChannel()
+	{
+		var json = CreateJson("Elasticsearch", // language=json
+			"""
+			{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexIsWriteAlias": true, "indexOffsetHours": 1 }
+			""");
+
+		GetChannel(json).Should().BeOfType<EcsDataStreamChannel<LogEventEcsDocument>>();
 	}
 }

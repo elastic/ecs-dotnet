@@ -41,6 +41,8 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
     string GitRepositoryIdentifier { get; set; }
     bool IncludeAllColumns { get; set; }
     string[] IncludeColumns { get; set; }
+    string IndexFormat { get; set; }
+    bool IndexIsWriteAlias { get; set; }
     Uri[] Nodes { get; }
     string OutputDirectory { get; set; }
     string Password { get; set; }

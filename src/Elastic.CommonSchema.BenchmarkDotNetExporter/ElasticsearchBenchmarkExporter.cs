@@ -16,6 +16,7 @@ using BenchmarkDotNet.Reports;
 using Elastic.Channels;
 using Elastic.CommonSchema.BenchmarkDotNetExporter.Domain;
 using Elastic.CommonSchema.Serialization;
+using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Transport;
@@ -76,18 +77,21 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 
 			var benchmarksCount = summary.Reports.Length;
 			Exception observedException = null;
-			var options = new EcsDataStreamChannelOptions<BenchmarkDocument>(
-				Transport,
-				new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace))
-			{
-				BootstrapMethod = Options.BootstrapMethod,
-				BufferOptions = new BufferOptions
+			IngestChannelOptions<BenchmarkDocument> options;
+			if (!string.IsNullOrEmpty(Options.IndexFormat))
+				options = new EcsIndexChannelOptions<BenchmarkDocument>(Transport, Options.IndexFormat, Options.IndexIsWriteAlias)
 				{
-					WaitHandle = waitHandle,
-					OutboundBufferMaxSize = benchmarksCount,
-					OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
-				}
-			};
+					BootstrapMethod = Options.BootstrapMethod,
+					BufferOptions = BufferOptionsFor(waitHandle, benchmarksCount)
+				};
+			else
+				options = new EcsDataStreamChannelOptions<BenchmarkDocument>(
+					Transport,
+					new DataStreamName("benchmarks", "dotnet", Options.DataStreamNamespace))
+				{
+					BootstrapMethod = Options.BootstrapMethod,
+					BufferOptions = BufferOptionsFor(waitHandle, benchmarksCount)
+				};
 			options.ExportExceptionCallback = e => observedException ??= e;
 			options.ExportResponseCallback = (response, _) =>
 			{
@@ -100,7 +104,9 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 					logger.WriteError($"Failed to {errorItem.Action} document status: {errorItem.Status}, error: {errorItem.Error}");
 			};
 			Options.ChannelOptionsCallback?.Invoke(options);
-			var channel = new EcsDataStreamChannel<BenchmarkDocument>(options);
+			IngestChannel<BenchmarkDocument> channel = options is EcsIndexChannelOptions<BenchmarkDocument> indexOptions
+				? new EcsIndexChannel<BenchmarkDocument>(indexOptions)
+				: new EcsDataStreamChannel<BenchmarkDocument>((EcsDataStreamChannelOptions<BenchmarkDocument>)options);
 			if (channel.DiagnosticsListener != null)
 				Options.ChannelDiagnosticsCallback?.Invoke(channel.DiagnosticsListener);
 			// the channel registers the templates, when asked to, before its first export:
@@ -125,6 +131,14 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 				channel.Dispose();
 			}
 		}
+
+		private static BufferOptions BufferOptionsFor(CountdownEvent waitHandle, int benchmarksCount) =>
+			new BufferOptions
+			{
+				WaitHandle = waitHandle,
+				OutboundBufferMaxSize = benchmarksCount,
+				OutboundBufferMaxLifetime = TimeSpan.FromSeconds(5)
+			};
 
 		private void ExportToDirectory(Summary summary, ILogger logger)
 		{

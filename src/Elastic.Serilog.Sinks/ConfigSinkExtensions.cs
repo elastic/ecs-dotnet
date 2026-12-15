@@ -61,7 +61,11 @@ namespace Elastic.Serilog.Sinks
 			bool debugMode = false,
 
 			LoggingLevelSwitch? levelSwitch = null,
-			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
+			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum,
+
+			string? indexFormat = null,
+			int? indexOffsetHours = null,
+			bool indexIsWriteAlias = false
 		)
 		{
 			if (nodes.Count == 0)
@@ -85,6 +89,7 @@ namespace Elastic.Serilog.Sinks
 			);
 
 			SetBufferOptions(sinkOptions, maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
+			SetIndex(sinkOptions, indexFormat, indexOffsetHours, indexIsWriteAlias);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}
@@ -126,7 +131,11 @@ namespace Elastic.Serilog.Sinks
 			bool debugMode = false,
 
 			LoggingLevelSwitch? levelSwitch = null,
-			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
+			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum,
+
+			string? indexFormat = null,
+			int? indexOffsetHours = null,
+			bool indexIsWriteAlias = false
 		)
 		{
 			if (endpoint == null && string.IsNullOrEmpty(cloudId))
@@ -151,8 +160,19 @@ namespace Elastic.Serilog.Sinks
 			);
 
 			SetBufferOptions(sinkOptions, maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
+			SetIndex(sinkOptions, indexFormat, indexOffsetHours, indexIsWriteAlias);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
+		}
+
+		private static void SetIndex(ElasticsearchSinkOptions sinkOptions, string? indexFormat, int? indexOffsetHours, bool indexIsWriteAlias)
+		{
+			if (string.IsNullOrEmpty(indexFormat))
+				return;
+			sinkOptions.IndexFormat = indexFormat;
+			sinkOptions.IndexIsWriteAlias = indexIsWriteAlias;
+			if (indexOffsetHours.HasValue)
+				sinkOptions.IndexOffset = TimeSpan.FromHours(indexOffsetHours.Value);
 		}
 
 		private static void SetBufferOptions(ElasticsearchSinkOptions sinkOptions, int? maxRetries, int? maxConcurrency, int? maxInflight, int? maxExportSize,

@@ -81,6 +81,12 @@ namespace NLog.Targets
 		public Layout? IndexOffsetHours { get; set; }
 
 		/// <summary>
+		/// <see cref="IndexFormat"/> is the write alias of the indices, a name as it is: documents are written to the alias and Elasticsearch rolls the index over.
+		/// The alias and its first index (<c>&lt;alias&gt;-000001</c> with <c>is_write_index</c>) have to exist, the target does not create them.
+		/// </summary>
+		public bool IndexIsWriteAlias { get; set; }
+
+		/// <summary>
 		/// No longer used. Elastic.Ingest.Elasticsearch 1.0 chooses the operation of each document: a document with an
 		/// <see cref="IndexEventId"/> is written with an <c>index</c> operation, one without with <c>create</c>.
 		/// </summary>
@@ -274,7 +280,7 @@ namespace NLog.Targets
 				Common.InternalLogger.Warn("ElasticSearch - IndexOperation is no longer used: a document with an IndexEventId is written with an index operation, one without with create");
 #pragma warning restore CS0618
 
-			var indexChannelOptions = new EcsIndexChannelOptions<NLogEcsDocument>(transport, indexFormat)
+			var indexChannelOptions = new EcsIndexChannelOptions<NLogEcsDocument>(transport, indexFormat, IndexIsWriteAlias)
 			{
 				IndexOffset = indexOffset,
 				Id = _hasIndexEventId ? logEvent => logEvent.Event?.Id : null,

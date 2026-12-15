@@ -28,12 +28,12 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 		/// <summary> The name of a template of ECS documents: the name of the stream or index with the ECS version </summary>
 		public static string Versioned(string name) => $"{name}-{EcsDocument.Version}";
 
-		public static StepPlan Plan(string unversionedName, Func<string?> ilmPolicy, bool dataStream) =>
+		public static StepPlan Plan(string unversionedName, Func<string?> ilmPolicy, bool dataStream, string? rolloverAlias = null) =>
 			StepPlan.Create(
 				BootstrapKeys.Available,
 				new IIngestStep[]
 				{
-					new EcsComponentTemplatesStep(unversionedName, ilmPolicy),
+					new EcsComponentTemplatesStep(unversionedName, ilmPolicy, rolloverAlias),
 					dataStream ? new EcsDataStreamTemplateStep(ilmPolicy) : new EcsIndexTemplateStep(ilmPolicy)
 				}
 			);
@@ -62,15 +62,18 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 
 		public static string IlmSettingsName(string templateName) => $"{templateName}-settings";
 
-		public static string IlmSettingsBody(string? ilmPolicy, bool serverless) =>
+		public static string IlmSettingsBody(string? ilmPolicy, bool serverless, string? rolloverAlias = null) =>
 			// serverless manages the lifecycle itself and refuses the setting
 			serverless || string.IsNullOrEmpty(ilmPolicy)
 				? "{ \"template\": { \"settings\": {} } }"
-				: $"{{ \"template\": {{ \"settings\": {{ \"index.lifecycle.name\": \"{ilmPolicy}\" }} }} }}";
+				// the rollover action of the policy needs to know the alias the indices are written through
+				: string.IsNullOrEmpty(rolloverAlias)
+					? $"{{ \"template\": {{ \"settings\": {{ \"index.lifecycle.name\": \"{ilmPolicy}\" }} }} }}"
+					: $"{{ \"template\": {{ \"settings\": {{ \"index.lifecycle.name\": \"{ilmPolicy}\", \"index.lifecycle.rollover_alias\": \"{rolloverAlias}\" }} }} }}";
 	}
 
 	/// <summary> Registers the component templates of ECS, and the one that points the template at an ILM policy </summary>
-	internal sealed class EcsComponentTemplatesStep(string unversionedName, Func<string?> getIlmPolicy) : BootstrapStep
+	internal sealed class EcsComponentTemplatesStep(string unversionedName, Func<string?> getIlmPolicy, string? rolloverAlias = null) : BootstrapStep
 	{
 		public override string Name => "EcsComponentTemplates";
 
@@ -84,7 +87,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema.Steps
 			var inputs = context.Get(BootstrapKeys.Inputs);
 			var serverless = context.Get(BootstrapKeys.IsServerless);
 			var settingsName = EcsBootstrap.IlmSettingsName(inputs.TemplateName);
-			var settingsBody = EcsBootstrap.IlmSettingsBody(ilmPolicy, serverless);
+			var settingsBody = EcsBootstrap.IlmSettingsBody(ilmPolicy, serverless, rolloverAlias);
 
 			var parts = new List<string>();
 			foreach (var kv in IndexComponents.Components)
