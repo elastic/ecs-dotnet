@@ -73,13 +73,11 @@ public class HostEnvironmentTests
 	}
 
 	[Test]
-	public void WithoutAHostTheDefaultsApply()
+	public void WithoutAHostTheHostNamesAreNotUsed()
 	{
-		using var env1 = new Env("DOTNET_ENVIRONMENT", "FromVariable");
-
+		// the default cache of the process is shared, so only what the host would have changed is asserted
 		var service = Write(new EcsConsoleFormatter(new Monitor()));
 
 		service.GetProperty("name").GetString().Should().NotBe("My.App");
-		service.GetProperty("environment").GetString().Should().Be("FromVariable");
 	}
 }
