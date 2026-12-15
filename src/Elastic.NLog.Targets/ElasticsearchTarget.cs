@@ -3,23 +3,16 @@
 // See the LICENSE file in the project root for more information
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json.Serialization.Metadata;
 using Elastic.Channels;
-using Elastic.Channels.Buffers;
 using Elastic.Channels.Diagnostics;
 using Elastic.CommonSchema.NLog;
 using Elastic.CommonSchema.Serialization;
 using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
-using Elastic.Ingest.Elasticsearch.Indices;
-using Elastic.Ingest.Elasticsearch.Serialization;
 using Elastic.Transport;
-using Elastic.Transport.Products.Elasticsearch;
 using NLog.Layouts;
-using static Elastic.CommonSchema.NLog.EcsLayout;
 
 namespace NLog.Targets
 {
@@ -341,66 +334,6 @@ namespace NLog.Targets
 				ProxyUsername = Render(ProxyUsername),
 				ProxyPassword = Render(ProxyPassword),
 				CertificateFingerprint = Render(CertificateFingerprint)
-			};
-		}
-	}
-
-	internal class InternalLoggerCallbackListener<TNLogEcsDocument> : IChannelCallbacks<TNLogEcsDocument, BulkResponse> where TNLogEcsDocument : NLogEcsDocument, new()
-	{
-		public Action<Exception>? ExportExceptionCallback { get; }
-		public Action<BulkResponse, IWriteTrackingBuffer>? ExportResponseCallback { get; }
-		public Action? PublishToInboundChannelFailureCallback { get; }
-		public Action? PublishToOutboundChannelFailureCallback { get; }
-
-		// ReSharper disable UnassignedGetOnlyAutoProperty
-		public Action<int, int>? ExportItemsAttemptCallback { get; }
-		public Action<IReadOnlyCollection<TNLogEcsDocument>>? ExportMaxRetriesCallback { get; }
-		public Action<IReadOnlyCollection<TNLogEcsDocument>>? ExportRetryCallback { get; }
-		public Action? PublishToInboundChannelCallback { get; }
-		public Action? PublishToOutboundChannelCallback { get; }
-		public Action? OutboundChannelStartedCallback { get; }
-		public Action? OutboundChannelExitedCallback { get; }
-		public Action? InboundChannelStartedCallback { get; }
-		public Action? ExportBufferCallback { get; }
-		public Action<int>? ExportRetryableCountCallback { get; }
-		public Action<TNLogEcsDocument, long>? ItemExceedsBytesBudgetCallback { get; }
-		public Action<long>? ItemsAbandonedCallback { get; }
-		// ReSharper enable UnassignedGetOnlyAutoProperty
-
-		public InternalLoggerCallbackListener()
-		{
-			ItemExceedsBytesBudgetCallback = (_, bytes) =>
-				Common.InternalLogger.Error("ElasticSearch - An event of {0} bytes is larger than the size budget of a bulk request and is dropped", bytes);
-			ItemsAbandonedCallback = count =>
-				Common.InternalLogger.Error("ElasticSearch - {0} events were abandoned: the target was closed before they were exported", count);
-			ExportExceptionCallback = ex =>
-			{
-				Common.InternalLogger.Error(ex, "ElasticSearch - Export Exception");
-			};
-			PublishToInboundChannelFailureCallback = () =>
-			{
-				Common.InternalLogger.Error("ElasticSearch - Inbound Channel Failure (Buffer full)");
-			};
-			PublishToOutboundChannelFailureCallback = () =>
-			{
-				Common.InternalLogger.Error("ElasticSearch - Outbound Channel Failure (Flush failed)");
-			};
-			ExportResponseCallback = (response, _) =>
-			{
-				if (response is null)
-					return;
-
-				if (response.TryGetElasticsearchServerError(out var error))
-					Common.InternalLogger.Error("ElasticSearch - Export Response Server Error - {0}", error);
-
-				if (response.Items?.Count > 0)
-				{
-					foreach (var itemResult in response.Items)
-					{
-						if (itemResult?.Status >= 300)
-							Common.InternalLogger.Error("ElasticSearch - Export Item failed to {0} document status {1} - {2}", itemResult.Action, itemResult.Status, itemResult.Error);
-					}
-				}
 			};
 		}
 	}
