@@ -65,6 +65,26 @@ public class ElasticTransportSettingsTests
 		new ElasticTransportSettings { CloudId = CloudId, ApiKey = "key" }.CreateNodePool().Should().BeOfType<CloudNodePool>();
 
 	[Test]
+	public void ACloudIdWinsOverNodes() =>
+		new ElasticTransportSettings { Nodes = Nodes(2), CloudId = CloudId, ApiKey = "key" }.CreateNodePool().Should().BeOfType<CloudNodePool>();
+
+	[Test]
+	public void AnExplicitKindWinsOverACloudId() =>
+		new ElasticTransportSettings { Nodes = Nodes(2), NodePool = ElasticNodePoolKind.Static, CloudId = CloudId, ApiKey = "key" }.CreateNodePool()
+			.Should().BeOfType<StaticNodePool>();
+
+	[Test]
+	public void OneNodeThatSniffsIsASniffingPool() =>
+		new ElasticTransportSettings { Nodes = Nodes(1), Sniffing = true }.CreateNodePool().Should().BeOfType<SniffingNodePool>();
+
+	[Test]
+	public void TheApiKeyWinsOverBasicAuthentication()
+	{
+		using var config = new ElasticTransportSettings { ApiKey = "key", Username = "u", Password = "p" }.CreateConfiguration();
+		((ITransportConfiguration)config).Authentication.Should().BeOfType<ApiKey>();
+	}
+
+	[Test]
 	public void ACloudIdWithoutCredentialsIsRejected() =>
 		new ElasticTransportSettings { CloudId = CloudId }.Invoking(s => s.CreateNodePool())
 			.Should().Throw<InvalidOperationException>().WithMessage("*requires either 'ApiKey' or 'Username' and 'Password'*");

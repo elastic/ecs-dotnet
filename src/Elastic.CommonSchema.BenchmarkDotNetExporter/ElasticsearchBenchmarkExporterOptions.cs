@@ -118,41 +118,16 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter
 			return uris.ToArray();
 		}
 
-		private NodePool CreateNodePool()
-		{
-			if (!string.IsNullOrWhiteSpace(CloudId))
+		internal TransportConfigurationDescriptor CreateTransportConfiguration() =>
+			new ElasticTransportSettings
 			{
-				if (!string.IsNullOrWhiteSpace(ApiKey))
-					return new CloudNodePool(CloudId, new ApiKey(ApiKey));
-				if (!string.IsNullOrWhiteSpace(Username) && !string.IsNullOrWhiteSpace(Password))
-					return new CloudNodePool(CloudId, new BasicAuthentication(Username, Password));
-
-				throw new Exception("A cloud id was provided but neither apikey nor username/pass combination was set");
-			}
-
-			var uris = Nodes;
-			if ((uris?.Length ?? 0) == 0)
-				return new SingleNodePool(new Uri("http://localhost:9200"));
-
-			if (uris.Length == 1)
-			{
-				return UseSniffingNodePool
-					? new SniffingNodePool(uris)
-					: new SingleNodePool(uris[0]);
-			}
-
-			return UseSniffingNodePool
-				? new SniffingNodePool(uris)
-				: new StaticNodePool(uris);
-		}
-
-
-		internal TransportConfigurationDescriptor CreateTransportConfiguration()
-		{
-			var settings = new TransportConfigurationDescriptor(CreateNodePool(), productRegistration: ElasticsearchProductRegistration.Default);
-			if (EnableDebugMode)
-				settings.EnableDebugMode();
-			return settings;
-		}
+				Nodes = Nodes,
+				CloudId = CloudId,
+				ApiKey = ApiKey,
+				Username = Username,
+				Password = Password,
+				Sniffing = UseSniffingNodePool,
+				EnableDebugMode = EnableDebugMode
+			}.CreateConfiguration();
 	}
 }
