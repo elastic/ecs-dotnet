@@ -71,6 +71,17 @@ namespace Elastic.CommonSchema.NLog.Tests
 		});
 
 		[Test]
+		public void TheLayoutDoesNotSetTheAgentByDefault() => TestLogger((logger, getLogEvents) =>
+		{
+			logger.Info("Info");
+
+			var (_, info) = ToEcsEvents(getLogEvents()).Single();
+
+			// whatever collects the events adds its own agent; this library is not the agent
+			info.Agent.Should().BeNull();
+		});
+
+		[Test]
 		public void SeesMessageWithSafeProp() => TestLogger((logger, getLogEvents) =>
 		{
 			logger.Info("Info {@SafeValue}", new NiceObject { ValueX = "X", SomeY = 2.2 });

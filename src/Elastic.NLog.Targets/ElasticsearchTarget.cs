@@ -23,8 +23,17 @@ namespace NLog.Targets
 	public class ElasticsearchTarget : TargetWithLayout
 	{
 		/// <inheritdoc />
-		public override Layout Layout { get => _layout; set => _layout = value as EcsLayout ?? _layout; }
-		private EcsLayout _layout = new EcsLayout();
+		public override Layout Layout
+		{
+			get => _layout;
+			set
+			{
+				_layout = value as EcsLayout ?? _layout;
+				// the target ships the events itself, which makes it the agent
+				_layout.IncludeDefaultAgent = true;
+			}
+		}
+		private EcsLayout _layout = new EcsLayout { IncludeDefaultAgent = true };
 		private IngestChannel<NLogEcsDocument>? _channel;
 		// the configuration of the transport this target created, disposed when the target closes
 		private IDisposable? _ownedConfiguration;
