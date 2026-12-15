@@ -71,8 +71,8 @@ public static class LogEventBuilderExtensions
 		value switch
 		{
 			sbyte or short or ushort or int or uint or long or ulong or decimal => true,
-			double d => double.IsFinite(d),
-			float f => float.IsFinite(f),
+			double d => !double.IsNaN(d) && !double.IsInfinity(d),
+			float f => !float.IsNaN(f) && !float.IsInfinity(f),
 			_ => false
 		};
 
