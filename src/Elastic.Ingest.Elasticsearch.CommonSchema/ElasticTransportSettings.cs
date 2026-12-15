@@ -13,9 +13,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 	public enum ElasticNodePoolKind
 	{
 		/// <summary>
-		/// Not configured: a single node when one is given, a <see cref="SniffingNodePool"/> for several (a <see cref="StaticNodePool"/> when
-		/// <see cref="ElasticTransportSettings.Sniffing"/> is <c>false</c>), a <see cref="CloudNodePool"/> when only a cloud id is given and
-		/// <c>http://localhost:9200</c> when nothing is
+		/// Not configured: a <see cref="CloudNodePool"/> when a cloud id is given (it wins over nodes), otherwise a single node when one is
+		/// given (a <see cref="SniffingNodePool"/> when <see cref="ElasticTransportSettings.Sniffing"/> is <c>true</c>), a
+		/// <see cref="SniffingNodePool"/> for several (a <see cref="StaticNodePool"/> when <see cref="ElasticTransportSettings.Sniffing"/> is
+		/// <c>false</c>) and <c>http://localhost:9200</c> when nothing is
 		/// </summary>
 		Auto = 0,
 		/// <inheritdoc cref="SingleNodePool"/>
@@ -70,10 +71,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePool"/> is not set </summary>
 		public bool? Sniffing { get; set; }
 
-		/// <summary> The Elastic Cloud id. Needs <see cref="ApiKey"/> or <see cref="Username"/> and <see cref="Password"/> </summary>
+		/// <summary> The Elastic Cloud id, which wins over <see cref="Uri"/> and <see cref="Nodes"/>. Needs <see cref="ApiKey"/> or <see cref="Username"/> and <see cref="Password"/> </summary>
 		public string? CloudId { get; set; }
 
-		/// <summary> An API key </summary>
+		/// <summary> An API key. It wins over <see cref="Username"/> and <see cref="Password"/> when both are set </summary>
 		public string? ApiKey { get; set; }
 
 		/// <summary> The user name for basic authentication </summary>
@@ -156,12 +157,13 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Auto && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
 				throw new InvalidOperationException($"'{nameof(Sniffing)}' cannot be combined with the node pool kind '{kind}'");
 
-			if (kind == ElasticNodePoolKind.Auto && nodes.Length == 0 && !string.IsNullOrEmpty(CloudId))
+			// a cloud id is the more specific setting: it wins over nodes that a base configuration may list
+			if (kind == ElasticNodePoolKind.Auto && !string.IsNullOrEmpty(CloudId))
 				kind = ElasticNodePoolKind.Cloud;
 
 			if (nodes.Length == 0 && kind != ElasticNodePoolKind.Cloud)
 				return new SingleNodePool(new Uri("http://localhost:9200"));
-			if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes.Length == 1)
+			if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes.Length == 1 && Sniffing != true)
 				return new SingleNodePool(nodes[0]);
 
 			switch (kind)
@@ -203,10 +205,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 			// a cloud pool carries its own credentials
 			if (pool is not CloudNodePool)
 			{
-				if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
-					config.Authentication(new BasicAuthentication(Username!, Password!));
-				else if (!string.IsNullOrEmpty(ApiKey))
+				if (!string.IsNullOrEmpty(ApiKey))
 					config.Authentication(new ApiKey(ApiKey!));
+				else if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
+					config.Authentication(new BasicAuthentication(Username!, Password!));
 			}
 
 			if (OnNodeStateChanged != null)

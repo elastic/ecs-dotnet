@@ -48,10 +48,10 @@ public class ElasticTransportSettingsProperties
 		if (i.Sniffing.HasValue && i.Kind is not (ElasticNodePoolKind.Auto or ElasticNodePoolKind.Sniffing or ElasticNodePoolKind.Static))
 			return null;
 
-		var kind = i.Kind == ElasticNodePoolKind.Auto && nodes == 0 && i.HasCloudId ? ElasticNodePoolKind.Cloud : i.Kind;
+		var kind = i.Kind == ElasticNodePoolKind.Auto && i.HasCloudId ? ElasticNodePoolKind.Cloud : i.Kind;
 		if (nodes == 0 && kind != ElasticNodePoolKind.Cloud)
 			return typeof(SingleNodePool);
-		if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes == 1)
+		if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes == 1 && i.Sniffing != true)
 			return typeof(SingleNodePool);
 
 		return kind switch
@@ -123,8 +123,8 @@ public class ElasticTransportSettingsProperties
 	[Test]
 	public void ShipToPicksTheSamePoolAsTheCodeBeforeTheSettingsClass() =>
 		Gen.Select(Gen.Enum<NodePoolType>(), Gen.Int[0, 3], Gen.Bool, Gen.Bool, Gen.Bool, Gen.Bool, (type, nodes, cloudId, apiKey, user, password) => (type, nodes, cloudId, apiKey, user, password))
-			// the one documented change: a cloud id with no node and no pool type now selects the cloud pool
-			.Where(t => !(t.type == NodePoolType.Unknown && t.nodes == 0 && t.cloudId))
+			// the documented changes: a cloud id with no pool type selects the cloud pool, whatever nodes are listed
+			.Where(t => !(t.type == NodePoolType.Unknown && t.cloudId))
 			.Sample(t =>
 			{
 				var options = new ElasticsearchLoggerOptions

@@ -22,34 +22,24 @@ namespace Elastic.Serilog.Sinks
 		public static TransportConfiguration Default() =>
 			new TransportConfiguration(new Uri("http://localhost:9200"), DefaultProduct) { OnNodeStateChanged = Log };
 
-		public static TransportConfigurationDescriptor Static(IEnumerable<string> nodes) => Static(nodes.Select(n => new Uri(n)));
-
-		public static TransportConfigurationDescriptor Static(IEnumerable<Uri> nodes)
+		/// <summary> The one way the sink builds a transport configuration: through <see cref="ElasticTransportSettings"/>, which owns the precedence rules </summary>
+		public static TransportConfigurationDescriptor Create(ElasticTransportSettings settings)
 		{
-			var pool = new StaticNodePool(nodes.Select(e => new Node(e)));
-			return new TransportConfigurationDescriptor(pool, productRegistration: DefaultProduct).OnNodeStateChanged(Log);
+			settings.OnNodeStateChanged = Log;
+			return settings.CreateConfiguration();
 		}
 
-		public static TransportConfigurationDescriptor Sniffing(IEnumerable<string> nodes) => Sniffing(nodes.Select(n => new Uri(n)));
-
-		public static TransportConfigurationDescriptor Sniffing(IEnumerable<Uri> nodes)
+		public static TransportConfigurationDescriptor Nodes(ICollection<Uri> nodes, bool sniffing)
 		{
-			var pool = new SniffingNodePool(nodes.Select(e => new Node(e)));
-			return new TransportConfigurationDescriptor(pool, productRegistration: DefaultProduct).OnNodeStateChanged(Log);
+			if (nodes.Count == 0)
+				throw new ArgumentException("At least one node is required", nameof(nodes));
+			return Create(new ElasticTransportSettings { Nodes = nodes.ToArray(), Sniffing = sniffing });
 		}
 
-		public static TransportConfigurationDescriptor Cloud(string cloudId, string apiKey)
-		{
-			var header = new ApiKey(apiKey);
-			var pool = new CloudNodePool(cloudId, header);
-			return new TransportConfigurationDescriptor(pool, productRegistration: DefaultProduct).OnNodeStateChanged(Log);
-		}
+		public static TransportConfigurationDescriptor Cloud(string cloudId, string apiKey) =>
+			Create(new ElasticTransportSettings { CloudId = cloudId, ApiKey = apiKey });
 
-		public static TransportConfigurationDescriptor Cloud(string cloudId, string username, string password)
-		{
-			var header = new BasicAuthentication(username, password);
-			var pool = new CloudNodePool(cloudId, header);
-			return new TransportConfigurationDescriptor(pool, productRegistration: DefaultProduct).OnNodeStateChanged(Log);
-		}
+		public static TransportConfigurationDescriptor Cloud(string cloudId, string username, string password) =>
+			Create(new ElasticTransportSettings { CloudId = cloudId, Username = username, Password = password });
 	}
 }
