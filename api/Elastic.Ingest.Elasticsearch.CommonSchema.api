@@ -30,8 +30,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options)
 
   enum ElasticNodePoolKind
-    Auto = 0
-    Single = 1
+    Unknown = 0
+    SingleNode = 1
     Sniffing = 2
     Static = 3
     Sticky = 4

@@ -18,9 +18,9 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <see cref="SniffingNodePool"/> for several (a <see cref="StaticNodePool"/> when <see cref="ElasticTransportSettings.Sniffing"/> is
 		/// <c>false</c>) and <c>http://localhost:9200</c> when nothing is
 		/// </summary>
-		Auto = 0,
+		Unknown = 0,
 		/// <inheritdoc cref="SingleNodePool"/>
-		Single,
+		SingleNode,
 		/// <inheritdoc cref="SniffingNodePool"/>
 		Sniffing,
 		/// <inheritdoc cref="StaticNodePool"/>
@@ -65,7 +65,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> The nodes of the cluster. Cannot be combined with <see cref="Uri"/> </summary>
 		public Uri[]? Nodes { get; set; }
 
-		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Auto"/> for the default </summary>
+		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Unknown"/> for the default </summary>
 		public ElasticNodePoolKind NodePool { get; set; }
 
 		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePool"/> is not set </summary>
@@ -154,21 +154,21 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 
 			var nodes = Uri != null ? [Uri] : Nodes ?? [];
 			var kind = NodePool;
-			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Auto && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
+			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Unknown && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
 				throw new InvalidOperationException($"'{nameof(Sniffing)}' cannot be combined with the node pool kind '{kind}'");
 
 			// a cloud id is the more specific setting: it wins over nodes that a base configuration may list
-			if (kind == ElasticNodePoolKind.Auto && !string.IsNullOrEmpty(CloudId))
+			if (kind == ElasticNodePoolKind.Unknown && !string.IsNullOrEmpty(CloudId))
 				kind = ElasticNodePoolKind.Cloud;
 
 			if (nodes.Length == 0 && kind != ElasticNodePoolKind.Cloud)
 				return new SingleNodePool(new Uri("http://localhost:9200"));
-			if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes.Length == 1 && Sniffing != true)
+			if (kind == ElasticNodePoolKind.SingleNode || kind == ElasticNodePoolKind.Unknown && nodes.Length == 1 && Sniffing != true)
 				return new SingleNodePool(nodes[0]);
 
 			switch (kind)
 			{
-				case ElasticNodePoolKind.Auto:
+				case ElasticNodePoolKind.Unknown:
 					return Sniffing == false ? new StaticNodePool(nodes) : new SniffingNodePool(nodes);
 				case ElasticNodePoolKind.Sniffing:
 					if (Sniffing == false)

@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using System;
 using System.Linq;
 using System.Threading;
@@ -32,7 +33,7 @@ namespace NLog.Targets.Elastic.IntegrationTests
 				cfg.DataStreamSet = "dotnet";
 				var nodesUris = string.Join(",", Client.ElasticsearchClientSettings.NodePool.Nodes.Select(n => n.Uri.ToString()).ToArray());
 				cfg.NodeUris = nodesUris;
-				cfg.NodePoolType = ElasticPoolType.Static;
+				cfg.NodePoolType = ElasticNodePoolKind.Static;
 			});
 
 		// ReSharper disable once UnusedMember.Local
