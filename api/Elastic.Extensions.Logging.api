@@ -8,6 +8,7 @@ using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
 using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
 using Elastic.Transport: ITransport
+using Microsoft.Extensions.Configuration: IConfiguration
 using Microsoft.Extensions.Logging: IExternalScopeProvider, ILoggingBuilder, ProviderAliasAttribute
 using struct Microsoft.Extensions.Logging: EventId, LogLevel
 using interface Microsoft.Extensions.Logging: ILogger, ILoggerProvider, ISupportExternalScope
@@ -56,6 +57,9 @@ namespace Elastic.Extensions.Logging.Options
     string DataSet { get; set; }
     string Namespace { get; set; }
     string Type { get; set; }
+
+  static class ElasticTransportSettingsReader
+    static ElasticTransportSettings Read(IConfiguration section)
 
   class ElasticsearchLoggerOptions : ILogEventCreationOptions<LogEvent>, ILogEventCreationOptions, IEcsDocumentCreationOptions
     ElasticsearchLoggerOptions()

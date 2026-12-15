@@ -53,6 +53,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     string? CloudId { get; set; }
     int? ConnectionLimit { get; set; }
     TimeSpan? DeadTimeout { get; set; }
+    bool? DisableAuditTrail { get; set; }
     bool? DisableLogging { get; set; }
     bool? DisableMetaHeader { get; set; }
     bool? DisablePing { get; set; }
@@ -77,6 +78,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     bool? SniffOnConnectionFault { get; set; }
     bool? SniffOnStartup { get; set; }
     bool? Sniffing { get; set; }
+    bool? ThrowExceptions { get; set; }
     Uri? Uri { get; set; }
     string? Username { get; set; }
     ElasticTransportSettings Clone()

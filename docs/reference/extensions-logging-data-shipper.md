@@ -132,6 +132,8 @@ The ShipTo settings can have the following properties, depending on the type of 
 
 The keys are the ones of `Elastic.Transport.Extensions.DependencyInjection`, so the same section reads the same in both. Contradicting keys (`Nodes` together with `Uri` or `NodeUris`, `Sniffing` against an explicit `NodePoolType`, a cloud id without credentials) fail with a message that names them.
 
+The `ShipTo` section binds leniently, as it always did: a key that is not known is ignored. To read the same section strictly, where a misspelled key or a contradicting pair is an error and nothing uses reflection (trimmed and native AOT applications), call `ElasticTransportSettingsReader.Read(section)` and pass the result as `ShipTo`. It accepts the keys of `Elastic.Transport.Extensions.DependencyInjection` with the same rules and errors, plus `NodePoolType`, `NodeUris`, `ProxyUsername`, `ProxyPassword` and `EnableDebugMode`.
+
 If you want to configure from a different section, it can be configured manually:
 
 ```csharp
