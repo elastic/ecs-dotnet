@@ -123,7 +123,7 @@ When configuring through `appsettings` only the `bootstrapMethod` configuration 
 
 When configuring through `appsettings` only the `bootstrapMethod` configuration is **required**
 
-You can specify either `endpoint` or `cloudId`, `cloudId` will take precedence.
+Specify either `endpoint` or `cloudId`: setting both is an error.
 
 You'll need to specify either `apiKey` or `username` and `password`.
 

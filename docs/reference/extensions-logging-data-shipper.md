@@ -55,7 +55,9 @@ For deployment you will usually want to override the configuration with your act
 {
   "Logging": {
     "Elasticsearch": {
-      "NodeUris": [ "https://elastic-staging.example.com:9200" ],
+      "ShipTo": {
+        "NodeUris": [ "https://elastic-staging.example.com:9200" ]
+      },
       "Tags": [ "Staging" ]
     }
   }
@@ -112,7 +114,7 @@ The ShipTo settings can have the following properties, depending on the type of 
 | --- | --- | --- |
 | ApiKey | string | API Key, where connection pool type is Cloud, and authenticating via API Key. |
 | CloudId | string | Cloud ID, where connection pool type is Cloud. |
-| NodePoolType | enum | Default is `Singlenode`, or `Sniffing` for multiple nodes, or `Cloud` if `CloudId` is provided. Other supported values are `Static` or `Sticky`. |
+| NodePoolType | enum | Default is `SingleNode`, or `Sniffing` for multiple nodes, or `Cloud` if `CloudId` is provided. Other supported values are `Static` or `Sticky`. |
 | NodeUris | array | URI(s) of the Elasticsearch nodes to connect to. Default is a single node `[ "http://localhost:9200" ]` |
 | Password | string | Password, where connection pool type is Cloud, and authenticating via username/password. |
 | Username | string | Username, where connection pool type is Cloud, and authenticating via username/password. |
@@ -145,7 +147,7 @@ Configuration can, of course, also be done in code, e.g. to add the environment 
 
 ## Elastic Cloud configuration [_elastic_cloud_configuration]
 
-If `CloudId` is provided, the `ConnectionPoolType` defaults to `Cloud`:
+If `CloudId` is provided, the `NodePoolType` defaults to `Cloud`:
 
 ```json
 {

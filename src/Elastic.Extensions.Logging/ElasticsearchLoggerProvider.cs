@@ -127,8 +127,6 @@ namespace Elastic.Extensions.Logging
 		/// </summary>
 		private static ITransport CreateTransport(ElasticsearchLoggerOptions loggerOptions, out IDisposable? owned)
 		{
-			// TODO: Check if Uri has changed before recreating
-			// TODO: Injectable factory? Or some way of testing.
 			owned = null;
 			if (loggerOptions.Transport != null)
 				return loggerOptions.Transport;
