@@ -84,7 +84,7 @@ public class TransportConfigurationReaderEquivalenceProperties
 			using var descriptor = build();
 			return TransportSnapshot.Of(descriptor, detailed: true);
 		}
-		catch (InvalidOperationException)
+		catch (Exception e) when (e is InvalidOperationException or ArgumentException)
 		{
 			return null;
 		}
@@ -104,6 +104,62 @@ public class TransportConfigurationReaderEquivalenceProperties
 					$"section {string.Join(", ", section.Select(kv => $"{kv.Key}={kv.Value}"))}{System.Environment.NewLine}DI package: {theirs}{System.Environment.NewLine}ours:       {ours}");
 			return true;
 		}, iter: Iterations);
+
+	/// <summary> Configuration providers such as environment variables give an empty string for a key that is set to nothing: both readers must treat it the same </summary>
+	[Test]
+	public void AnEmptyValueOfAnotherKeyIsReadAsTheDiPackageReadsIt()
+	{
+		string[] keys = [.. Others.Select(o => o.Key).Where(k => k != "RequestTimout")];
+		var bases = new[]
+		{
+			new Dictionary<string, string?> { ["Uri"] = "http://node:9200" },
+			new Dictionary<string, string?> { ["Nodes:0"] = "http://node:9200", ["ApiKey"] = "key" },
+			new Dictionary<string, string?> { ["CloudId"] = CloudId, ["Username"] = "u", ["Password"] = "p" }
+		};
+		var differences = new List<string>();
+		foreach (var baseline in bases)
+			foreach (var key in keys)
+			{
+				var section = new Dictionary<string, string?>(baseline, StringComparer.OrdinalIgnoreCase) { [key] = "" };
+				var theirs = Describe(() => Configuration(section).ToTransportConfiguration());
+				var ours = Describe(() => ElasticTransportSettingsReader.Read(Configuration(section)).CreateConfiguration());
+				var same = theirs is null || ours is null ? theirs is null && ours is null : TransportSnapshot.SameOnTheWire(theirs, ours);
+				if (!same)
+					differences.Add($"{string.Join(", ", section.Select(kv => $"{kv.Key}='{kv.Value}'"))}: DI package {theirs?.ToString() ?? "rejects"}; ours {ours?.ToString() ?? "rejects"}");
+			}
+
+		string.Join("\n", differences).Should().BeEmpty();
+	}
+
+	/// <summary>
+	/// The deliberate difference: the DI package sends an empty <c>ApiKey</c> and rejects an empty <c>CloudId</c> with only a part of the credentials,
+	/// here an empty <c>ApiKey</c>, <c>Username</c>, <c>Password</c>, <c>CloudId</c> or <c>Uri</c> is the same as the key being absent.
+	/// </summary>
+	[Test]
+	public void AnEmptyCredentialOrLocationIsTheSameAsAbsent()
+	{
+		var bases = new[]
+		{
+			new Dictionary<string, string?> { ["Uri"] = "http://node:9200", ["ApiKey"] = "key", ["CloudId"] = CloudId },
+			new Dictionary<string, string?> { ["Nodes:0"] = "http://node:9200", ["Username"] = "u", ["Password"] = "p" },
+			new Dictionary<string, string?> { ["CloudId"] = CloudId, ["ApiKey"] = "key", ["Uri"] = "http://node:9200", ["Username"] = "u", ["Password"] = "p" }
+		};
+		var differences = new List<string>();
+		foreach (var baseline in bases)
+			foreach (var key in new[] { "Uri", "CloudId", "ApiKey", "Username", "Password" })
+			{
+				var empty = new Dictionary<string, string?>(baseline, StringComparer.OrdinalIgnoreCase) { [key] = "" };
+				var absent = new Dictionary<string, string?>(baseline, StringComparer.OrdinalIgnoreCase);
+				absent.Remove(key);
+				var withEmpty = Describe(() => ElasticTransportSettingsReader.Read(Configuration(empty)).CreateConfiguration());
+				var without = Describe(() => ElasticTransportSettingsReader.Read(Configuration(absent)).CreateConfiguration());
+				var same = withEmpty is null || without is null ? withEmpty is null && without is null : TransportSnapshot.SameOnTheWire(withEmpty, without);
+				if (!same)
+					differences.Add($"{key}='' with {string.Join(", ", absent.Select(kv => kv.Key))}: {withEmpty?.ToString() ?? "rejects"} but absent: {without?.ToString() ?? "rejects"}");
+			}
+
+		string.Join("\n", differences).Should().BeEmpty();
+	}
 
 	[Test]
 	public void TheGeneratorReachesAcceptedAndRejectedSections()
