@@ -13,7 +13,7 @@ using Serilog.Core: LoggingLevelSwitch
 using interface Serilog.Core: ILogEventSink, ISetLoggingFailureListener
 using Serilog.Events: LogEvent
 using struct Serilog.Events: LogEventLevel
-using System: Action<>, Uri
+using System: Action<>, Func<,>, Uri
 using struct System: TimeSpan
 using interface System: IDisposable
 using System.Collections.Generic: ICollection<>
@@ -49,6 +49,7 @@ namespace Elastic.Serilog.Sinks
     Action<IChannelDiagnosticsListener>? ChannelDiagnosticsCallback { get; set; }
     Action<IngestChannelOptions<TEcsDocument>>? ConfigureChannel { get; set; }
     DataStreamName DataStream { get; set; }
+    Func<LogEvent, DataStreamName?>? DataStreamDecider { get; set; }
     string? IlmPolicy { get; set; }
     string? IndexFormat { get; set; }
     bool IndexIsWriteAlias { get; set; }
