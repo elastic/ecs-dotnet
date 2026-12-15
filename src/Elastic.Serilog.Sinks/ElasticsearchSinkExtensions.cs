@@ -58,7 +58,7 @@ namespace Elastic.Serilog.Sinks
 			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
 		)
 		{
-			var transportConfig = useSniffing ? TransportHelper.Sniffing(nodes) : TransportHelper.Static(nodes);
+			var transportConfig = TransportHelper.Nodes(nodes, useSniffing);
 			configureTransport?.Invoke(transportConfig);
 
 			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
@@ -83,9 +83,9 @@ namespace Elastic.Serilog.Sinks
 			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
 		) where TEcsDocument : LogEventEcsDocument, new()
 		{
-			var transportConfig = useSniffing ? TransportHelper.Sniffing(nodes) : TransportHelper.Static(nodes);
+			var transportConfig = TransportHelper.Nodes(nodes, useSniffing);
 			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions<TEcsDocument>(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions<TEcsDocument>(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink<TEcsDocument>(sinkOptions), restrictedToMinimumLevel, levelSwitch);
@@ -134,7 +134,7 @@ namespace Elastic.Serilog.Sinks
 		{
 			var transportConfig = TransportHelper.Cloud(cloudId, apiKey);
 			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions<TEcsDocument>(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions<TEcsDocument>(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink<TEcsDocument>(sinkOptions), restrictedToMinimumLevel, levelSwitch);
@@ -185,7 +185,7 @@ namespace Elastic.Serilog.Sinks
 		{
 			var transportConfig = TransportHelper.Cloud(cloudId, username, password);
 			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions<TEcsDocument>(new DistributedTransport(transportConfig));
+			var sinkOptions = new ElasticsearchSinkOptions<TEcsDocument>(new DistributedTransport(transportConfig), transportConfig);
 			configureOptions?.Invoke(sinkOptions);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink<TEcsDocument>(sinkOptions), restrictedToMinimumLevel, levelSwitch);

@@ -4,6 +4,7 @@
     <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net10.0;net11.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <IsPackable>True</IsPackable>
+    <Description>Serilog sink that writes log events as Elastic Common Schema (ECS) documents directly to Elasticsearch data streams or indices</Description>
   </PropertyGroup>
 
   <ItemGroup>

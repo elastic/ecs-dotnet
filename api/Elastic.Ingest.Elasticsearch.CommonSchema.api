@@ -1,15 +1,23 @@
 assembly Elastic.Ingest.Elasticsearch.CommonSchema
+using Elastic.Channels: BufferOptions
 using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
 using Elastic.CommonSchema: EcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
 using Elastic.Transport: IRequestInvoker, ITransport, NodePool, NodeStateChange, TransportConfigurationDescriptor
-using System: Action<>, Func<,>, Uri
+using System: Action<>, Exception, Func<,>, IDisposable, Uri
 using struct System: DateTimeOffset, TimeSpan
 using System.Collections.Generic: ICollection<>
+using struct System.Threading.Channels: BoundedChannelFullMode
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
+  static class BufferOptionsExtensions
+    static void Apply(this BufferOptions options, int? exportMaxRetries = default, int? exportMaxConcurrency = default, int? inboundBufferMaxSize = default, int? outboundBufferMaxSize = default, TimeSpan? outboundBufferMaxLifetime = default, BoundedChannelFullMode? fullMode = default)
+
+  static class ChannelShutdown
+    static void DrainAndDispose<TDocument>(IngestChannel<TDocument> channel, IDisposable? ownedConfiguration, Action<Exception> reportDrainFailure) where TDocument : class
+
   class EcsDataStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
     EcsDataStreamChannelOptions(ITransport transport, DataStreamName dataStream)
     string? IlmPolicy { get; set; }
@@ -30,8 +38,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     EcsIndexChannel(EcsIndexChannelOptions<TEcsDocument> options)
 
   enum ElasticNodePoolKind
-    Auto = 0
-    Single = 1
+    Unknown = 0
+    SingleNode = 1
     Sniffing = 2
     Static = 3
     Sticky = 4
@@ -45,6 +53,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     string? CloudId { get; set; }
     int? ConnectionLimit { get; set; }
     TimeSpan? DeadTimeout { get; set; }
+    bool? DisableAuditTrail { get; set; }
+    bool? DisableLogging { get; set; }
     bool? DisableMetaHeader { get; set; }
     bool? DisablePing { get; set; }
     TimeSpan? DnsRefreshTimeout { get; set; }
@@ -53,7 +63,8 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     TimeSpan? MaxDeadTimeout { get; set; }
     TimeSpan? MaxRetryTimeout { get; set; }
     int? MaximumRetries { get; set; }
-    ElasticNodePoolKind NodePool { get; set; }
+    ElasticNodePoolKind NodePoolType { get; set; }
+    Uri[]? NodeUris { get; set; }
     Uri[]? Nodes { get; set; }
     Action<NodeStateChange>? OnNodeStateChanged { get; set; }
     string? Password { get; set; }
@@ -67,8 +78,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     bool? SniffOnConnectionFault { get; set; }
     bool? SniffOnStartup { get; set; }
     bool? Sniffing { get; set; }
+    bool? ThrowExceptions { get; set; }
     Uri? Uri { get; set; }
     string? Username { get; set; }
+    ElasticTransportSettings Clone()
     TransportConfigurationDescriptor CreateConfiguration()
     NodePool CreateNodePool()
     static string Describe(NodeStateChange change)

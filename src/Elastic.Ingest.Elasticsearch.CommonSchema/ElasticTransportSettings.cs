@@ -9,17 +9,18 @@ using Elastic.Transport.Products.Elasticsearch;
 
 namespace Elastic.Ingest.Elasticsearch.CommonSchema
 {
-	/// <summary> The kind of <see cref="NodePool"/> to connect with </summary>
+	/// <summary> The kind of node pool to connect with </summary>
 	public enum ElasticNodePoolKind
 	{
 		/// <summary>
-		/// Not configured: a single node when one is given, a <see cref="SniffingNodePool"/> for several (a <see cref="StaticNodePool"/> when
-		/// <see cref="ElasticTransportSettings.Sniffing"/> is <c>false</c>), a <see cref="CloudNodePool"/> when only a cloud id is given and
-		/// <c>http://localhost:9200</c> when nothing is
+		/// Not configured: a <see cref="CloudNodePool"/> when a cloud id is given (it wins over nodes), otherwise a single node when one is
+		/// given (a <see cref="SniffingNodePool"/> when <see cref="ElasticTransportSettings.Sniffing"/> is <c>true</c>), a
+		/// <see cref="SniffingNodePool"/> for several (a <see cref="StaticNodePool"/> when <see cref="ElasticTransportSettings.Sniffing"/> is
+		/// <c>false</c>) and <c>http://localhost:9200</c> when nothing is
 		/// </summary>
-		Auto = 0,
+		Unknown = 0,
 		/// <inheritdoc cref="SingleNodePool"/>
-		Single,
+		SingleNode,
 		/// <inheritdoc cref="SniffingNodePool"/>
 		Sniffing,
 		/// <inheritdoc cref="StaticNodePool"/>
@@ -64,16 +65,25 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> The nodes of the cluster. Cannot be combined with <see cref="Uri"/> </summary>
 		public Uri[]? Nodes { get; set; }
 
-		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Auto"/> for the default </summary>
-		public ElasticNodePoolKind NodePool { get; set; }
+		/// <summary> An alias of <see cref="Nodes"/>, the name the Microsoft.Extensions.Logging and NLog configuration used first: set one of the two </summary>
+		public Uri[]? NodeUris { get; set; }
 
-		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePool"/> is not set </summary>
+		/// <summary>
+		/// Accepted so that a configuration section shared with <c>Elastic.Transport.Extensions.DependencyInjection</c> binds, and ignored:
+		/// a shipper cannot log through the logger it ships, see <see cref="OnNodeStateChanged"/> for node changes
+		/// </summary>
+		public bool? DisableLogging { get; set; }
+
+		/// <summary> The kind of pool, see <see cref="ElasticNodePoolKind.Unknown"/> for the default </summary>
+		public ElasticNodePoolKind NodePoolType { get; set; }
+
+		/// <summary> <c>true</c> for a <see cref="SniffingNodePool"/>, <c>false</c> for a <see cref="StaticNodePool"/>, when <see cref="NodePoolType"/> is not set </summary>
 		public bool? Sniffing { get; set; }
 
-		/// <summary> The Elastic Cloud id. Needs <see cref="ApiKey"/> or <see cref="Username"/> and <see cref="Password"/> </summary>
+		/// <summary> The Elastic Cloud id, which wins over <see cref="Uri"/> and <see cref="Nodes"/>. Needs <see cref="ApiKey"/> or <see cref="Username"/> and <see cref="Password"/> </summary>
 		public string? CloudId { get; set; }
 
-		/// <summary> An API key </summary>
+		/// <summary> An API key. It wins over <see cref="Username"/> and <see cref="Password"/> when both are set </summary>
 		public string? ApiKey { get; set; }
 
 		/// <summary> The user name for basic authentication </summary>
@@ -115,6 +125,12 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> Whether to skip the ping before a request to a node </summary>
 		public bool? DisablePing { get; set; }
 
+		/// <summary> Whether to stop recording the audit trail of a request </summary>
+		public bool? DisableAuditTrail { get; set; }
+
+		/// <summary> Whether a failed request throws instead of returning the failed response </summary>
+		public bool? ThrowExceptions { get; set; }
+
 		/// <summary> Whether to leave out the client meta header </summary>
 		public bool? DisableMetaHeader { get; set; }
 
@@ -142,31 +158,38 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> Replaces the request invoker of the transport </summary>
 		public IRequestInvoker? RequestInvoker { get; set; }
 
+		/// <summary> A shallow copy, for a caller that adjusts the settings without changing the original </summary>
+		public ElasticTransportSettings Clone() => (ElasticTransportSettings)MemberwiseClone();
+
 		/// <summary>
 		/// Creates the node pool, or throws an <see cref="InvalidOperationException"/> when the settings contradict each other or lack
 		/// what the pool needs
 		/// </summary>
 		public NodePool CreateNodePool()
 		{
-			if (Uri != null && Nodes is { Length: > 0 })
-				throw new InvalidOperationException($"Both '{nameof(Uri)}' and '{nameof(Nodes)}' are set: use one of them");
+			if (NodeUris is { Length: > 0 } && Nodes is { Length: > 0 })
+				throw new InvalidOperationException($"Both '{nameof(NodeUris)}' and '{nameof(Nodes)}' are set: they are the same key, use one of them");
+			var listed = NodeUris is { Length: > 0 } ? NodeUris : Nodes;
+			if (Uri != null && listed is { Length: > 0 })
+				throw new InvalidOperationException($"Both '{nameof(Uri)}' and '{(ReferenceEquals(listed, NodeUris) ? nameof(NodeUris) : nameof(Nodes))}' are set: use one of them");
 
-			var nodes = Uri != null ? [Uri] : Nodes ?? [];
-			var kind = NodePool;
-			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Auto && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
+			var nodes = Uri != null ? [Uri] : listed ?? [];
+			var kind = NodePoolType;
+			if (Sniffing.HasValue && kind != ElasticNodePoolKind.Unknown && kind != ElasticNodePoolKind.Sniffing && kind != ElasticNodePoolKind.Static)
 				throw new InvalidOperationException($"'{nameof(Sniffing)}' cannot be combined with the node pool kind '{kind}'");
 
-			if (kind == ElasticNodePoolKind.Auto && nodes.Length == 0 && !string.IsNullOrEmpty(CloudId))
+			// a cloud id is the more specific setting: it wins over nodes that a base configuration may list
+			if (kind == ElasticNodePoolKind.Unknown && !string.IsNullOrEmpty(CloudId))
 				kind = ElasticNodePoolKind.Cloud;
 
 			if (nodes.Length == 0 && kind != ElasticNodePoolKind.Cloud)
 				return new SingleNodePool(new Uri("http://localhost:9200"));
-			if (kind == ElasticNodePoolKind.Single || kind == ElasticNodePoolKind.Auto && nodes.Length == 1)
+			if (kind == ElasticNodePoolKind.SingleNode || kind == ElasticNodePoolKind.Unknown && nodes.Length == 1 && Sniffing != true)
 				return new SingleNodePool(nodes[0]);
 
 			switch (kind)
 			{
-				case ElasticNodePoolKind.Auto:
+				case ElasticNodePoolKind.Unknown:
 					return Sniffing == false ? new StaticNodePool(nodes) : new SniffingNodePool(nodes);
 				case ElasticNodePoolKind.Sniffing:
 					if (Sniffing == false)
@@ -203,10 +226,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 			// a cloud pool carries its own credentials
 			if (pool is not CloudNodePool)
 			{
-				if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
-					config.Authentication(new BasicAuthentication(Username!, Password!));
-				else if (!string.IsNullOrEmpty(ApiKey))
+				if (!string.IsNullOrEmpty(ApiKey))
 					config.Authentication(new ApiKey(ApiKey!));
+				else if (!string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password))
+					config.Authentication(new BasicAuthentication(Username!, Password!));
 			}
 
 			if (OnNodeStateChanged != null)
@@ -245,6 +268,10 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 				config.EnableHttpCompression(EnableHttpCompression.Value);
 			if (DisablePing.HasValue)
 				config.DisablePing(DisablePing.Value);
+			if (DisableAuditTrail.HasValue)
+				config.DisableAuditTrail(DisableAuditTrail.Value);
+			if (ThrowExceptions.HasValue)
+				config.ThrowExceptions(ThrowExceptions.Value);
 			if (DisableMetaHeader.HasValue)
 				config.DisableMetaHeader(DisableMetaHeader.Value);
 			if (SniffOnStartup.HasValue)

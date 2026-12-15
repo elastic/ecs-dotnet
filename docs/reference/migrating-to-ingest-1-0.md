@@ -20,6 +20,8 @@ The shippers and `Elastic.Ingest.Elasticsearch.CommonSchema` build on `Elastic.I
 | Serilog `ElasticsearchSinkOptions.ConfigureChannel`: `Action<DataStreamChannelOptions<T>>` | `Action<IngestChannelOptions<T>>` |
 | NLog `IndexOperation` (an enum) | Obsolete `string`, ignored, a warning is logged when set |
 | BenchmarkDotNet `ChannelOptionsCallback` | Takes `IngestChannelOptions<T>` |
+| `Elastic.Extensions.Logging.Options.NodePoolType` and `NLog.Targets.ElasticPoolType` | Removed. Both use `Elastic.Ingest.Elasticsearch.CommonSchema.ElasticNodePoolKind`, which has the same member names. The NLog `NodePoolType` property keeps its name, so appsettings values and NLog attributes bind as before |
+| `ElasticsearchLoggerOptions.ShipTo` of type `ShipToOptions` | `ElasticTransportSettings`, the type the other shippers use. It has the same property names (`NodeUris`, `Nodes`, `Uri`, `NodePoolType`, ...), so the `Logging:Elasticsearch:ShipTo` section binds unchanged. `ToTransportSettings()` returns a copy with the top level `CertificateFingerprint` as the fallback |
 
 The full public API diff is in `api/`.
 
@@ -35,3 +37,7 @@ The full public API diff is in `api/`.
 * **Node health.** Transport node state changes (marked dead, recovered) are written to `SelfLog`, `InternalLogger` or `Debug.WriteLine`. `ElasticTransportSettings.OnNodeStateChanged` is available for your own handler; it runs on the request thread, so keep it short.
 * **Transport defaults.** The connection limit is no longer capped at 80, and the transport settings are locked after the first request.
 * **Test clusters.** Use Elasticsearch 9.6 or later with `Elastic.Clients.Elasticsearch` 9.6 or later; earlier client versions throw a `TypeLoadException` on Transport 2.0.
+* **One rule for the transport settings.** Serilog, NLog, `Elastic.Extensions.Logging` and the BenchmarkDotNet exporter build their transport through `ElasticTransportSettings`, so they agree where they used to differ. A cloud id wins over nodes (set one of them). An API key wins over a username and password (leave the username and password out to be sure which is used). One node is a single-node pool, unless sniffing is on, which gives a sniffing pool even for one node. What changed for whom:
+  * Serilog: one node is a single-node pool (it was a static pool); `ElasticCloud(endpoint, cloudId, ...)` with both no longer throws, the cloud id is used; a cloud id without credentials throws an `InvalidOperationException` (it was an `ArgumentException`).
+  * NLog and `Elastic.Extensions.Logging`: with an API key and a username and password both set on a node pool, the API key is used (it was the username and password); with nodes and a cloud id both set, the cloud id is used (it was the nodes); `Sniffing: true` with one node is a sniffing pool.
+  * BenchmarkDotNet exporter: `Username` and `Password` (or `ApiKey`) are applied to a node pool too, they were only used with a cloud id; a cloud id without credentials throws an `InvalidOperationException` (it was an `Exception`).

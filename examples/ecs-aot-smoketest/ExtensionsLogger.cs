@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Channels.Diagnostics;
 using Elastic.Extensions.Logging;
 using Elastic.Extensions.Logging.Options;
@@ -28,7 +29,7 @@ public class ExtensionsLogger(ITransport<ITransportConfiguration> transport)
 			o.Transport = transport;
 			o.DataStream = new DataStreamNameOptions { Type = "x", Namespace = s, DataSet = "dotnet" };
 			var nodes = transport.Configuration.NodePool.Nodes.Select(n => n.Uri).ToArray();
-			o.ShipTo = new ShipToOptions { NodeUris = nodes, NodePoolType = NodePoolType.Static };
+			o.ShipTo = new ElasticTransportSettings { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
 		});
 
 		var channelSetup = new IChannelSetup[]

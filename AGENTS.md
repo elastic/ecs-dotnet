@@ -32,7 +32,7 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
 - `src/Elastic.Ingest.Elasticsearch.CommonSchema`, `src/Elastic.{Serilog.Sinks,NLog.Targets}`: the channels and the
   sinks that ship ECS documents to Elasticsearch through `Elastic.Ingest.Elasticsearch` and `Elastic.Transport`.
 - `src/Elastic.Apm.*`, `src/Elastic.Serilog.Enrichers.Web`: enrichers that add APM and web request fields.
-- `tests/`: TUnit tests on Microsoft.Testing.Platform. The `*IntegrationTests` projects run against a real Elasticsearch they start themselves (`mise run integrate`); the rest are unit tests (`mise run test`). `tools/Elastic.CommonSchema.Benchmarks`: BenchmarkDotNet.
+- `tests/`: TUnit tests on Microsoft.Testing.Platform. The `*IntegrationTests` projects run against a real Elasticsearch they start themselves (`mise run integrate`); the rest are unit tests (`mise run test`). `benchmarks/`: BenchmarkDotNet (`Elastic.CommonSchema.Benchmarks`) and a probe of the latency, throughput and blocking of the shippers (`Elastic.Shippers.Probe`).
 - `docs/`: the docs-builder site.
 
 ## Rules that bite

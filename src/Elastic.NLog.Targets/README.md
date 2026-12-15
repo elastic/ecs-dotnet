@@ -12,7 +12,7 @@ The .NET assemblies are published to NuGet under the package name [Elastic.NLog.
 
 ```csharp
 var config = new LoggingConfiguration();
-var elasticTarget = new ElasticsearchTarget("elastic") { Layout = new EcsLayout(), NodesUri = "http://localhost:9200" };
+var elasticTarget = new ElasticsearchTarget("elastic") { Layout = new EcsLayout(), NodeUris = "http://localhost:9200" };
 config.AddRule(LogLevel.Debug, LogLevel.Fatal, elasticTarget);
 LogManager.Configuration = config;
 var logger = LogManager.GetCurrentClassLogger();

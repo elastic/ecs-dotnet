@@ -4,10 +4,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Channels;
 using Elastic.Channels;
 using Elastic.CommonSchema;
 using Elastic.Ingest.Elasticsearch;
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Transport;
 using Serilog;
@@ -62,9 +64,21 @@ namespace Elastic.Serilog.Sinks
 			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
 		)
 		{
-			var transportConfig = useSniffing ? TransportHelper.Sniffing(nodes) : TransportHelper.Static(nodes);
-			SetTransportConfig(transportConfig, apiKey, username, password, proxy, proxyUsername, proxyPassword, fingerprint, debugMode
-			);
+			if (nodes.Count == 0)
+				throw new ArgumentException("At least one node is required", nameof(nodes));
+			var transportConfig = TransportHelper.Create(new ElasticTransportSettings
+			{
+				Nodes = nodes.ToArray(),
+				Sniffing = useSniffing,
+				ApiKey = apiKey,
+				Username = username,
+				Password = password,
+				Proxy = proxy,
+				ProxyUsername = proxyUsername,
+				ProxyPassword = proxyPassword,
+				CertificateFingerprint = fingerprint,
+				EnableDebugMode = debugMode
+			});
 
 			var sinkOptions = CreateSinkOptions(transportConfig,
 				bootstrapMethod, dataStream, ilmPolicy, includeHost, includeActivity, includeProcess, includeUser, filterProperties
@@ -115,15 +129,22 @@ namespace Elastic.Serilog.Sinks
 			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
 		)
 		{
-			var transportConfig = (endpoint, cloudId, apiKey, username, password) switch
+			if (endpoint == null && string.IsNullOrEmpty(cloudId))
+				throw new ArgumentException("Invalid cloud configuration: set an endpoint or a cloudId");
+			var transportConfig = TransportHelper.Create(new ElasticTransportSettings
 			{
-				({ } s, null, _, _, _) => TransportHelper.Static(new[] { s }),
-				(null, { } id, { } k, _, _) => TransportHelper.Cloud(id, k),
-				(null, { } id, null, { } u, { } p) => TransportHelper.Cloud(id, u, p),
-				_ => throw new ArgumentException("Invalid cloud configuration")
-			};
-
-			SetTransportConfig(transportConfig, apiKey, username, password, proxy, proxyUsername, proxyPassword, fingerprint, debugMode);
+				Uri = endpoint,
+				Sniffing = false,
+				CloudId = cloudId,
+				ApiKey = apiKey,
+				Username = username,
+				Password = password,
+				Proxy = proxy,
+				ProxyUsername = proxyUsername,
+				ProxyPassword = proxyPassword,
+				CertificateFingerprint = fingerprint,
+				EnableDebugMode = debugMode
+			});
 
 			var sinkOptions = CreateSinkOptions(transportConfig,
 				bootstrapMethod, dataStream, ilmPolicy, includeHost, includeActivity, includeProcess, includeUser, filterProperties
@@ -138,21 +159,7 @@ namespace Elastic.Serilog.Sinks
 			TimeSpan? maxLifeTime, BoundedChannelFullMode? fullMode
 		) =>
 			sinkOptions.ConfigureChannel = channelOpts =>
-			{
-				var b = channelOpts.BufferOptions;
-				if (maxRetries.HasValue)
-					b.ExportMaxRetries = maxRetries.Value;
-				if (maxConcurrency.HasValue)
-					b.ExportMaxConcurrency = maxConcurrency.Value;
-				if (maxInflight.HasValue)
-					b.InboundBufferMaxSize = maxInflight.Value;
-				if (maxExportSize.HasValue)
-					b.OutboundBufferMaxSize = maxExportSize.Value;
-				if (maxLifeTime.HasValue)
-					b.OutboundBufferMaxLifetime = maxLifeTime.Value;
-				if (fullMode.HasValue)
-					b.BoundedChannelFullMode = fullMode.Value;
-			};
+				channelOpts.BufferOptions.Apply(maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
 
 		private static ElasticsearchSinkOptions CreateSinkOptions(
 			TransportConfigurationDescriptor transportConfig,
@@ -189,53 +196,6 @@ namespace Elastic.Serilog.Sinks
 			if (filterProperties != null)
 				sinkOptions.TextFormatting.LogEventPropertiesToFilter = new HashSet<string>(filterProperties);
 			return sinkOptions;
-		}
-
-		private static void SetTransportConfig(TransportConfigurationDescriptor transportConfig,
-			string? apiKey, string? username, string? password,
-			Uri? proxy, string? proxyUsername, string? proxyPassword, string? fingerprint, bool debugMode
-		)
-		{
-			if (proxy != null && proxyUsername != null && proxyPassword != null)
-				transportConfig.Proxy(proxy, proxyUsername, proxyPassword);
-			else if (proxy != null)
-				transportConfig.Proxy(proxy);
-
-			if (fingerprint != null)
-				transportConfig.CertificateFingerprint(fingerprint);
-
-			if (debugMode)
-				transportConfig.EnableDebugMode();
-
-			if (username != null && password != null)
-				transportConfig.Authentication(new BasicAuthentication(username, password));
-			if (apiKey != null)
-				transportConfig.Authentication(new ApiKey(apiKey));
-		}
-
-		/// <summary>
-		/// Write logs directly to Elastic Cloud ( https://cloud.elastic.co/ ).
-		/// <para><paramref name="cloudId"/> describes your deployments endpoints (can be found in the Admin Console)</para>
-		/// <para><paramref name="username"/> and <paramref name="password"/> are used for basic authentication.</para>
-		/// <para>Use <paramref name="loggerConfiguration"/> configure where and how data should be written</para>
-		/// </summary>
-		public static LoggerConfiguration ElasticCloud(
-			this LoggerSinkConfiguration loggerConfiguration,
-			string cloudId,
-			string username,
-			string password,
-			Action<ElasticsearchSinkOptions>? configureOptions = null,
-			Action<TransportConfigurationDescriptor>? configureTransport = null,
-			LoggingLevelSwitch? levelSwitch = null,
-			LogEventLevel restrictedToMinimumLevel = LevelAlias.Minimum
-		)
-		{
-			var transportConfig = TransportHelper.Cloud(cloudId, username, password);
-			configureTransport?.Invoke(transportConfig);
-			var sinkOptions = new ElasticsearchSinkOptions(new DistributedTransport(transportConfig), transportConfig);
-			configureOptions?.Invoke(sinkOptions);
-
-			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}
 	}
 }

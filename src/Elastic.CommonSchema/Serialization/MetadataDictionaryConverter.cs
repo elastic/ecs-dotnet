@@ -126,10 +126,10 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 #if NET || NETSTANDARD2_1_OR_GREATER
 					WriteFormattedNumber(writer, v);
 #else
-					if(float.IsNaN(v) || float.IsInfinity(v))
+					if (float.IsNaN(v) || float.IsInfinity(v))
 						writer.WriteStringValue(v.ToString(System.Globalization.CultureInfo.InvariantCulture));
 					else
-						writer.WriteNumberValue(v);
+						writer.WriteRawValue(WithDecimalPoint(JsonSerializer.SerializeToUtf8Bytes(v, options)), skipInputValidation: true);
 #endif
 				}
 				break;
@@ -139,10 +139,10 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 #if NET || NETSTANDARD2_1_OR_GREATER
 					WriteFormattedNumber(writer, v);
 #else
-					if(double.IsNaN(v) || double.IsInfinity(v))
+					if (double.IsNaN(v) || double.IsInfinity(v))
 						writer.WriteStringValue(v.ToString(System.Globalization.CultureInfo.InvariantCulture));
 					else
-						writer.WriteNumberValue(v);
+						writer.WriteRawValue(WithDecimalPoint(JsonSerializer.SerializeToUtf8Bytes(v, options)), skipInputValidation: true);
 #endif
 				}
 				break;
@@ -152,7 +152,7 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 #if NET || NETSTANDARD2_1_OR_GREATER
 					WriteFormattedNumber(writer, v);
 #else
-					writer.WriteNumberValue(v);
+					writer.WriteRawValue(WithDecimalPoint(JsonSerializer.SerializeToUtf8Bytes(v, options)), skipInputValidation: true);
 #endif
 				}
 				break;
@@ -268,6 +268,22 @@ public class MetadataDictionaryConverter : JsonConverter<MetadataDictionary>
 		return buffer[..written];
 	}
 #endif
+	/// <summary>
+	/// The serializer writes a floating point number that is whole as <c>1</c>, and Elasticsearch maps a field it first sees as <c>1</c> to
+	/// <c>long</c> and then rejects <c>0.5</c>. A number without a fraction or an exponent gets a <c>.0</c>.
+	/// </summary>
+	private static byte[] WithDecimalPoint(byte[] json)
+	{
+		foreach (var b in json)
+			if (b != (byte)'-' && (b < (byte)'0' || b > (byte)'9'))
+				return json;
+
+		var result = new byte[json.Length + 2];
+		json.CopyTo(result, 0);
+		result[json.Length] = (byte)'.';
+		result[json.Length + 1] = (byte)'0';
+		return result;
+	}
 
 	private object? ExtractValue(ref Utf8JsonReader reader, JsonSerializerOptions options)
 	{

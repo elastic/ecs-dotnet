@@ -37,6 +37,27 @@ public class TransportOwnershipTests
 		invoker.Disposed.Should().BeTrue();
 	}
 
+	/// <summary> A target that cannot be initialized has nothing to close: the transport it had already created must not outlive the attempt </summary>
+	[Test]
+	public void NLogTargetDisposesTheTransportWhenItCannotBeInitialized()
+	{
+		var invoker = new TrackingInvoker();
+		var target = new global::NLog.Targets.ElasticsearchTarget
+		{
+			RequestInvoker = invoker,
+			Name = "elastic",
+			ConfigureChannel = _ => throw new InvalidOperationException("the application's configuration fails")
+		};
+		var logFactory = new LogFactory();
+		var config = new LoggingConfiguration(logFactory);
+		config.AddRule(NLog.LogLevel.Trace, NLog.LogLevel.Fatal, target);
+
+		logFactory.Configuration = config; // initializing the target fails: NLog reports it and carries on
+		logFactory.Shutdown();
+
+		invoker.Disposed.Should().BeTrue();
+	}
+
 	[Test]
 	public void SerilogSinkLeavesASuppliedTransportAlone()
 	{
@@ -58,6 +79,47 @@ public class TransportOwnershipTests
 		provider.Dispose();
 
 		invoker.Disposed.Should().BeFalse("the transport belongs to the application");
+	}
+
+	/// <summary>
+	/// Each way to write to Elasticsearch through a <see cref="LoggerConfiguration"/> creates a transport, and closing the logger
+	/// disposes it. The <c>WriteTo</c> methods give no way to supply the request invoker that disposing shows, so the test puts a
+	/// tracking one in the private field of the configuration that holds it.
+	/// </summary>
+	[Test]
+	[Arguments("nodes")]
+	[Arguments("nodes, generic")]
+	[Arguments("cloud")]
+	[Arguments("cloud, generic")]
+	[Arguments("cloud basic")]
+	[Arguments("cloud basic, generic")]
+	public void SerilogWriteToDisposesTheTransportItCreated(string overload)
+	{
+		var invoker = new TrackingInvoker();
+		var nodes = new[] { new Uri("http://localhost:9200") };
+		var cloudId = "name:" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("localhost:9200$abc$def"));
+		void Configure(TransportConfigurationDescriptor c)
+		{
+			var field = typeof(TransportConfigurationDescriptor).BaseType!.GetField("_requestInvoker", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+			field.Should().NotBeNull("Elastic.Transport keeps its request invoker in this field: update the test when it moves");
+			field!.SetValue(c, invoker);
+		}
+		var configuration = new global::Serilog.LoggerConfiguration();
+		var logger = overload switch
+		{
+			"nodes" => configuration.WriteTo.Elasticsearch(nodes, configureTransport: Configure),
+			"nodes, generic" => configuration.WriteTo.Elasticsearch<global::Elastic.CommonSchema.Serilog.LogEventEcsDocument>(nodes, configureTransport: Configure),
+			"cloud" => configuration.WriteTo.ElasticCloud(cloudId, "key", configureTransport: Configure),
+			"cloud basic" => configuration.WriteTo.ElasticCloud(cloudId, "user", "password", configureTransport: Configure),
+			"cloud basic, generic" => configuration.WriteTo.ElasticCloud<global::Elastic.CommonSchema.Serilog.LogEventEcsDocument>(cloudId, "user", "password", configureTransport: Configure),
+			_ => configuration.WriteTo.ElasticCloud<global::Elastic.CommonSchema.Serilog.LogEventEcsDocument>(cloudId, "key", configureTransport: Configure)
+		};
+		var log = logger.CreateLogger();
+		invoker.Disposed.Should().BeFalse("the logger is still open");
+
+		log.Dispose();
+
+		invoker.Disposed.Should().BeTrue("the transport the logger created is disposed with it");
 	}
 
 	private static ITransport Supplied(IRequestInvoker invoker) =>

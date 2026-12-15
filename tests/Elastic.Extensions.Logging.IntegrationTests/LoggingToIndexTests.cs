@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using System;
 using System.Linq;
 using System.Threading;
@@ -33,7 +34,7 @@ namespace Elastic.Extensions.Logging.IntegrationTests
 				var pre = $"logs-{s}";
 				o.Index = new IndexNameOptions { Format = $"{pre}-{{0:yyyy.MM.dd}}" };
 				var nodes = Client.ElasticsearchClientSettings.NodePool.Nodes.Select(n => n.Uri).ToArray();
-				o.ShipTo = new ShipToOptions { NodeUris = nodes, NodePoolType = NodePoolType.Static };
+				o.ShipTo = new ElasticTransportSettings { NodeUris = nodes, NodePoolType = ElasticNodePoolKind.Static };
 			});
 
 		[Test]

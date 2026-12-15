@@ -2,6 +2,7 @@
 // Elasticsearch B.V licenses this file to you under the Apache 2.0 License.
 // See the LICENSE file in the project root for more information
 
+using Elastic.Ingest.Elasticsearch.CommonSchema;
 using Elastic.Channels.Diagnostics;
 using Elastic.Transport;
 using NLog.Targets;
@@ -35,7 +36,7 @@ public class NLogExporter(ITransport<ITransportConfiguration> transport)
 		logTarget.DataStreamSet = "dotnet";
 		var nodesUris = string.Join(",", transport.Configuration.NodePool.Nodes.Select(n => n.Uri.ToString()).ToArray());
 		logTarget.NodeUris = nodesUris;
-		logTarget.NodePoolType = ElasticPoolType.Static;
+		logTarget.NodePoolType = ElasticNodePoolKind.Static;
 		logConfig.AddRuleForAllLevels(logTarget);
 		logFactory.Configuration = logConfig;
 		listener = logTarget.DiagnosticsListener!;
