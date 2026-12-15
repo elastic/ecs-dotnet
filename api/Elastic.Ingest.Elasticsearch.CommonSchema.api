@@ -3,6 +3,7 @@ using Elastic.Channels: BufferOptions
 using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
 using Elastic.CommonSchema: EcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
+using struct Elastic.Ingest.Elasticsearch.Bulk: BulkAction
 using Elastic.Ingest.Elasticsearch.DataStreams: DataStreamName
 using Elastic.Ingest.Elasticsearch.Serialization: BulkResponse
 using struct Elastic.Mapping: WiredStreamIngestEndpoint
@@ -22,11 +23,15 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 
   class EcsDataStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
     EcsDataStreamChannelOptions(ITransport transport, DataStreamName dataStream)
+    DataStreamName DataStream { get; }
+    Func<TEcsDocument, DataStreamName?>? DataStreamDecider { get; set; }
     string? IlmPolicy { get; set; }
 
   class EcsDataStreamChannel<TEcsDocument> : IngestChannel<TEcsDocument> where TEcsDocument : EcsDocument
     EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options, ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners)
     EcsDataStreamChannel(EcsDataStreamChannelOptions<TEcsDocument> options)
+    protected override string BulkPathAndQuery { get; }
+    protected override BulkAction CreateBulkOperationHeader(TEcsDocument document)
 
   class EcsIndexChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
     EcsIndexChannelOptions(ITransport transport, string indexName, bool isWriteAlias)

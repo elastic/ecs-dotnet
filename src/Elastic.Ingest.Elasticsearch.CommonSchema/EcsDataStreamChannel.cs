@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using Elastic.Channels.Diagnostics;
+using Elastic.Ingest.Elasticsearch.Bulk;
 using Elastic.Ingest.Elasticsearch.Serialization;
 using Elastic.CommonSchema;
 using Elastic.CommonSchema.Serialization;
@@ -29,6 +30,22 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		public EcsDataStreamChannel(
 			EcsDataStreamChannelOptions<TEcsDocument> options,
 			ICollection<IChannelCallbacks<TEcsDocument, BulkResponse>>? callbackListeners
-		) : base(options, callbackListeners) { }
+		) : base(options, callbackListeners) => _options = options;
+
+		private readonly EcsDataStreamChannelOptions<TEcsDocument> _options;
+
+		/// <inheritdoc />
+		protected override string BulkPathAndQuery =>
+			_options?.DataStreamDecider is null ? base.BulkPathAndQuery : IngestChannelDefaults.BulkPathAndQuery;
+
+		/// <inheritdoc />
+		protected override BulkAction CreateBulkOperationHeader(TEcsDocument document)
+		{
+			if (_options.DataStreamDecider is not { } decider)
+				return base.CreateBulkOperationHeader(document);
+			// the request goes to _bulk: a document that is not decided names the data stream of the options
+			var action = BulkAction.Create(null, (decider(document) ?? _options.DataStream).ToString());
+			return _options.RequireDataStream ? action.WithRequireDataStream() : action;
+		}
 	}
 }

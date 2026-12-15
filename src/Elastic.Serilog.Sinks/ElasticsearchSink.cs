@@ -98,6 +98,16 @@ namespace Elastic.Serilog.Sinks
 		public DataStreamName DataStream { get; set; } = new("logs", "dotnet");
 
 		/// <summary>
+		/// Decides the data stream of each event, <c>logs-app-warning</c> for the level of the event for instance, in place of <see cref="DataStream"/>. Return
+		/// <c>null</c> for <see cref="DataStream"/>. It applies when the sink writes to data streams: not with <see cref="WiredStream"/> or <see cref="IndexFormat"/>.
+		/// <para>
+		/// Only <see cref="DataStream"/> is bootstrapped (templates, ILM policy): the data streams the decider names need an index template that matches them.
+		/// See <see cref="EcsDataStreamChannelOptions{TEcsDocument}.DataStreamDecider"/>.
+		/// </para>
+		/// </summary>
+		public Func<LogEvent, DataStreamName?>? DataStreamDecider { get; set; }
+
+		/// <summary>
 		/// Write to an Elasticsearch wired stream, <c>logs.ecs</c> for <see cref="WiredStreamIngestEndpoint.LogsEcs"/>, instead of a data stream or an index. Wired streams are in preview:
 		/// <c>logs.ecs</c> needs Elasticsearch 9.4 or serverless, and Elasticsearch manages the stream, so there is nothing to bootstrap and <see cref="BootstrapMethod"/>,
 		/// <see cref="IlmPolicy"/>, <see cref="DataStream"/> and <see cref="IndexFormat"/> do not apply. See <see cref="EcsWiredStreamChannelOptions{TEcsDocument}"/>.
@@ -214,6 +224,8 @@ namespace Elastic.Serilog.Sinks
 					BootstrapMethod = options.BootstrapMethod,
 					ExportMaxRetriesCallback = EmitExportFailures
 				};
+				if (options.DataStreamDecider is { } decider)
+					channelOptions.DataStreamDecider = document => decider(document.LogEvent);
 				options.ConfigureChannel?.Invoke(channelOptions);
 				_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, listeners);
 			}
