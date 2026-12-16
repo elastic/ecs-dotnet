@@ -78,9 +78,7 @@ namespace Elastic.CommonSchema.Serilog
 			if (logEvent.TryGetScalarPropertyValue(SpecialKeys.EcsDocument, out var preparedValue) && preparedValue.Value is EcsDocument prepared)
 				ApplyPrepared(ecsEvent, prepared);
 
-			var metaData = GetMetadata(logEvent, configuration.LogEventPropertiesToFilter);
-			foreach (var kv in metaData)
-				ecsEvent.AssignEventProperty(kv.Key, kv.Value);
+			AssignProperties(ecsEvent, logEvent, configuration.LogEventPropertiesToFilter);
 
 			if (configuration.MapCustom != null)
 				ecsEvent = configuration.MapCustom(ecsEvent, logEvent);
@@ -138,9 +136,14 @@ namespace Elastic.CommonSchema.Serilog
 			return !string.IsNullOrWhiteSpace(spanId);
 		}
 
-		private static MetadataDictionary GetMetadata(LogEvent logEvent, ISet<string>? logEventPropertiesToFilter)
+		// The properties of the event, in order, onto the document: the template, the action payload, then each property that is not mapped already
+		// or filtered out.
+		private static void AssignProperties(EcsDocument ecsEvent, LogEvent logEvent, ISet<string>? logEventPropertiesToFilter)
 		{
-			var dict = new MetadataDictionary { { "MessageTemplate", logEvent.MessageTemplate.Text } };
+			ecsEvent.AssignEventProperty("MessageTemplate", logEvent.MessageTemplate.Text);
+			// A key assigned twice is an error, as it was when the properties went through a dictionary first. Only the template and the
+			// action payload can collide with a property, so only those keys are remembered.
+			HashSet<string>? payloadKeys = null;
 
 			//TODO what does this do and where does it come from?
 			if (logEvent.Properties.TryGetValue("ActionPayload", out var actionPayload))
@@ -155,7 +158,11 @@ namespace Elastic.CommonSchema.Serilog
 									 .Replace("]", string.Empty)
 									 .Split(','))
 								 .Select(value => new { Key = value[0].Trim(), Value = value[1].Trim() }))
-						dict.Add(item.Key, item.Value);
+					{
+						if (item.Key == "MessageTemplate" || !(payloadKeys ??= []).Add(item.Key))
+							throw new ArgumentException($"An item with the same key has already been added. Key: {item.Key}");
+						ecsEvent.AssignEventProperty(item.Key, item.Value);
+					}
 				}
 			}
 
@@ -168,10 +175,11 @@ namespace Elastic.CommonSchema.Serilog
 				if (logEventPropertiesToFilter?.Contains(logEventPropertyValue.Key) ?? false)
 					continue;
 
-				dict.Add(logEventPropertyValue.Key, PropertyValueToObject(logEventPropertyValue.Value));
-			}
+				if (logEventPropertyValue.Key == "MessageTemplate" || (payloadKeys?.Contains(logEventPropertyValue.Key) ?? false))
+					throw new ArgumentException($"An item with the same key has already been added. Key: {logEventPropertyValue.Key}");
 
-			return dict;
+				ecsEvent.AssignEventProperty(logEventPropertyValue.Key, PropertyValueToObject(logEventPropertyValue.Value)!);
+			}
 		}
 
 		private static bool PropertyAlreadyMapped(string property)
