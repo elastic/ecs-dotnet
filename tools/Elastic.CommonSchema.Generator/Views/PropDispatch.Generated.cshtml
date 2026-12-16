@@ -46,6 +46,7 @@ namespace Elastic.CommonSchema
 		/// <para@(Raw("m")) name="value">The value to persist</para@(Raw("m"))>
 		public void AssignField(string path, object value)
 		{
+			UnshareDefaults(path);
 			var assigned = LogTemplateProperties.All.Contains(path) && TrySet(this, path, value);
 			if (!assigned && LogTemplateEntities.All.Contains(path)) 
 				assigned = TrySetEntity(this, path, value);

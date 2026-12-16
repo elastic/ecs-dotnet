@@ -38,8 +38,7 @@ namespace Elastic.CommonSchema.Serilog
 
 			if (logEvent.TryGetScalarString(SpecialKeys.MachineName, out var machineName))
 			{
-				ecsEvent.Host ??= new Host();
-				ecsEvent.Host.Name = machineName;
+				ecsEvent.AssignField("host.name", machineName);
 			}
 
 			// if we don't want to lookup up process through System.Diagnostics still include whatever information we get from
