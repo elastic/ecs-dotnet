@@ -29,7 +29,8 @@ namespace Elastic.CommonSchema.Serilog
 		public virtual void Format(LogEvent logEvent, TextWriter output)
 		{
 			var ecsEvent = LogEventConverter.ConvertToEcs(logEvent, Configuration);
-			output.WriteLine(ecsEvent.Serialize());
+			ecsEvent.Serialize(output);
+			output.WriteLine();
 		}
 	}
 
