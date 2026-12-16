@@ -66,7 +66,8 @@ public sealed class EcsConsoleFormatter : ConsoleFormatter, IDisposable
 
 		_options.MapCustom?.Invoke(logEvent);
 
-		textWriter.WriteLine(logEvent.Serialize());
+		logEvent.Serialize(textWriter);
+		textWriter.WriteLine();
 	}
 
 	/// <summary></summary>

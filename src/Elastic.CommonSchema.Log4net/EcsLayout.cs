@@ -23,6 +23,7 @@ public class EcsLayout : LayoutSkeleton
 	public override void Format(TextWriter writer, LoggingEvent loggingEvent)
 	{
 		var ecsEvent = loggingEvent.ToEcs();
-		writer.WriteLine(ecsEvent.Serialize());
+		ecsEvent.Serialize(writer);
+		writer.WriteLine();
 	}
 }

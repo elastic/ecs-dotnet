@@ -125,9 +125,11 @@ namespace Elastic.CommonSchema
 			if (buffer is null)
 				throw new ArgumentNullException(nameof(buffer));
 
+			// taken while it is in use: a serialization inside this one (a converter that writes another document) gets a writer of its own
 			var writer = _bufferWriter;
+			_bufferWriter = null;
 			if (writer is null)
-				_bufferWriter = writer = new Utf8JsonWriter(buffer, BufferWriterOptions);
+				writer = new Utf8JsonWriter(buffer, BufferWriterOptions);
 			else
 				writer.Reset(buffer);
 
@@ -140,6 +142,34 @@ namespace Elastic.CommonSchema
 			{
 				// a thread static must not keep the buffer of the last request alive
 				writer.Reset(DiscardBuffer.Instance);
+				_bufferWriter = writer;
+			}
+		}
+
+		/// <summary>
+		/// Serialize this <see cref="EcsDocument"/> instance to <paramref name="writer"/>: the characters of <see cref="Serialize()"/>, without the string.
+		/// The JSON is written to a buffer that is kept per thread, and decoded into one pooled array for a single call to the writer.
+		/// <para>It writes only the document: no new line.</para>
+		/// </summary>
+		public void Serialize(TextWriter writer)
+		{
+			if (writer is null)
+				throw new ArgumentNullException(nameof(writer));
+
+			var buffer = PooledBufferWriter.Rent();
+			char[]? chars = null;
+			try
+			{
+				Serialize(buffer);
+				chars = ArrayPool<char>.Shared.Rent(Encoding.UTF8.GetMaxCharCount(buffer.WrittenCount));
+				var count = Encoding.UTF8.GetChars(buffer.Array, 0, buffer.WrittenCount, chars, 0);
+				writer.Write(chars, 0, count);
+			}
+			finally
+			{
+				if (chars is not null)
+					ArrayPool<char>.Shared.Return(chars);
+				PooledBufferWriter.Return(buffer);
 			}
 		}
 
