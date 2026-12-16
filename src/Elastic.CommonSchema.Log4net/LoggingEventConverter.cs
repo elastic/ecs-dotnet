@@ -17,8 +17,7 @@ internal static class LoggingEventConverter
 		var hostName = logEvent.LookupProperty(LoggingEvent.HostNameProperty);
 		if (hostName != null)
 		{
-			ecsEvent.Host ??= new Host();
-			ecsEvent.Host.Name = hostName.ToString();
+			ecsEvent.AssignField("host.name", hostName.ToString());
 		}
 		ecsEvent.Message = logEvent.RenderedMessage;
 		ecsEvent.Log = GetLog(logEvent);

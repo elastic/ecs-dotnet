@@ -8,7 +8,10 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
+using Elastic.CommonSchema.Serialization;
 using static System.StringSplitOptions;
 
 namespace Elastic.CommonSchema;
@@ -121,8 +124,42 @@ public partial class EcsDocument
 		if (options?.IncludeActivityData is null or true)
 			SetActivityData(doc);
 
+		doc._sharesDefaults = true;
 		return doc;
 	}
+
+	// Host, Service, Container and Ecs come from the cache and are shared by every document made from it
+	private bool _sharesDefaults;
+
+	/// <summary>
+	/// Gives this document its own copy of the objects it shares with the creation cache (<see cref="Host"/>, <see cref="Service"/>, <see cref="Container"/>
+	/// and <see cref="Ecs"/>), when it still shares them and <paramref name="path"/> is a field in one of those. A document that is not written to keeps sharing,
+	/// which is cheaper than copying them for every document.
+	/// </summary>
+	private void UnshareDefaults(string path)
+	{
+		if (!_sharesDefaults || !TargetsSharedDefault(path))
+			return;
+		_sharesDefaults = false;
+		if (Host is not null)
+			Host = Copy(Host, EcsJsonContext.Default.Host);
+		if (Service is not null)
+			Service = Copy(Service, EcsJsonContext.Default.Service);
+		if (Container is not null)
+			Container = Copy(Container, EcsJsonContext.Default.Container);
+		if (Ecs is not null)
+			Ecs = Copy(Ecs, EcsJsonContext.Default.Ecs);
+	}
+
+	private static bool TargetsSharedDefault(string path) =>
+		path.StartsWith("host", StringComparison.OrdinalIgnoreCase)
+		|| path.StartsWith("service", StringComparison.OrdinalIgnoreCase)
+		|| path.StartsWith("container", StringComparison.OrdinalIgnoreCase)
+		|| path.StartsWith("ecs", StringComparison.OrdinalIgnoreCase);
+
+	// A deep copy, through the generated serializer: works for every field a cache may have been given
+	private static T Copy<T>(T value, JsonTypeInfo<T> typeInfo) where T : class =>
+		JsonSerializer.Deserialize(JsonSerializer.SerializeToUtf8Bytes(value, typeInfo), typeInfo) ?? value;
 
 	internal static IDictionary<string, string> GetOTelResourceAttributes()
 	{
