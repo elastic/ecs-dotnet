@@ -18,7 +18,7 @@ public class ConvertPropertiesEquivalenceTests
 {
 	private static readonly string[] Names =
 	[
-		"foo", "bar", "Message", "message", "labels.x", "SourceContext", "MessageTemplate", "ActionPayload", "a", "b"
+		"foo", "bar", "Message", "message", "host.os.family", "service.version", "labels.x", "SourceContext", "MessageTemplate", "ActionPayload", "a", "b"
 	];
 
 	private static readonly Gen<LogEventPropertyValue> Values = Gen.OneOf<LogEventPropertyValue>(
