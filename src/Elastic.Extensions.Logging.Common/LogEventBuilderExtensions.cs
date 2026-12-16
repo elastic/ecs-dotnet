@@ -13,36 +13,66 @@ namespace Elastic.Extensions.Logging.Common;
 public static class LogEventBuilderExtensions
 {
 	/// <summary> </summary>
-	public static void AddScopeValues(this LogEvent logEvent, IExternalScopeProvider? scopeProvider, ILogEventCreationOptions options)
+	public static void AddScopeValues(this LogEvent logEvent, IExternalScopeProvider? scopeProvider, ILogEventCreationOptions options) =>
+		// static, with the event and the options as the state: nothing is captured, so nothing is allocated for the callback
+		scopeProvider?.ForEachScope(static (scope, state) => AddScopeValue(scope, state.LogEvent, state.Options), (LogEvent: logEvent, Options: options));
+
+	private static void AddScopeValue(object? scope, LogEvent logEvent, ILogEventCreationOptions options)
 	{
-		void AddScopeValue<TLocalState>(TLocalState scope, LogEvent log)
+		if (scope is null)
+			return;
+
+		logEvent.Labels ??= new Labels();
+		logEvent.Scopes ??= new List<string>();
+
+		if (scope is IReadOnlyList<KeyValuePair<string, object>> list)
 		{
-			if (scope is null)
-				return;
+			// by index: no enumerator, and no copy
+			var hasTemplate = false;
+			for (var i = 0; i < list.Count && !hasTemplate; i++)
+				hasTemplate = list[i].Key == OriginalFormat;
+			logEvent.Scopes.Add(ScopeName(scope, hasTemplate, options));
 
-			log.Labels ??= new Labels();
-			log.Scopes ??= new List<string>();
-
-
-			var scopeValues = (scope as IEnumerable<KeyValuePair<string, object>>)?.ToList();
-			var scopeName = scopeValues != null && scopeValues.Any(kv => kv.Key == "{OriginalFormat}")
-				? (scope.ToString() ?? string.Empty)
-				: FormatValue(scope, options, 0, scope.GetType().Name);
-			log.Scopes.Add(scopeName);
-
-			if (scopeValues == null)
-				return;
-
-			foreach (var kvp in scopeValues)
-				AssignStateOrScopeLabels(logEvent, kvp, options);
+			for (var i = 0; i < list.Count; i++)
+				AssignStateOrScopeLabels(logEvent, list[i], options);
+			return;
 		}
 
-		scopeProvider?.ForEachScope((o, @event) => AddScopeValue(o, @event), logEvent);
+		// not a list: it is read once, into a copy, as it always was (an enumerable need not give the same pairs twice)
+		var scopeValues = (scope as IEnumerable<KeyValuePair<string, object>>)?.ToList();
+		logEvent.Scopes.Add(ScopeName(scope, scopeValues != null && HasTemplate(scopeValues), options));
+
+		if (scopeValues == null)
+			return;
+
+		foreach (var kvp in scopeValues)
+			AssignStateOrScopeLabels(logEvent, kvp, options);
 	}
+
+	private static bool HasTemplate(List<KeyValuePair<string, object>> values)
+	{
+		foreach (var kvp in values)
+			if (kvp.Key == OriginalFormat)
+				return true;
+		return false;
+	}
+
+	private static string ScopeName(object scope, bool hasTemplate, ILogEventCreationOptions options) =>
+		hasTemplate
+			? scope.ToString() ?? string.Empty
+			: FormatValue(scope, options, 0, scope.GetType().Name);
 
 	/// <summary> </summary>
 	public static void AddStateValues<TState>(this LogEvent logEvent, TState state, ILogEventCreationOptions options)
 	{
+		// the state of a log call is a struct that is a list of pairs: boxed once here, then read by index, without an enumerator
+		if (state is IReadOnlyList<KeyValuePair<string, object>> list)
+		{
+			for (var i = 0; i < list.Count; i++)
+				AssignStateOrScopeLabels(logEvent, list[i], options);
+			return;
+		}
+
 		if (state is not IEnumerable<KeyValuePair<string, object>> stateValues)
 			return;
 
@@ -50,20 +80,25 @@ public static class LogEventBuilderExtensions
 			AssignStateOrScopeLabels(logEvent, kvp, options);
 	}
 
+	private const string OriginalFormat = "{OriginalFormat}";
 
 	private static void AssignStateOrScopeLabels(LogEvent logEvent, KeyValuePair<string, object> kvp, ILogEventCreationOptions options)
 	{
-		if (kvp.Key == "{OriginalFormat}")
+		if (kvp.Key == OriginalFormat)
 		{
 			// we explicitly want this to override, preferring OriginalFormat from current state over scope
 			logEvent.MessageTemplate = kvp.Value.ToString();
 			return;
 		}
-		var value = FormatValue(kvp.Value, options);
-		if (AssignKnownHttpKeys(logEvent, kvp.Key, value))
+
+		if (IsKnownHttpKey(kvp.Key))
+		{
+			AssignKnownHttpKeys(logEvent, kvp.Key, FormatValue(kvp.Value, options));
 			return;
-		// a number stays a number, in the metadata, so that it can be filtered and aggregated; labels are strings
-		logEvent.AssignEventProperty(kvp.Key, IsNumber(kvp.Value) ? kvp.Value : value);
+		}
+
+		// a number stays a number, in the metadata, so that it can be filtered and aggregated; labels are strings, and only these are formatted
+		logEvent.AssignEventProperty(kvp.Key, IsNumber(kvp.Value) ? kvp.Value : FormatValue(kvp.Value, options));
 	}
 
 	/// <summary> A number that JSON can write as one: not a <c>byte</c>, which is written as hex, and not NaN or an infinity </summary>
@@ -75,6 +110,10 @@ public static class LogEventBuilderExtensions
 			float f => !float.IsNaN(f) && !float.IsInfinity(f),
 			_ => false
 		};
+
+	/// <summary> The keys that <see cref="AssignKnownHttpKeys"/> takes: it takes all of them, whatever the value </summary>
+	private static bool IsKnownHttpKey(string key) =>
+		key is "RequestId" or "RequestPath" or "Protocol" or "Method" or "ContentType" or "ContentLength" or "Scheme" or "Host" or "Path" or "PathBase" or "QueryString";
 
 	private static bool AssignKnownHttpKeys(LogEvent logEvent, string key, object value)
 	{
@@ -136,11 +175,11 @@ public static class LogEventBuilderExtensions
 			case byte b:
 				return b.ToString("X2");
 			case byte[] bytes:
-				var builder = new StringBuilder("0x");
+				var builder = StringBuilderCache.Acquire().Append("0x");
 				foreach (var b in bytes)
 					builder.Append(b.ToString("X2"));
 
-				return builder.ToString();
+				return StringBuilderCache.ToStringAndRelease(builder);
 			case DateTime dateTime:
 				if (dateTime.TimeOfDay.Equals(TimeSpan.Zero))
 					return dateTime.ToString("yyyy'-'MM'-'dd");
@@ -166,7 +205,7 @@ public static class LogEventBuilderExtensions
 
 	private static string FormatEnumerable(IEnumerable enumerable, int depth, ILogEventCreationOptions options)
 	{
-		var stringBuilder = new StringBuilder();
+		var stringBuilder = StringBuilderCache.Acquire();
 
 		// The standard array.ToString() isn't very interesting, so render the elements
 		depth = depth + 1;
@@ -181,13 +220,13 @@ public static class LogEventBuilderExtensions
 			index++;
 		}
 
-		return stringBuilder.ToString();
+		return StringBuilderCache.ToStringAndRelease(stringBuilder);
 	}
 
 	private static string FormatStringDictionary(IDictionary<string, object> dictionary, int depth, ILogEventCreationOptions options)
 	{
 		// The standard dictionary.ToString() isn't very interesting, so render the key-value pairs
-		var stringBuilder = new StringBuilder();
+		var stringBuilder = StringBuilderCache.Acquire();
 		depth = depth + 1;
 		var index = 0;
 		foreach (var kvp in dictionary)
@@ -203,7 +242,7 @@ public static class LogEventBuilderExtensions
 			index++;
 		}
 
-		return stringBuilder.ToString();
+		return StringBuilderCache.ToStringAndRelease(stringBuilder);
 	}
 
 	private static void WriteName(StringBuilder stringBuilder, string name)

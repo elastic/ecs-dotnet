@@ -223,6 +223,29 @@ public class EnrichBenchmarks
 		return e;
 	}
 
+	private readonly List<KeyValuePair<string, object>> _stateWithEnumerable = [new("Ids", new[] { 1, 2, 3 }), new("Name", "n")];
+	private readonly LoggerExternalScopeProvider _dictionaryScopes = new();
+	private IDisposable _dictionaryScope = null!;
+
+	/// <summary> A list in the state is written as a string, with a builder (#506) </summary>
+	[Benchmark]
+	public LogEvent EnumerableValueInState()
+	{
+		var e = new LogEvent();
+		e.AddStateValues(_stateWithEnumerable, _options);
+		return e;
+	}
+
+	/// <summary> A dictionary as a scope, as <c>BeginScope(new Dictionary&lt;string, object&gt;())</c> is, with a list in it </summary>
+	[Benchmark]
+	public LogEvent DictionaryScopeWithAList()
+	{
+		_dictionaryScope ??= _dictionaryScopes.Push(new Dictionary<string, object> { ["Tags"] = new[] { "a", "b" }, ["Tenant"] = "t1" });
+		var e = new LogEvent();
+		e.AddScopeValues(_dictionaryScopes, _options);
+		return e;
+	}
+
 	[Benchmark]
 	public string EventIdCode() => new EventId(7).Id.ToString();
 
