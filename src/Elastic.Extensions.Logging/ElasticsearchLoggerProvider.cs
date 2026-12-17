@@ -126,13 +126,21 @@ namespace Elastic.Extensions.Logging
 		/// <inheritdoc cref="ISupportExternalScope.SetScopeProvider"/>
 		public void SetScopeProvider(IExternalScopeProvider scopeProvider) => _scopeProvider = scopeProvider;
 
+		// a spool writes each event as the bulk operation that goes on the wire, with the serializer of the channel: a custom writer frames events its own way,
+		// and a channel with one does not take a spool. The events are the same documents either way.
+		private static LogEventWriter? EventWriterFor(ElasticsearchLoggerOptions loggerOptions) =>
+			loggerOptions.Spool?.Enabled == true ? null : LogEventWriterInstance;
+
 		private static void SetupChannelOptions(
 			IChannelSetup[] channelConfigurations,
-			IngestChannelOptionsBase<LogEvent> channelOptions
+			IngestChannelOptionsBase<LogEvent> channelOptions,
+			SpoolSettings? spool
 		)
 		{
 			foreach (var channelSetup in channelConfigurations)
 				channelSetup.ConfigureChannel(channelOptions);
+			// after the setups: a spool that one of them sets wins
+			spool?.Apply(channelOptions.BufferOptions);
 		}
 
 		/// <summary>
@@ -163,20 +171,35 @@ namespace Elastic.Extensions.Logging
 					return;
 			}
 
+			// a spool belongs to one channel: the old shipper lets go of its directory before the new one opens it, or the new one would
+			// find it locked and fall back to memory
+			Shipper? released = null;
+			if (loggerOptions.Spool?.Enabled == true)
+			{
+				lock (_gate)
+				{
+					if (_shipper.HasSpool)
+						released = _shipper;
+				}
+				if (released is not null)
+					DisposeShipper(released);
+			}
+
 			var newShipper = CreateShipper(loggerOptions);
-			Shipper replaced;
+			Shipper? replaced;
 			lock (_gate)
 			{
 				if (_state == State.Disposed)
 					replaced = newShipper; // Dispose won the race: nobody owns this shipper, retire it
 				else
 				{
-					replaced = _shipper;
+					replaced = released is null ? _shipper : null;
 					_shipper = newShipper;
 				}
 			}
 
-			Retire(replaced);
+			if (replaced is not null)
+				Retire(replaced);
 		}
 
 		// Disposing a channel waits for its export to finish, which takes seconds when the endpoint hangs. That must not hold up the
@@ -210,7 +233,7 @@ namespace Elastic.Extensions.Logging
 			try
 			{
 				var channel = CreateIngestChannel(loggerOptions, transport);
-				return new Shipper(channel, owned);
+				return new Shipper(channel, owned, loggerOptions.Spool?.DrainWait);
 			}
 			catch
 			{
@@ -226,10 +249,10 @@ namespace Elastic.Extensions.Logging
 			{
 				var wiredOptions = new EcsWiredStreamChannelOptions<LogEvent>(transport, wiredStream)
 				{
-					EventWriter = LogEventWriterInstance,
+					EventWriter = EventWriterFor(loggerOptions),
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
 				};
-				SetupChannelOptions(_channelConfigurations, wiredOptions);
+				SetupChannelOptions(_channelConfigurations, wiredOptions, loggerOptions.Spool);
 				return new EcsWiredStreamChannel<LogEvent>(wiredOptions);
 			}
 			if (loggerOptions.Index != null)
@@ -239,7 +262,7 @@ namespace Elastic.Extensions.Logging
 					IndexOffset = loggerOptions.Index.IndexOffset,
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
 				};
-				SetupChannelOptions(_channelConfigurations, indexChannelOptions);
+				SetupChannelOptions(_channelConfigurations, indexChannelOptions, loggerOptions.Spool);
 				return new EcsIndexChannel<LogEvent>(indexChannelOptions);
 			}
 			else
@@ -252,11 +275,11 @@ namespace Elastic.Extensions.Logging
 				{
 					IlmPolicy = loggerOptions.IlmPolicy,
 					BootstrapMethod = loggerOptions.BootstrapMethod,
-					EventWriter = LogEventWriterInstance,
+					EventWriter = EventWriterFor(loggerOptions),
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
 				};
 
-				SetupChannelOptions(_channelConfigurations, dataStreamChannelOptions);
+				SetupChannelOptions(_channelConfigurations, dataStreamChannelOptions, loggerOptions.Spool);
 				return new EcsDataStreamChannel<LogEvent>(dataStreamChannelOptions);
 			}
 		}
@@ -269,16 +292,22 @@ namespace Elastic.Extensions.Logging
 		{
 			private readonly IDisposable? _ownedConfiguration;
 
-			public Shipper(IngestChannel<LogEvent> channel, IDisposable? ownedConfiguration)
+			private readonly TimeSpan? _drainWait;
+
+			public Shipper(IngestChannel<LogEvent> channel, IDisposable? ownedConfiguration, TimeSpan? drainWait)
 			{
 				Channel = channel;
 				_ownedConfiguration = ownedConfiguration;
+				_drainWait = drainWait;
 			}
 
 			public IngestChannel<LogEvent> Channel { get; }
 
+			/// <summary> Whether the channel keeps a disk spool, and with it a directory that nothing else can open </summary>
+			public bool HasSpool => Channel.Options.BufferOptions.Spool is not null;
+
 			public void Dispose() => ChannelShutdown.DrainAndDispose(Channel, _ownedConfiguration,
-					e => System.Diagnostics.Debug.WriteLine($"Waiting for the Elasticsearch events to be exported failed: {e}"));
+					e => System.Diagnostics.Debug.WriteLine($"Waiting for the Elasticsearch events to be exported failed: {e}"), _drainWait);
 		}
 
 		private sealed class LogEventWriter : IElasticsearchEventWriter<LogEvent>
