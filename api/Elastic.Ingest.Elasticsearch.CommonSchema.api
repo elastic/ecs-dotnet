@@ -1,6 +1,8 @@
 assembly Elastic.Ingest.Elasticsearch.CommonSchema
 using Elastic.Channels: BufferOptions
 using Elastic.Channels.Diagnostics: IChannelCallbacks<,>
+using Elastic.Channels.DiskSpooling: DiskSpoolOptions
+using struct Elastic.Channels.DiskSpooling: SpoolDurability, SpoolFullMode
 using Elastic.CommonSchema: EcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannel<>, IngestChannelOptions<>
 using struct Elastic.Ingest.Elasticsearch.Bulk: BulkAction
@@ -102,6 +104,17 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     TransportConfigurationDescriptor CreateConfiguration()
     NodePool CreateNodePool()
     static string Describe(NodeStateChange change)
+
+  class SpoolSettings
+    SpoolSettings()
+    string? Directory { get; set; }
+    SpoolDurability? Durability { get; set; }
+    bool Enabled { get; }
+    SpoolFullMode? FullMode { get; set; }
+    TimeSpan? MaxAge { get; set; }
+    long? MaxBytes { get; set; }
+    void Apply(BufferOptions buffer)
+    DiskSpoolOptions? ToOptions()
 
   static class TransportSettingsConfiguration
     static ElasticTransportSettings Read(IConfiguration section, IEnumerable<string>? additionalKeys)

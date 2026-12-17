@@ -15,6 +15,7 @@
     <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.6.1" />
     <PackageVersion Include="Elastic.TUnit.Elasticsearch.Core" Version="1.0.0" />
     <PackageVersion Include="Elastic.Elasticsearch.Ephemeral" Version="1.0.0" />
+    <PackageVersion Include="Elastic.Channels.DiskSpooling" Version="1.2.0" />
     <PackageVersion Include="Elastic.Ingest.Elasticsearch" Version="1.2.0" />
     <PackageVersion Include="Elastic.Transport" Version="2.2.0" />
     <PackageVersion Include="Elastic.Transport.Extensions.DependencyInjection" Version="2.2.0" />
