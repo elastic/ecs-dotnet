@@ -34,6 +34,15 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// <summary> A batch that waited longer than this is not sent. Default: none </summary>
 		public TimeSpan? MaxAge { get; set; }
 
+		/// <summary> What a shutdown waits for when a spool is on and <see cref="DrainWait"/> is not set: ten seconds </summary>
+		public static TimeSpan DefaultDrainWait { get; } = TimeSpan.FromSeconds(10);
+
+		/// <summary>
+		/// The longest a shutdown waits for the events in flight to reach Elasticsearch. What is on disk then is sent by the next start, so a shutdown has no reason to
+		/// wait for a cluster that is down. Default: <see cref="DefaultDrainWait"/>
+		/// </summary>
+		public TimeSpan? DrainWait { get; set; }
+
 		/// <summary> Whether a spool is asked for </summary>
 		public bool Enabled => !string.IsNullOrWhiteSpace(Directory);
 

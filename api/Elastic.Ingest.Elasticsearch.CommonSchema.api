@@ -21,7 +21,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
     static void Apply(this BufferOptions options, int? exportMaxRetries = default, int? exportMaxConcurrency = default, int? inboundBufferMaxSize = default, int? outboundBufferMaxSize = default, TimeSpan? outboundBufferMaxLifetime = default, BoundedChannelFullMode? fullMode = default)
 
   static class ChannelShutdown
-    static void DrainAndDispose<TDocument>(IngestChannel<TDocument> channel, IDisposable? ownedConfiguration, Action<Exception> reportDrainFailure) where TDocument : class
+    static void DrainAndDispose<TDocument>(IngestChannel<TDocument> channel, IDisposable? ownedConfiguration, Action<Exception> reportDrainFailure, TimeSpan? drainMaxWait = default) where TDocument : class
 
   class EcsDataStreamChannelOptions<TEcsDocument> : IngestChannelOptions<TEcsDocument> where TEcsDocument : EcsDocument
     EcsDataStreamChannelOptions(ITransport transport, DataStreamName dataStream)
@@ -107,7 +107,9 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 
   class SpoolSettings
     SpoolSettings()
+    static TimeSpan DefaultDrainWait { get; }
     string? Directory { get; set; }
+    TimeSpan? DrainWait { get; set; }
     SpoolDurability? Durability { get; set; }
     bool Enabled { get; }
     SpoolFullMode? FullMode { get; set; }
