@@ -142,6 +142,13 @@ namespace Elastic.Serilog.Sinks
 		/// </summary>
 		public Action<IChannelDiagnosticsListener>? ChannelDiagnosticsCallback { get; set; }
 
+		/// <summary>
+		/// A durable disk spool: a batch is written to <see cref="SpoolSettings.Directory"/> before it is sent, and sent again after a crash or an Elasticsearch outage
+		/// that outlasts the retries, instead of being lost. Off until a directory is set. It delivers at least once, so a crash can send some events twice.
+		/// One directory belongs to one sink. A <see cref="BufferOptions.Spool"/> that <see cref="ConfigureChannel"/> sets wins.
+		/// </summary>
+		public SpoolSettings? Spool { get; set; }
+
 		/// <inheritdoc cref="BootstrapMethod"/>
 		public BootstrapMethod BootstrapMethod { get; set; }
 
@@ -182,6 +189,7 @@ namespace Elastic.Serilog.Sinks
 		private readonly EcsTextFormatterConfiguration<TEcsDocument> _formatterConfiguration;
 		private readonly IngestChannel<TEcsDocument> _channel;
 		private readonly IDisposable? _ownedConfiguration;
+		private readonly TimeSpan? _drainWait;
 		private ILoggingFailureListener _failureListener = SelfLog.FailureListener;
 
 		/// <inheritdoc cref="IElasticsearchSinkOptions"/>
@@ -192,6 +200,7 @@ namespace Elastic.Serilog.Sinks
 		{
 			Options = options;
 			_ownedConfiguration = options.OwnedConfiguration;
+			_drainWait = options.Spool?.DrainWait;
 			_formatterConfiguration = options.TextFormatting;
 			var listeners = new[] { new SelfLogCallbackListener<TEcsDocument>(options) };
 			// the channel registers the templates, when asked to, before its first export: nothing here waits for Elasticsearch
@@ -202,6 +211,7 @@ namespace Elastic.Serilog.Sinks
 					ExportMaxRetriesCallback = EmitExportFailures
 				};
 				options.ConfigureChannel?.Invoke(wiredOptions);
+				options.Spool?.Apply(wiredOptions.BufferOptions);
 				_channel = new EcsWiredStreamChannel<TEcsDocument>(wiredOptions, listeners);
 			}
 			else if (!string.IsNullOrEmpty(options.IndexFormat))
@@ -214,6 +224,7 @@ namespace Elastic.Serilog.Sinks
 					ExportMaxRetriesCallback = EmitExportFailures
 				};
 				options.ConfigureChannel?.Invoke(indexOptions);
+				options.Spool?.Apply(indexOptions.BufferOptions);
 				_channel = new EcsIndexChannel<TEcsDocument>(indexOptions, listeners);
 			}
 			else
@@ -227,6 +238,7 @@ namespace Elastic.Serilog.Sinks
 				if (options.DataStreamDecider is { } decider)
 					channelOptions.DataStreamDecider = document => decider(document.LogEvent);
 				options.ConfigureChannel?.Invoke(channelOptions);
+				options.Spool?.Apply(channelOptions.BufferOptions);
 				_channel = new EcsDataStreamChannel<TEcsDocument>(channelOptions, listeners);
 			}
 			if (_channel.DiagnosticsListener != null)
@@ -267,7 +279,7 @@ namespace Elastic.Serilog.Sinks
 		}
 
 		/// <summary> Disposes and flushed <see cref="EcsDataStreamChannel{TEcsDocument}"/> </summary>
-		public void Dispose() => ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e));
+		public void Dispose() => ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => SelfLog.WriteLine("Failure to wait for the events to be exported: {0}", e), _drainWait);
 
 		void ISetLoggingFailureListener.SetFailureListener(ILoggingFailureListener failureListener) =>
 			_failureListener = failureListener ?? throw new ArgumentNullException(nameof(failureListener));

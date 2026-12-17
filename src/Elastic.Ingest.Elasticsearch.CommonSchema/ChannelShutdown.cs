@@ -17,14 +17,20 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 		/// </summary>
 		/// <param name="channel">The channel to shut down: it can still be exporting through the transport, so it goes first</param>
 		/// <param name="ownedConfiguration">The configuration of a transport the shipper created, <c>null</c> for a transport that belongs to the application</param>
+		/// <param name="drainMaxWait">
+		/// The longest to wait. <c>null</c>: the estimate of the channel, which for a channel without a spool is short, because a request that fails ends its events when
+		/// the retries are over. With a spool a failed request ends nothing, the batch stays on disk for the next start, and the estimate is the request timeout times the
+		/// exports to run, many minutes while the cluster is down: a channel with a spool waits <see cref="SpoolSettings.DefaultDrainWait"/> instead
+		/// </param>
 		/// <param name="reportDrainFailure">Called when the wait throws; the channel is disposed regardless. The shipper reports it where it reports its own diagnostics</param>
-		public static void DrainAndDispose<TDocument>(IngestChannel<TDocument> channel, IDisposable? ownedConfiguration, Action<Exception> reportDrainFailure)
+		public static void DrainAndDispose<TDocument>(IngestChannel<TDocument> channel, IDisposable? ownedConfiguration, Action<Exception> reportDrainFailure,
+			TimeSpan? drainMaxWait = null)
 			where TDocument : class
 		{
 			try
 			{
 				try
-				{ channel.WaitForDrainAsync().AsTask().GetAwaiter().GetResult(); }
+				{ channel.WaitForDrainAsync(drainMaxWait ?? (channel.Options.BufferOptions.Spool is null ? null : SpoolSettings.DefaultDrainWait)).AsTask().GetAwaiter().GetResult(); }
 				catch (Exception e) when (e is not OutOfMemoryException)
 				{ reportDrainFailure(e); }
 				channel.Dispose();

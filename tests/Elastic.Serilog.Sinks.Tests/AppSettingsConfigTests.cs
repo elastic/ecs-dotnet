@@ -262,4 +262,68 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		GetChannel(Section("""{ "nodes": [ "http://elastichost:9200" ], "indexformat": "app", "indexiswritealias": true }"""))
 			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>();
 	}
+
+	private static string SpoolDirectory() => Path.Combine(Path.GetTempPath(), "serilog-appsettings-spool-" + Guid.NewGuid().ToString("N"));
+
+	[Test]
+	public void ASettingsSectionBindsTheSpool()
+	{
+		var directory = SpoolDirectory();
+		try
+		{
+			var json = Section("{ \"Nodes\": [ \"http://elastichost:9200\" ], \"SpoolDirectory\": " + System.Text.Json.JsonSerializer.Serialize(directory) +
+				", \"SpoolMaxBytes\": 314572800, \"SpoolDurability\": \"FsyncPerBatch\", \"SpoolFullMode\": \"DropOldest\", \"SpoolMaxAge\": \"06:00:00\" }");
+
+			GetBits(json, out var sink, out _, out var channel, out _);
+
+			var spool = ((ElasticsearchSinkOptions<LogEventEcsDocument>)sink.Options).Spool.Should().NotBeNull().And.Subject.As<SpoolSettings>();
+			spool.Directory.Should().Be(directory);
+			spool.MaxBytes.Should().Be(300L * 1024 * 1024);
+			spool.Durability.Should().Be(global::Elastic.Channels.DiskSpooling.SpoolDurability.FsyncPerBatch);
+			spool.FullMode.Should().Be(global::Elastic.Channels.DiskSpooling.SpoolFullMode.DropOldest);
+			spool.MaxAge.Should().Be(TimeSpan.FromHours(6));
+			channel.Options.BufferOptions.Spool.Should().BeOfType<global::Elastic.Channels.DiskSpooling.DiskSpool>();
+			sink.Dispose();
+		}
+		finally
+		{
+			if (Directory.Exists(directory))
+				Directory.Delete(directory, true);
+		}
+	}
+
+	[Test]
+	public void WithoutASpoolDirectoryThereIsNoSpool()
+	{
+		GetBits(Section("""{ "Nodes": [ "http://elastichost:9200" ], "SpoolMaxBytes": 314572800 }"""), out var sink, out _, out var channel, out _);
+
+		((ElasticsearchSinkOptions<LogEventEcsDocument>)sink.Options).Spool.Should().BeNull();
+		channel.Options.BufferOptions.Spool.Should().BeNull();
+	}
+
+	[Test]
+	public void TheArgumentsOfTheSinkBindTheSpool()
+	{
+		var directory = SpoolDirectory();
+		try
+		{
+			var json = CreateJson("Elasticsearch", "{ \"bootstrapMethod\": \"None\", \"nodes\": [ \"http://elastichost:9200\" ], \"spoolDirectory\": " + System.Text.Json.JsonSerializer.Serialize(directory) +
+				", \"spoolDurability\": \"OsBuffered\", \"spoolMaxAge\": \"00:30:00\" }");
+
+			GetBits(json, out var sink, out _, out var channel, out _);
+
+			var spool = ((ElasticsearchSinkOptions<LogEventEcsDocument>)sink.Options).Spool!;
+			spool.Directory.Should().Be(directory);
+			spool.Durability.Should().Be(global::Elastic.Channels.DiskSpooling.SpoolDurability.OsBuffered);
+			spool.MaxAge.Should().Be(TimeSpan.FromMinutes(30));
+			spool.MaxBytes.Should().BeNull("what is not set keeps the default of the spool");
+			channel.Options.BufferOptions.Spool.Should().BeOfType<global::Elastic.Channels.DiskSpooling.DiskSpool>();
+			sink.Dispose();
+		}
+		finally
+		{
+			if (Directory.Exists(directory))
+				Directory.Delete(directory, true);
+		}
+	}
 }
