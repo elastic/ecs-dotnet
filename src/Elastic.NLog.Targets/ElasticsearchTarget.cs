@@ -5,6 +5,7 @@
 using System;
 using System.Linq;
 using Elastic.Channels;
+using Elastic.Channels.DiskSpooling;
 using Elastic.Channels.Diagnostics;
 using Elastic.CommonSchema.NLog;
 using Elastic.CommonSchema.Serialization;
@@ -148,6 +149,28 @@ namespace NLog.Targets
 		public int ExportMaxRetries { get; set; } = -1;
 
 		/// <summary>
+		/// The directory of a durable disk spool: a batch is written there before it is sent, and sent again after a crash or an Elasticsearch outage that
+		/// outlasts the retries, instead of being lost. The spool is off until this is set. It delivers at least once, so a crash can send some events twice.
+		/// One directory belongs to one target.
+		/// </summary>
+		public string? SpoolDirectory { get; set; }
+
+		/// <summary> The most the spool directory holds, in bytes. Not positive: the default of the spool, 2 GiB </summary>
+		public long SpoolMaxBytes { get; set; }
+
+		/// <summary> What a batch survives: <c>OsBuffered</c>, <c>FsyncInterval</c> (default of the spool) or <c>FsyncPerBatch</c> </summary>
+		public SpoolDurability? SpoolDurability { get; set; }
+
+		/// <summary> What happens when the spool directory is full: <c>Wait</c> (default of the spool), <c>DropNewest</c> or <c>DropOldest</c> </summary>
+		public SpoolFullMode? SpoolFullMode { get; set; }
+
+		/// <summary> A batch that waited longer than this many seconds in the spool is not sent. Not positive: none </summary>
+		public int SpoolMaxAgeSeconds { get; set; }
+
+		/// <summary> The longest, in seconds, closing the target waits for the events in flight to be sent; the spool keeps the rest for the next start. Not positive: 10 </summary>
+		public int SpoolDrainWaitSeconds { get; set; }
+
+		/// <summary>
 		/// Turns on settings that aid in debugging like DisableDirectStreaming() and PrettyJson()
 		/// so that the original request and response JSON can be inspected. It also always asks the server for the full stack trace on errors
 		/// </summary>
@@ -270,7 +293,19 @@ namespace NLog.Targets
 				outboundBufferMaxSize: OutboundBufferMaxSize > 0 ? OutboundBufferMaxSize : null,
 				outboundBufferMaxLifetime: OutboundBufferMaxLifetimeSeconds > 0 ? TimeSpan.FromSeconds(OutboundBufferMaxLifetimeSeconds) : null);
 			ConfigureChannel?.Invoke(channelOptions);
+			// after ConfigureChannel: a spool that it sets wins
+			BuildSpoolSettings().Apply(channelOptions.BufferOptions);
 		}
+
+		private SpoolSettings BuildSpoolSettings() => new()
+		{
+			Directory = SpoolDirectory,
+			MaxBytes = SpoolMaxBytes > 0 ? SpoolMaxBytes : null,
+			Durability = SpoolDurability,
+			FullMode = SpoolFullMode,
+			MaxAge = SpoolMaxAgeSeconds > 0 ? TimeSpan.FromSeconds(SpoolMaxAgeSeconds) : null,
+			DrainWait = SpoolDrainWaitSeconds > 0 ? TimeSpan.FromSeconds(SpoolDrainWaitSeconds) : null
+		};
 
 		private EcsDataStreamChannel<NLogEcsDocument> CreateDataStreamChannel(DistributedTransport<ITransportConfiguration> transport)
 		{
@@ -324,7 +359,8 @@ namespace NLog.Targets
 			try
 			{
 				if (_channel != null)
-					ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"));
+					ChannelShutdown.DrainAndDispose(_channel, _ownedConfiguration, e => Common.InternalLogger.Error(e, "ElasticSearch - Failed to wait for the events to be exported"),
+						BuildSpoolSettings().DrainWait);
 				else
 					_ownedConfiguration?.Dispose();
 			}

@@ -1,5 +1,6 @@
 assembly Elastic.NLog.Targets
 using Elastic.Channels.Diagnostics: IChannelDiagnosticsListener
+using struct Elastic.Channels.DiskSpooling: SpoolDurability, SpoolFullMode
 using Elastic.CommonSchema.NLog: NLogEcsDocument
 using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
@@ -44,6 +45,12 @@ namespace NLog.Targets
     Layout? ProxyUrl { get; set; }
     Layout? ProxyUsername { get; set; }
     IRequestInvoker? RequestInvoker { get; set; }
+    string? SpoolDirectory { get; set; }
+    int SpoolDrainWaitSeconds { get; set; }
+    SpoolDurability? SpoolDurability { get; set; }
+    SpoolFullMode? SpoolFullMode { get; set; }
+    int SpoolMaxAgeSeconds { get; set; }
+    long SpoolMaxBytes { get; set; }
     Layout? Username { get; set; }
     Layout? WiredStream { get; set; }
     protected override void CloseTarget()
