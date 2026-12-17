@@ -87,6 +87,15 @@ namespace Elastic.Extensions.Logging.Options
 		public bool IsEnabled { get; set; } = true;
 
 		/// <summary>
+		/// A durable disk spool: a batch is written to <see cref="SpoolSettings.Directory"/> before it is sent, and sent again after a crash or an Elasticsearch outage
+		/// that outlasts the retries, instead of being lost. Off until a directory is set (<c>Logging:Elasticsearch:Spool:Directory</c>). It delivers at least once, so a
+		/// crash can send some events twice. One directory belongs to one provider. A <see cref="Elastic.Channels.BufferOptions.Spool"/> that an <see cref="IChannelSetup"/> sets wins.
+		/// <para>A change of the options replaces the shipper. The new one cannot open a directory the old one holds, so when the new options have a spool the old shipper is
+		/// shut down first: events logged until the new one is ready are not written.</para>
+		/// </summary>
+		public SpoolSettings? Spool { get; set; }
+
+		/// <summary>
 		/// Gets or sets the separate to use for <c>IList</c> semantic values.
 		/// </summary>
 		public string ListSeparator { get; set; } = ", ";

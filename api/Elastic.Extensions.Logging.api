@@ -6,7 +6,7 @@ using Elastic.Extensions.Logging: LogEvent
 using interface Elastic.Extensions.Logging.Common: ILogEventCreationOptions, ILogEventCreationOptions<>
 using Elastic.Ingest.Elasticsearch: IngestChannelOptionsBase<>
 using struct Elastic.Ingest.Elasticsearch: BootstrapMethod
-using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings
+using Elastic.Ingest.Elasticsearch.CommonSchema: ElasticTransportSettings, SpoolSettings
 using struct Elastic.Mapping: WiredStreamIngestEndpoint
 using Elastic.Transport: ITransport
 using Microsoft.Extensions.Configuration: IConfiguration
@@ -80,6 +80,7 @@ namespace Elastic.Extensions.Logging.Options
     string ListSeparator { get; set; }
     Action<LogEvent>? MapCustom { get; set; }
     ElasticTransportSettings ShipTo { get; set; }
+    SpoolSettings? Spool { get; set; }
     string[]? Tags { get; set; }
     ITransport? Transport { get; set; }
     WiredStreamIngestEndpoint? WiredStream { get; set; }
