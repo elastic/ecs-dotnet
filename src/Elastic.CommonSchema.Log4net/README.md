@@ -45,13 +45,14 @@ is supported and will directly set the appropriate ECS field.
 
 Apart from [mandatory fields](https://www.elastic.co/guide/en/ecs/current/ecs-guidelines.html#_general_guidelines), the output contains additional data:
 
-- `labels` is taken from `metadata` (string and boolean properties)
+- `labels` is taken from the string and boolean properties, and the message template (`MessageTemplate`) and arguments of a formatted message
 - `log.origin.file.name` is taken from `LocationInformation`
 - `log.origin.file.line` is taken from `LocationInformation`
 - `log.origin.function` is taken from `LocationInformation`
 - `event.created` is taken from timestamp
 - `event.timezone` is equal to local timezone
-- `host.hostname` is taken from `HostName` property
+- `host.name` is taken from the `log4net:HostName` property (log4net sets it to the machine name, and you can set it in `GlobalContext`). It is set on each event: it does not change the host of other events
+- `host.hostname` is the machine name, or `host.name` in `OTEL_RESOURCE_ATTRIBUTES`, or `ELASTIC_APM_HOST_NAME`, when one of those is set
 - `process.thread.id` is taken from `ThreadName` if it has numeric value
 - `process.thread.name` is taken from `ThreadName` if it doesn't have numeric value
 - `service.name` is taken from entry or calling assembly
@@ -59,68 +60,62 @@ Apart from [mandatory fields](https://www.elastic.co/guide/en/ecs/current/ecs-gu
 - `error.message` is taken from `ExceptionObject`
 - `error.type` is taken from `ExceptionObject`
 - `error.stacktrace` is taken from `ExceptionObject`
-- `metadata` is taken from properties. It also contains message template and arguments in case a formatted message was logged
+- `metadata` is taken from the other properties, such as numbers
+
+ECS fields set from a property, such as `host.os.family` or `service.version` (see ECS aware properties), apply to the event that carries them only.
+
+The layout writes the JSON straight to the appender's writer, without building a string first. The output and the new line after each event are the same as before.
 
 Sample log event output (formatted for readability):
 
 ```json
 {
-    "@timestamp": "2022-08-28T14:06:28.5121651+02:00",
-    "log.level": "INFO",
-    "message": "Hi! Welcome to example!",
-    "ecs.version": "9.0.0",
-    "log": {
-        "logger": "Elastic.CommonSchema.Log4net.Example.Program",
-        "original": null,
-        "origin": {
-            "file": {
-                "name": "C:\\Development\\Elastic.CommonSchema.Log4net.Example\\Program.cs",
-                "line": 17
-            },
-            "function": "Main"
-        }
+  "@timestamp": "2026-12-18T21:13:41.566437+01:00",
+  "log.level": "INFO",
+  "message": "Hi! Welcome",
+  "ecs.version": "9.3.0",
+  "log": {
+    "logger": "MyApp.Program",
+    "origin.file.line": 17,
+    "origin.file.name": "C:\\Development\\MyApp\\Program.cs",
+    "origin.function": "Main"
+  },
+  "labels": {
+    "MessageTemplate": "{0}! Welcome",
+    "0": "Hi"
+  },
+  "event": {
+    "created": "2026-12-18T21:13:41.566437+01:00",
+    "timezone": "Central European Standard Time"
+  },
+  "host": {
+    "os": {
+      "full": "macOS 26.7.3",
+      "platform": "Unix",
+      "version": "26.7.3"
     },
-    "labels": {
-        "MessageTemplate": "{0}! Welcome to example!"
-        "0": "Hi"
-    },
-    "agent": {
-        "type": "Elastic.CommonSchema.Log4net.Example",
-        "version": "1.0.0.0"
-    },
-    "event": {
-        "created": "2024-04-02T17:43:55.3829964+02:00",
-        "timezone": "W. Europe Standard Time"
-    },
-    "host": {
-        "os": {
-            "full": "Microsoft Windows 10.0.22631",
-            "platform": "Win32NT",
-            "version": "10.0.22631.0"
-        },
-        "architecture": "X64",
-        "hostname": "HGU780D3",
-        "name": "HGU780D3"
-    },
-    "process": {
-        "name": "Elastic.CommonSchema.Log4net.Example",
-        "pid": 39652,
-        "thread.id": 17,
-        "thread.name": ".NET Long Running Task",
-        "title": ""
-    },
-    "service": {
-        "name": "Elastic.CommonSchema.Log4net.Example",
-        "type": "dotnet",
-        "version": "1.0.0.0"
-    },
-    "user": {
-        "domain": "company",
-        "name": "user"
-    },
-    "metadata": {
-        "GlobalAmountProperty": 3.14
-    }
+    "architecture": "Arm64",
+    "hostname": "LAPTOP",
+    "name": "LAPTOP"
+  },
+  "process": {
+    "name": "MyApp",
+    "pid": 85751,
+    "thread.id": 1,
+    "title": ""
+  },
+  "service": {
+    "name": "MyApp",
+    "type": "dotnet",
+    "version": "1.0.0"
+  },
+  "user": {
+    "domain": "company",
+    "name": "me"
+  },
+  "metadata": {
+    "Order": 7
+  }
 }
 ```
 

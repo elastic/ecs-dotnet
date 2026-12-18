@@ -18,7 +18,7 @@ The .NET assemblies are published to NuGet under the package name [Elastic.Apm.N
 ## How to use from API
 
 ```csharp
-// Logged message will be in format of `trace-id|transation-id|span-id|InTransaction`
+// Logged message will be in format of `trace-id|transaction-id|span-id|InTransaction`
 // or `|||InTransaction` if the place holders are not available
 var consoleTarget = new ConsoleTarget("console");
 consoleTarget.Layout = 
