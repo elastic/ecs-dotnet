@@ -19,12 +19,9 @@ The main branch pushes new NuGet packages on successful CI builds to https://ci.
 
 ## Versioning
 
-The version of the Elastic.CommonSchema package matches the published ECS version, with the same corresponding branch names:
+The types follow one version of the [Elastic Common Schema](https://github.com/elastic/ecs): `EcsDocument.Version` (9.3.0 in the current source), which is also what a document writes to `ecs.version`. The templates that a [channel](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.Ingest.Elasticsearch.CommonSchema) registers when it bootstraps are those of the same ECS version, so the schema in Elasticsearch and the documents agree.
 
- - Nested Schema (The C# types are generated from this YAML file): https://github.com/elastic/ecs/blob/v1.4.0/generated/ecs/ecs_nested.yml
- - .NET types: https://github.com/elastic/ecs-dotnet/tree/v1.4.0
-
-The version numbers of the NuGet package must match the exact version of ECS used within Elasticsearch. Attempting to use mismatched versions, for example a NuGet package with version 1.2.0 against an Elasticsearch index configured to use an ECS template with version 1.1.0, will result in indexing and data problems.
+The version of the NuGet package is the release version of the repository, not the ECS version.
 
 ## Getting started
 
@@ -110,11 +107,28 @@ var ecsDocument = new EcsDocument
 Additionally ecs fields can be dynamically assigned through 
 
 ```csharp
-ecsDocument.AssignProperty("orchestrator.cluster.id", "id");
+ecsDocument.AssignField("orchestrator.cluster.id", "id");
 ```
 This will assign `ecsDocument.Orchestrator.ClusterId` to `"id"` and automatically create a new `Orchestrator` instance if needed.
 
-Any `string` or `boolean` value that is not a known `ecs` field will be assigned to `labels.*` everything else to `metatadata.*`
+Any `string` or `boolean` value that is not a known `ecs` field will be assigned to `labels.*` everything else to `metadata.*`
+
+### Serializing an ECS document
+
+```csharp
+string json = ecsDocument.Serialize();
+byte[] utf8 = ecsDocument.SerializeToUtf8Bytes();
+ecsDocument.Serialize(textWriter);   // writes the JSON of the document to a TextWriter, without the intermediate string
+ecsDocument.Serialize(bufferWriter); // writes the UTF-8 bytes to an IBufferWriter<byte>
+await ecsDocument.SerializeAsync(stream);
+```
+
+All of them write the same JSON. The `TextWriter` overload writes only the document: no new line.
+
+
+### Documents made with defaults share some objects
+
+`EcsDocument.CreateNewWithDefaults` gives every document the same `Host`, `Service`, `Container` and `Ecs` objects, because they come from a cache that is created once. `AssignField` copies them first when you set a field inside one of them (`host.os.family` for instance), so the other documents are not changed. Code that writes into the objects directly does not get that copy: `doc.Host.Name = "x"` changes the host of every document made from the same cache. Assign a new object (`doc.Host = new Host { Name = "x" }`) or use `AssignField("host.name", "x")` instead.
 
 #### A note on the `Metadata` property
 
