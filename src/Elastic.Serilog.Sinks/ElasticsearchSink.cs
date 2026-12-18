@@ -42,7 +42,7 @@ namespace Elastic.Serilog.Sinks
 		/// <summary>
 		/// The ILM Policy to apply, see the following for more details:
 		/// <para>https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html</para>
-		/// Defaults to `logs` which is shipped by default with Elasticsearch
+		/// Defaults to <c>null</c>: the bootstrap then sets no ILM policy in the template
 		/// </summary>
 		string? IlmPolicy { get; }
 
