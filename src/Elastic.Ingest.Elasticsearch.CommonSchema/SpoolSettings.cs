@@ -13,7 +13,7 @@ namespace Elastic.Ingest.Elasticsearch.CommonSchema
 	/// The settings of a durable disk spool for a shipper. A shipper keeps events in memory: a crash, or an Elasticsearch outage that outlasts the
 	/// retries, loses them. With a spool a batch is written to <see cref="Directory"/> before it is exported, and is sent again after a restart.
 	/// <para>The spool is off until <see cref="Directory"/> is set. It delivers at least once: a crash can send some documents twice. One directory
-	/// belongs to one shipper in one process; a second spool on the same directory throws when the shipper is created.</para>
+	/// belongs to one shipper in one process; a second spool on the same directory does not open: that shipper sends from memory and reports the error.</para>
 	/// <para>Every other option of the spool (dead letters, a budget shared between spools, the file system) is set in code, on the
 	/// <see cref="Elastic.Channels.BufferOptions.Spool"/> of the channel options.</para>
 	/// </summary>

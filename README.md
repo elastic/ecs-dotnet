@@ -71,6 +71,17 @@ Official NuGet packages can be referenced from [NuGet.org](https://www.nuget.org
 [ElasticBenchmarkDotNetExporter-nuget-url]:https://www.nuget.org/packages/Elastic.CommonSchema.BenchmarkDotNetExporter/
 [ElasticBenchmarkDotNetExporter-image]:https://img.shields.io/nuget/v/Elastic.CommonSchema.BenchmarkDotNetExporter.svg
 
+## Disk spooling
+
+The shippers (`Elastic.Serilog.Sinks`, `Elastic.NLog.Targets` and `Elastic.Extensions.Logging`) keep the events they have not sent yet in memory. Set a spool directory and they write each batch to disk first, so a crash or an Elasticsearch outage that outlasts the retries does not lose it. The spool is off until a directory is set, delivers at least once, and the BenchmarkDotNet exporter has none. See [disk spooling](docs/reference/disk-spooling.md).
+
+```csharp
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Elasticsearch(new[] { new Uri("http://localhost:9200") }, opts =>
+        opts.Spool = new SpoolSettings { Directory = "/var/lib/myapp/spool/logs" })
+    .CreateLogger();
+```
+
 ## Foundation Library
 
 ### [Elastic.CommonSchema](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.CommonSchema)
@@ -79,7 +90,7 @@ Foundational project that contains a full C# representation of ECS. [Learn more.
 
 ## Logging
 
-### [Elastic.Extensions.Logging](src/Elastic.Extensions.Logging/ReadMe.md)
+### [Elastic.Extensions.Logging](src/Elastic.Extensions.Logging/README.md)
 
 Elastic Stack (ELK) logger provider for `Microsoft.Extensions.Logging`.
 
@@ -190,7 +201,7 @@ var options = new ElasticsearchBenchmarkExporterOptions(url)
 };
 var exporter = new ElasticsearchBenchmarkExporter(options);
 
-var config = CreateDefaultConfig().With(exporter);
+var config = DefaultConfig.Instance.AddExporter(exporter);
 BenchmarkRunner.Run(typeof(Md5VsSha256), config);
 ```
 

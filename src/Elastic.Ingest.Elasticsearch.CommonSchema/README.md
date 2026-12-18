@@ -1,8 +1,8 @@
 # Elastic.Ingest.Elasticsearch.CommonSchema
 
-A specialization of [`Elastic.Ingest.Elasticsearch`](https://www.nuget.org/packages/Elastic.Ingest.Elasticsearch#readme-body-tab) that offers two channel implementations that make it easy to write ECS formatted data and bootstrap the target datastreams/indices with ECS mappings and settings.
+A specialization of [`Elastic.Ingest.Elasticsearch`](https://www.nuget.org/packages/Elastic.Ingest.Elasticsearch#readme-body-tab) that offers channel implementations that make it easy to write ECS formatted data to data streams, indices and wired streams, and bootstrap the target data streams/indices with ECS mappings and settings.
 
-**NOTE:** To use version `9.0.0` of this package you need atleast version `8.15.0` of the Elastic Stack.
+**NOTE:** Use Elasticsearch 8.15 or later. The ECS 9 templates this package registers use the `synthetic_source_keep` mapping parameter, which an older cluster can refuse (one on 8.13.2 did). Where a cluster refuses it, the bootstrap registers the templates again without the parameter. That fallback is tested against a simulated cluster, not against a real Elasticsearch older than 8.15.
 
 ## `EcsDataStreamChannel<TEvent>`
 
@@ -25,7 +25,7 @@ var doc = new EcsDocument
 { 
     Timestamp = DateTimeOffset.Now, 
     Message = "Hello World!", 
-}
+};
 channel.TryWrite(doc);
 ```
 
@@ -52,7 +52,7 @@ var doc = new CatalogDocument
     Created = date, 
     Title = "Hello World!", 
     Id = "hello-world" 
-}
+};
 channel.TryWrite(doc);
 ```
 
@@ -61,6 +61,23 @@ This will push data to `catalog-data-2023.01.1` because the `Timestamp` function
 The index format can also simply be a fixed string to write to an Elasticsearch alias/index.
 
 When an `Id` function is given the document is written with an `index` operation and that id, otherwise with `create`.
+
+To write to a write alias that Elasticsearch rolls over, give the name as it is (no placeholder) and set `isWriteAlias`. The alias and its first index have to exist, the channel does not create them:
+
+```csharp
+var options = new EcsIndexChannelOptions<CatalogDocument>(transport, "catalog-data", isWriteAlias: true);
+```
+
+## `EcsWiredStreamChannel<TEvent>`
+
+A channel that writes ECS documents to the Elasticsearch wired streams. Wired streams are in preview. Elasticsearch manages them, so nothing is bootstrapped.
+
+```csharp
+var channel = new EcsWiredStreamChannel<EcsDocument>(
+    new EcsWiredStreamChannelOptions<EcsDocument>(transport, WiredStreamIngestEndpoint.LogsEcs));
+```
+
+`logs.ecs` (the default) keeps the ECS field names as they are and needs Elasticsearch 9.4 or later, or serverless. `logs.otel` is for OpenTelemetry field names. `logs` normalises documents to OpenTelemetry on 9.2 and 9.3, ECS documents included. A classic data stream with `EcsDataStreamChannel` remains the better choice where you do not need a wired stream.
 
 ### Bootstrapping target Datastream or Index
 
@@ -89,3 +106,24 @@ If the index template already exists no further bootstrapping will occur.
 
 Just like `Elastic.Ingest.Elasticsearch` the channel is aware that `logs` and `metrics` have default component templates and ensures the new index tempate references them.
 
+## Disk spool
+
+A channel keeps its events in memory, so a crash or a long Elasticsearch outage loses them. `SpoolSettings` gives the buffer of a channel a durable disk spool (from `Elastic.Channels.DiskSpooling`): a batch is written to a directory before it is sent, and a batch that failed is sent after the next start. It is off until a directory is set and delivers at least once, so a crash can send some documents twice.
+
+```csharp
+var options = new EcsDataStreamChannelOptions<EcsDocument>(transport, dataStream);
+new SpoolSettings { Directory = "/var/lib/myapp/spool/logs" }.Apply(options.BufferOptions);
+var channel = new EcsDataStreamChannel<EcsDocument>(options);
+```
+
+One directory belongs to one channel in one process. `SpoolSettings` has `Directory`, `MaxBytes`, `Durability`, `FullMode`, `MaxAge` and `DrainWait`. `Apply` leaves a spool that the buffer already has alone; set `options.BufferOptions.Spool = new DiskSpool(new DiskSpoolOptions { ... })` yourself for the dead letter queue, a budget shared between spools and the other options that `SpoolSettings` does not have.
+
+## Shutting down
+
+Disposing a channel is not a flush. `ChannelShutdown.DrainAndDispose` waits, bounded, for what the channel accepted to be exported, disposes the channel and then the configuration of the transport you give it (`null` for a transport that is yours). With a spool the wait is `SpoolSettings.DefaultDrainWait`, ten seconds, unless you pass `drainMaxWait`: what is still on disk is sent by the next start, so there is no reason to wait for a cluster that is down.
+
+```csharp
+ChannelShutdown.DrainAndDispose(channel, ownedConfiguration: null, e => Console.Error.WriteLine(e), drainMaxWait: TimeSpan.FromSeconds(5));
+```
+
+Read more about the [disk spool in the shippers](https://github.com/elastic/ecs-dotnet/blob/main/docs/reference/disk-spooling.md).

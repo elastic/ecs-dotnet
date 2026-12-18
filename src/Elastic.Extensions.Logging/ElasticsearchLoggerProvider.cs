@@ -126,11 +126,6 @@ namespace Elastic.Extensions.Logging
 		/// <inheritdoc cref="ISupportExternalScope.SetScopeProvider"/>
 		public void SetScopeProvider(IExternalScopeProvider scopeProvider) => _scopeProvider = scopeProvider;
 
-		// a spool writes each event as the bulk operation that goes on the wire, with the serializer of the channel: a custom writer frames events its own way,
-		// and a channel with one does not take a spool. The events are the same documents either way.
-		private static LogEventWriter? EventWriterFor(ElasticsearchLoggerOptions loggerOptions) =>
-			loggerOptions.Spool?.Enabled == true ? null : LogEventWriterInstance;
-
 		private static void SetupChannelOptions(
 			IChannelSetup[] channelConfigurations,
 			IngestChannelOptionsBase<LogEvent> channelOptions,
@@ -141,6 +136,10 @@ namespace Elastic.Extensions.Logging
 				channelSetup.ConfigureChannel(channelOptions);
 			// after the setups: a spool that one of them sets wins
 			spool?.Apply(channelOptions.BufferOptions);
+			// a spool writes each event as the bulk operation that goes on the wire, with the serializer of the channel: a channel with a custom writer
+			// takes no spool, whether the spool came from the settings or from a setup. The events are the same documents either way.
+			if (channelOptions.BufferOptions.Spool is not null)
+				channelOptions.EventWriter = null;
 		}
 
 		/// <summary>
@@ -249,7 +248,7 @@ namespace Elastic.Extensions.Logging
 			{
 				var wiredOptions = new EcsWiredStreamChannelOptions<LogEvent>(transport, wiredStream)
 				{
-					EventWriter = EventWriterFor(loggerOptions),
+					EventWriter = LogEventWriterInstance,
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
 				};
 				SetupChannelOptions(_channelConfigurations, wiredOptions, loggerOptions.Spool);
@@ -275,7 +274,7 @@ namespace Elastic.Extensions.Logging
 				{
 					IlmPolicy = loggerOptions.IlmPolicy,
 					BootstrapMethod = loggerOptions.BootstrapMethod,
-					EventWriter = EventWriterFor(loggerOptions),
+					EventWriter = LogEventWriterInstance,
 					SerializerContexts = [LogEventJsonContext.Default, EcsJsonContext.Default]
 				};
 
