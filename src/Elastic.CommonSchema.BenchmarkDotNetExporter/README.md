@@ -17,7 +17,7 @@ var options = new ElasticsearchBenchmarkExporterOptions(url)
 };
 var exporter = new ElasticsearchBenchmarkExporter(options);
 
-var config = CreateDefaultConfig().With(exporter);
+var config = DefaultConfig.Instance.AddExporter(exporter);
 BenchmarkRunner.Run(typeof(Md5VsSha256), config);
 ```
 
@@ -52,9 +52,18 @@ Where the build cannot reach Elasticsearch, write the documents as newline delim
 var exporter = new ElasticsearchBenchmarkExporter(ElasticsearchBenchmarkExporterOptions.ToDirectory("artifacts/benchmarks"));
 ```
 
-One file per run, `benchmarks-dotnet-<namespace>-<timestamp>.ndjson`, in that directory. `OutputDirectory` does the same on options created with nodes; nothing is sent to Elasticsearch then.
+One file per run, `benchmarks-dotnet-<namespace>-<timestamp>.ndjson` (the namespace is `DataStreamNamespace`, `default` unless set, and the timestamp is UTC, `yyyyMMddTHHmmssfffZ`), in that directory. The directory is created when needed. `OutputDirectory` does the same on options created with nodes; nothing is sent to Elasticsearch then.
 
-Example _source from a search in Elasticsearch after a benchmark run:
+### Where the documents go
+
+By default the exporter writes to the data stream `benchmarks-dotnet-default`; `DataStreamNamespace` changes the last part. To write to an index or an alias instead, set `IndexFormat` to its name, or to a format with the timestamp of the document as `{0}` (`benchmarks-{0:yyyy.MM}`); `DataStreamNamespace` is then not used. With `IndexIsWriteAlias` the name is a write alias, as it is: the alias and its first index have to exist, the exporter does not create them. `BootstrapMethod` (default `None`) lets the exporter register the templates.
+
+### Limitations
+
+* The exporter has no [disk spool](https://github.com/elastic/ecs-dotnet/blob/main/docs/reference/disk-spooling.md). It sends the results once, when the run ends, and waits up to 20 seconds for them to be accepted. Where that can fail, write to a file.
+* A statistic that is `NaN` or infinite (the skewness or kurtosis of a benchmark whose iterations all took the same time, for instance) makes the export to Elasticsearch throw an `ArgumentException`, and none of the results of that run are sent ([#681](https://github.com/elastic/ecs-dotnet/issues/681)). The file output writes such a statistic as the string `"NaN"`.
+
+Example _source from a search in Elasticsearch after a benchmark run. The index name in it is from an older release:
 
 ```json
 {

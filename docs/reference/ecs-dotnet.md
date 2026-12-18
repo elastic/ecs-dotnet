@@ -29,13 +29,6 @@ Use [Elastic.Ingest.Elasticsearch.CommonSchema](https://github.com/elastic/ecs-d
 
 ### Versioning [_versioning]
 
-The version of the Elastic.CommonSchema package matches the published ECS version, with the same corresponding branch names:
+The types follow one version of the [Elastic Common Schema](https://github.com/elastic/ecs): `EcsDocument.Version` (9.3.0 in the current source), which is also what a document writes to `ecs.version`. The templates that a [channel](ecs-ingest-channels.md) registers when it bootstraps are those of the same ECS version, so the schema in Elasticsearch and the documents agree.
 
-* Nested Schema (The C# types are generated from this YAML file): [https://github.com/elastic/ecs/blob/v1.4.0/generated/ecs/ecs_nested.yml](https://github.com/elastic/ecs/blob/v1.4.0/generated/ecs/ecs_nested.yml)
-* .NET types: [https://github.com/elastic/ecs-dotnet/tree/v1.4.0](https://github.com/elastic/ecs-dotnet)
-
-The version numbers of the NuGet package must match the exact version of ECS used within Elasticsearch. Attempting to use mismatched versions, for example a NuGet package with version 1.2.0 against an Elasticsearch index configured to use an ECS template with version 1.1.0, will result in indexing and data problems.
-
-
-
-
+The version of the NuGet package is the release version of the repository, not the ECS version.

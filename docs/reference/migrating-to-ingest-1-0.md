@@ -6,7 +6,7 @@ applies_to:
 
 # Migrating to Elastic.Ingest 1.0 and Elastic.Transport 2.0
 
-The shippers and `Elastic.Ingest.Elasticsearch.CommonSchema` build on `Elastic.Ingest.Elasticsearch` 1.0 and `Elastic.Transport` 2.0. This is a breaking release. Using a shipper through configuration needs no change; code that builds channels or configures them does.
+The shippers and `Elastic.Ingest.Elasticsearch.CommonSchema` moved to `Elastic.Ingest.Elasticsearch` 1.0 and `Elastic.Transport` 2.0. This is a breaking release. Using a shipper through configuration needs no change; code that builds channels or configures them does. The current packages build on `Elastic.Ingest.Elasticsearch` 1.2.0 and `Elastic.Transport` 2.2.0; [what 1.1 and 1.2 add](#since-1-0) is at the end of this page and needs no migration.
 
 ## API changes
 
@@ -41,3 +41,13 @@ The full public API diff is in `api/`.
   * Serilog: one node is a single-node pool (it was a static pool); `ElasticCloud(endpoint, cloudId, ...)` with both no longer throws, the cloud id is used; a cloud id without credentials throws an `InvalidOperationException` (it was an `ArgumentException`).
   * NLog and `Elastic.Extensions.Logging`: with an API key and a username and password both set on a node pool, the API key is used (it was the username and password); with nodes and a cloud id both set, the cloud id is used (it was the nodes); `Sniffing: true` with one node is a sniffing pool.
   * BenchmarkDotNet exporter: `Username` and `Password` (or `ApiKey`) are applied to a node pool too, they were only used with a cloud id; a cloud id without credentials throws an `InvalidOperationException` (it was an `Exception`).
+
+## What 1.1 and 1.2 add [since-1-0]
+
+None of this changes existing code. A shipper behaves as before until you use it.
+
+* **Disk spool** (Ingest 1.2, `Elastic.Channels.DiskSpooling`). The Serilog sink, the NLog target and the Microsoft.Extensions.Logging provider can write each batch to a directory before sending it, so a crash or an Elasticsearch outage that outlasts the retries does not lose it. It is off until a directory is set. See [disk spooling](disk-spooling.md).
+* **Shutdown with a spool waits at most ten seconds** for the events in flight (`DrainWait`), because what is on disk is sent by the next start. Without a spool the shutdown behaves as described under Dispose above.
+* **Transport 2.1 and 2.2** add to the transport only: a way for a wrapper package to extend the configuration keys (2.1) and `PostData.ReadOnlySequence` (2.2). The shippers need Transport 2.2 because Ingest 1.2 does.
+
+Ingest 1.1 added a strict channel options reader and `AddIngestChannel(IConfiguration)`, and 1.2 added a channel for the Elastic Agent HTTP endpoint input. The shippers use neither: they are for code that builds its own channels with `Elastic.Ingest.Elasticsearch`.
