@@ -33,7 +33,7 @@ Add a reference to the [Elastic.Apm.NLog](http://nuget.org/packages/Elastic.Apm.
 ### How to use from API [_how_to_use_from_api]
 
 ```csharp
-// Logged message will be in format of `trace-id|transation-id|span-id|InTransaction`
+// Logged message will be in format of `trace-id|transaction-id|span-id|InTransaction`
 // or `|||InTransaction` if the place holders are not available
 var consoleTarget = new ConsoleTarget("console");
 consoleTarget.Layout =

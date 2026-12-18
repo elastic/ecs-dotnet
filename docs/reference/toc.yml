@@ -16,6 +16,7 @@ toc:
       - file: _elasticsearch_security.md
       - file: ecs-ingest-channels.md
       - file: serilog-data-shipper.md
+      - file: nlog-data-shipper.md
       - file: extensions-logging-data-shipper.md
       - file: benchmark-dotnet-data-shipper.md
   - file: migrating-to-ingest-1-0.md

@@ -2,6 +2,8 @@
 
 This Layout implementation formats an NLog event into a JSON representation that adheres to the Elastic Common Schema specification.
 
+To send the events straight to Elasticsearch instead of writing them to a file or the console, use the [`ElasticsearchTarget`](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.NLog.Targets) of `Elastic.NLog.Targets`.
+
 ## Packages
 
 The .NET assemblies are published to NuGet under the package name [Elastic.CommonSchema.NLog](http://nuget.org/packages/Elastic.CommonSchema.NLog)
@@ -43,69 +45,51 @@ the NLog FileTarget and [Elastic Filebeat](https://www.elastic.co/downloads/beat
 
 ## EcsLayout Parameter Options
 
-* **Metadata Options**
-  - _IncludeEventProperties_ - Include LogEvent properties as metadata. Default: `true`
-  - _IncludeScopeProperties_ - Include NLog Scope Context Properties as metadata. Default: `false`
-  - _ExcludeProperties_ - Comma separated string with names which properties to exclude.
+Every option is an NLog layout unless it says otherwise, so it can use layout renderers. An option with no default is not set.
 
-* **Event Options**
-  - _EventAction_ - 
-  -	_EventCategory_ - 
-  -	_EventId_ - 
-  -	_EventKind_ - 
-  -	_EventSeverity_ - 
+| Option | Default | Sets |
+|---|---|---|
+| `IncludeEventProperties` | `true` | Plain boolean. Event properties become `metadata` (and `labels` for strings and booleans) |
+| `IncludeScopeProperties` | `false` | Plain boolean. Scope context properties become `metadata` |
+| `ExcludeProperties` | | Comma separated names of properties to leave out |
+| `IncludeAspNetProperties` | `true` | Plain boolean. The ASP.NET options below only apply when the NLog.Web layout renderers are registered |
+| `IncludeDefaultAgent` | `false` | Plain boolean. Set `agent.type` and `agent.version` to this library. Leave it off for a file: the collector is the agent. `ElasticsearchTarget` turns it on |
+| `MessageTemplate` | `${onhasproperties:${message:raw=true}}` | The top level `MessageTemplate` field |
+| `EventAction` | `${event-properties:EventName}` | `event.action` |
+| `EventCode` | `${event-properties:EventId}` | `event.code` |
+| `EventCategory`, `EventId`, `EventKind`, `EventSeverity`, `EventDurationMs` | | `event.category`, `event.id`, `event.kind`, `event.severity`, `event.duration`. `EventDurationMs` defaults to `${aspnet-request-duration}` with NLog.Web 5 or later |
+| `AgentId`, `AgentName`, `AgentType`, `AgentVersion` | | `agent.*` |
+| `ProcessExecutable` | `${processname:FullName=true}` | `process.executable` |
+| `ProcessId` | `${processid}` | `process.pid` |
+| `ProcessName` | `${processname:FullName=false}` | `process.name` |
+| `ProcessThreadId` | `${threadid}` | `process.thread.id` |
+| `ProcessThreadName` | | `process.thread.name` |
+| `ProcessTitle` | `${processinfo:MainWindowTitle:whenEmpty=${assembly-version:cached=true}}` | `process.title` |
+| `ServerAddress`, `ServerDomain`, `ServerIp` | | `server.*` |
+| `ServerUser` | `${environment-user}` | `server.user.name` |
+| `HostId`, `HostIp` | | `host.id`, `host.ip` |
+| `HostName` | `${hostname}` | `host.hostname` |
+| `LogOriginCallSiteMethod` | `${exception:format=method}` | `log.origin.function` |
+| `LogOriginCallSiteFile` | `${exception:format=source}` | `log.origin.file.name` |
+| `LogOriginCallSiteLine` | | `log.origin.file.line` |
+| `ApmTraceId`, `ApmSpanId` | The trace id and span id of `Activity.Current` | `trace.id`, `span.id`. With `Elastic.Apm.NLog` loaded the defaults are `${ElasticApmTraceId}` and `${ElasticApmSpanId}` |
+| `ApmTransactionId` | `${ElasticApmTransactionId}` when `Elastic.Apm.NLog` is loaded, otherwise none | `transaction.id` |
+| `ApmServiceName`, `ApmServiceNodeName`, `ApmServiceVersion` | `${ElasticApmServiceName}`, `${ElasticApmServiceNodeName}`, `${ElasticApmServiceVersion}` | `service.name`, `service.node.name`, `service.version`. Same condition as above |
+| `ServiceEnvironment` | | `service.environment` |
+| `HttpRequestId` | `${aspnet-TraceIdentifier}` | `http.request.id` |
+| `HttpRequestMethod` | `${aspnet-request-method}` | `http.request.method` |
+| `RequestBodyBytes` | `${aspnet-request-contentlength}` | `http.request.body.bytes` |
+| `HttpRequestReferrer` | `${aspnet-request-referrer}` | `http.request.referrer` |
+| `HttpResponseStatusCode` | `${aspnet-response-statuscode}` | `http.response.status_code` |
+| `UrlScheme` | `${aspnet-request-url:IncludeScheme=true:IncludeHost=false:IncludePath=false}` | `url.scheme` |
+| `UrlDomain` | `${aspnet-request-url:IncludeScheme=false:IncludeHost=true:IncludePath=false}` | `url.domain` |
+| `UrlPath` | `${aspnet-request-url:IncludeScheme=false:IncludeHost=false:IncludePath=true}` | `url.path` |
+| `UrlPort` | `${aspnet-request-url:IncludeScheme=false:IncludeHost=false:IncludePath=false:IncludePort=true}` | `url.port` |
+| `UrlQuery` | `${aspnet-request-url:IncludeScheme=false:IncludeHost=false:IncludePath=false:IncludeQueryString=true}` | `url.query` |
+| `UrlUserName` | `${aspnet-user-identity}` | `url.username` |
 
-* **Agent Options**
-  - _AgentId_ - 
-  - _AgentName_ - 
-  - _AgentType_ - 
-  - _AgentVersion_ - 
+The `<metadata>`, `<label>` and `<tag>` elements add your own fields, as in the example above. In code, `EnrichAction` (an `Action<EcsDocument, LogEventInfo>`) changes the document last, before it is written.
 
-* **Process Options**
-  - _ProcessExecutable_ - Default: `${processname:FullName=true}`
-  - _ProcessId_ - Default: `${processid}`
-  - _ProcessName_ - Default: `${processname:FullName=false}`
-  - _ProcessTitle_ - Default: `${processinfo:MainWindowTitle}`
-  - _ProcessThreadId_ - Default: `${threadid}`
-  - _ProcessThreadName_ -
-
-* **Server Options**
-  -	_ServerAddress_ -
-  -	_ServerIp_ -
-  -	_ServerUser_ - Default: `${environment-user}`
-
-* **Host Options**
-  -	_HostId_ -
-  -	_HostIp_ - 
-  -	_HostName_ - Default: `${machinename}`
-
-* **Log Origin Options**
-  - _LogOriginCallSiteMethod_ - Default: `${exception:format=method}`
-  - _LogOriginCallSiteFile_ - Default: `${exception:format=source}`
-  - _LogOriginCallSiteLine_ -
-
-* **Http Options**
-  - _HttpRequestId_ - Default: `${aspnet-trace-identifier}`
-  - _HttpRequestMethod_ - Default: `${aspnet-request-method}`
-  - _HttpRequestBytes_ - Default: `${aspnet-request-contentlength}`
-  - _HttpRequestReferrer_ - Default: `${aspnet-request-referrer}`
-  - _HttpResponseStatusCode_ - Default: `${aspnet-response-statuscode}`
-
-* **Url Options**
-  - _UrlScheme_ - Default: `${aspnet-request-url:IncludeScheme=true:IncludeHost=false:IncludePath=false}`
-  - _UrlDomain_ - Default: `${aspnet-request-url:IncludeScheme=false:IncludeHost=true:IncludePath=false}`
-  - _UrlPath_ - Default: `${aspnet-request-url:IncludeScheme=false:IncludeHost=false:IncludePath=true}`
-  - _UrlPort_ - Default: `${aspnet-request-url:IncludeScheme=false:IncludeHost=false:IncludePath=false:IncludePort=true}`
-  - _UrlQuery_ - Default: `${aspnet-request-url:IncludeScheme=false:IncludeHost=false:IncludePath=false:IncludeQueryString=true}`
-  - _UrlUserName_ - Default: `${aspnet-user-identity}`
-
-* **Trace Options**
-  - _ApmTraceId_ - Default: `System.Diagnostics.Activity.Current.TraceId`
-  - _ApmSpanId_ - Default: `System.Diagnostics.Activity.Current.SpanId`
-
-* **Transaction Options**
-  - _ApmTransactionId_ - Default: `${ElasticApmTransactionId}`
-  - 
 ### ECS Aware Message Templates
 
 Additionally any valid ECS log template properties that is available under `LogTemplateProperties.*` e.g `LogTemplateProperties.TraceId`
@@ -119,50 +103,56 @@ Will override `trace.id` on the resulting ECS json document.
 
 
 ## Example output from EcsLayout
-An example of the output is given below:
+
+An example of the output is given below (one line in the real output, formatted here for reading; the values depend on the machine):
 
 ```json
 {
-  "@timestamp": "2020-02-20T16:07:06.7109766+11:00",
+  "@timestamp": "2026-12-18T21:16:09.1504+01:00",
   "log.level": "Info",
-  "message": "Info \"X\" 2.2",
-  "ecs.version": "9.0.0",
+  "message": "Info X 2.2",
+  "ecs.version": "9.3.0",
   "log": {
-    "logger": "Elastic.CommonSchema.NLog.Tests.LogTestsBase"
+    "logger": "MyApp.Program"
   },
   "labels": {
     "ValueX": "X"
   },
-  "agent": {
-    "type": "Elastic.CommonSchema.NLog",
-    "version": "1.6.0"
-  },
   "event": {
-    "created": "2020-02-20T16:07:06.7109766+11:00",
+    "created": "2026-12-18T21:16:09.1504+01:00",
     "severity": 6,
-    "timezone": "Romance Standard Time"
+    "timezone": "Central European Standard Time"
   },
   "host": {
-    "ip": [ "127.0.0.1" ],
-    "name": "LOCALHOST"
+    "os": {
+      "full": "macOS 26.7.3",
+      "platform": "Unix",
+      "version": "26.7.3"
+    },
+    "architecture": "Arm64",
+    "hostname": "LAPTOP"
   },
   "process": {
-    "executable": "C:\\Program Files\\dotnet\\dotnet.exe",
+    "executable": "/usr/local/share/dotnet/dotnet",
     "name": "dotnet",
-    "pid": 17592,
-    "thread.id": 17592,
-    "title": "15.0.0.0"
+    "pid": 88343,
+    "thread.id": 1,
+    "title": "1.0.0.0"
   },
-  "server": { "user": { "name": "MyUser" } },
+  "server": {
+    "user": {
+      "name": "me"
+    }
+  },
   "service": {
-    "name": "Elastic.CommonSchema",
+    "name": "MyApp",
     "type": "dotnet",
-    "version": "1.6.0"
+    "version": "1.0.0"
   },
   "metadata": {
     "SomeY": 2.2
   },
-  "MessageTemplate": "Info {ValueX} {SomeY} {NotX}"
+  "MessageTemplate": "Info {ValueX} {SomeY}"
 }
 ```
 
