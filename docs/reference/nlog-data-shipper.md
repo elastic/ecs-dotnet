@@ -167,7 +167,7 @@ By default the events wait in memory, and a crash, or an Elasticsearch that is d
 ```
 
 * The spool delivers at least once. A crash can send some documents twice. On an index, set `IndexEventId` to a stable id to make a repeat harmless. In a data stream, accept duplicates.
-* One directory belongs to one target in one process. A second spool on the same directory throws when the target starts.
+* One directory belongs to one target in one process. A second spool on the same directory does not open: that target sends from memory, as without a spool, and reports the error through the `InternalLogger`. Give each target its own directory.
 * A batch that fails to send stays on disk. After a restart the spool sends it without writing it again.
 * Dead letters, a disk budget shared between spools, and a different file system or clock are set in code only, through `ConfigureChannel` and `BufferOptions.Spool`. A spool set in `ConfigureChannel` wins over the attributes.
 
