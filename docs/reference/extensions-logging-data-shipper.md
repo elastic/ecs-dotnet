@@ -272,25 +272,20 @@ By default the provider keeps events in memory: a crash, or an Elasticsearch out
 What to know:
 
 - Delivery is at least once. A crash can send some documents twice, so accept duplicates in a data stream.
-- One directory belongs to one provider in one process. A second spool on the same directory throws when the channel is created.
-- With a spool the provider does not set its own event writer: the channel serializes the documents with its own serializer, and they are the same documents. A channel with a custom `EventWriter`, set by an `IChannelSetup`, does not take a spool.
+- One directory belongs to one provider in one process. A second spool on the same directory does not open: that provider sends from memory, as without a spool, and reports nothing, because the provider has no channel listener. Give each provider its own directory.
+- With a spool the provider does not set its own event writer: the channel serializes the documents with its own serializer, and they are the same documents. A custom `EventWriter` that an `IChannelSetup` sets is dropped when the channel has a spool.
 - Changing the options at run time (a reload of the configuration) replaces the provider's shipper. The new one cannot open a directory the old one still holds, so when the new options have a spool the old shipper is shut down first, and events logged until the new one is ready are not written. A reload that leaves the spool off does not do this.
 - A `BufferOptions.Spool` set by an `IChannelSetup` wins over the `Spool` settings.
 - Dead letters, a disk budget shared between spools, the file system and the clock can only be set in code, on the channel options:
 
 ```csharp
 using Elastic.Channels.DiskSpooling;
-using Elastic.Ingest.Elasticsearch.CommonSchema;
 
 loggingBuilder.AddElasticsearch(
-    // the settings turn the provider's own event writer off, which a spool needs
-    options => options.Spool = new SpoolSettings { Directory = "/var/spool/myapp/logs" },
-    // and the spool from the channel setup wins over the settings
+    options => { },
     channelOptions => channelOptions.BufferOptions.Spool =
-        new DiskSpool(new DiskSpoolOptions { Directory = "/var/spool/myapp/logs" }));
+        new DiskSpool(new DiskSpoolOptions { Directory = "/var/spool/myapp/logs", DeadLetterOn = DeadLetterReason.Rejected }));
 ```
-
-Set `Spool:Directory` in the settings even when the spool itself is built in code: a spool that only the channel setup sets does not turn off the provider's own event writer, and the channel then throws that it does not support records.
 
 See [Disk spooling](disk-spooling.md) for the behaviour in full and the [Elastic.Channels.DiskSpooling README](https://github.com/elastic/elastic-ingest-dotnet/blob/main/src/Elastic.Channels.DiskSpooling/README.md) for the spool itself.
 
