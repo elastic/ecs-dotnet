@@ -22,11 +22,17 @@ which will set 3 properties for log lines that are created during a transaction:
 - `ElasticApmTransactionId`
 - `ElasticApmSpanId`
 
-These two properties are printed to the Console using the `outputTemplate` parameter, of course they can 
+These properties are printed to the Console using the `outputTemplate` parameter, of course they can 
 be used with any sink, you could consider using a filesystem sink and 
 [Elastic Filebeat](https://www.elastic.co/downloads/beats/filebeat) for durable and reliable ingestion. 
 This enricher is also compatible with the 
 [Elastic.CommonSchema.Serilog](https://www.nuget.org/packages/Elastic.CommonSchema.Serilog) package.
+
+`ElasticApmSpanId` is only set while a span is active. Whenever the agent is configured, every log line also gets
+`ElasticApmServiceName`, `ElasticApmServiceVersion` and `ElasticApmServiceNodeName`, and `ElasticApmGlobalLabels` when
+the agent has global labels. The ECS formatter and the Elastic.Serilog.Sinks data shipper write the trace, transaction
+and span ids to `trace.id`, `transaction.id` and `span.id`, and the service properties to `service.name`,
+`service.version` and `service.node.name`.
 
 ## Prerequisite
 
