@@ -429,7 +429,7 @@ The same settings as arguments of the two long `Elasticsearch` and `ElasticCloud
 In `appsettings.json` the arguments need `bootstrapMethod` next to them, as every other argument does, or they are ignored. The keys of the settings section do not.
 
 * The spool delivers at least once. After a crash some documents can be sent twice: write to an index with an `_id`, or accept the duplicates in a data stream.
-* One directory belongs to one sink in one process. A second spool on the same directory throws when the sink is created.
+* One directory belongs to one sink in one process. A second spool on the same directory does not open: that sink sends from memory, as without a spool, and reports the error to `SelfLog`. Give each sink its own directory.
 * A batch that Elasticsearch did not take stays on disk, and a restart sends it without a new write.
 * A shutdown waits `DrainWait` for what is in flight, and not for a cluster that is down: what is on disk is sent by the next start. Without that, the wait would be the request timeout times the number of exports, many minutes. Call `Log.CloseAndFlush()`.
 * A `BufferOptions.Spool` that `ConfigureChannel` sets wins over `Spool`. That is where the options that have no setting live: dead letters, a disk budget shared between spools, the file system and the clock.
