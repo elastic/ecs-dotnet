@@ -42,7 +42,8 @@ namespace Elastic.Extensions.Logging.Options
 		public bool IncludeActivityData { get; set; } = true;
 
 		/// <summary>
-		/// The data stream to log into, defaults to <c>logs-generic-default</c> if neither <see cref="DataStream"/> or <see cref="Index"/> is set.
+		/// The data stream to log into, defaults to <c>logs-dotnet-default</c> if neither <see cref="DataStream"/> or <see cref="Index"/> is set.
+		/// Ignored when <see cref="Index"/> or <see cref="WiredStream"/> is set.
 		/// </summary>
 		public DataStreamNameOptions? DataStream { get; set; }
 
@@ -65,7 +66,7 @@ namespace Elastic.Extensions.Logging.Options
 		/// <summary>
 		/// The index to log into, if this is not set the logger integration will assume it will write into datastreams <see cref="DataStream"/>.
 		/// <para>
-		/// If both <see cref="Index"/> and <see cref="DataStream"/> are set <see cref="DataStream"/> takes precedence.
+		/// If both <see cref="Index"/> and <see cref="DataStream"/> are set <see cref="Index"/> takes precedence, and <see cref="WiredStream"/> takes precedence over both.
 		/// </para>
 		/// <para>
 		/// If neither <see cref="Index"/> and <see cref="DataStream"/> are set a default for <see cref="DataStream"/> will be assumed namely
