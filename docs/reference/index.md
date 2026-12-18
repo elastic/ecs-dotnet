@@ -31,7 +31,7 @@ var doc = EcsDocument.CreateNewWithDefaults<EcsDocument>();
 doc = new EcsDocument();
 ```
 
-[Lean more about Elastic.CommonSchema](/reference/ecs-dotnet.md).
+[Learn more about Elastic.CommonSchema](/reference/ecs-dotnet.md).
 
 
 ## Log formatters [_log_formatters]
@@ -53,7 +53,11 @@ Currently these shippers support Elastic Cloud & Elasticsearch but other outputs
 * [`Elastic.Extensions.Logging`](/reference/extensions-logging-data-shipper.md)
 * [`Elastic.CommonSchema.BenchmarkDotNetExporter`](/reference/benchmark-dotnet-data-shipper.md)
 
+The NLog target, `Elastic.NLog.Targets`, is the third logging shipper; its [readme](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.NLog.Targets) describes it.
+
 All the data shippers utilize [`Elastic.Ingest.Elasticsearch.CommonSchema`](/reference/ecs-ingest-channels.md) to send events to Elasticsearch.
+
+The Serilog sink, the NLog target and the Microsoft.Extensions.Logging provider can keep what they have not sent yet on disk, so that a crash or an outage does not lose it. See [disk spooling](/reference/disk-spooling.md).
 
 
 ## Enrichers [_enrichers]
@@ -74,4 +78,4 @@ At its core all data shippers depend on [Elastic.Transport](https://github.com/e
 
 The data shipper libraries all depend upon the push based ingestion abstractions from [Elastic.Ingest.*](https://github.com/elastic/elastic-ingest-dotnet) that presents an easy to use `System.Threading.Channels` backed method to push events as batches at variable rates to external datasources.
 
-[Lean more about Elastic.Ingest.Elasticsearch.CommonSchema](/reference/ecs-ingest-channels.md).
+[Learn more about Elastic.Ingest.Elasticsearch.CommonSchema](/reference/ecs-ingest-channels.md).
