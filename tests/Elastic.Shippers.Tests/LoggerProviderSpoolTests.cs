@@ -121,6 +121,39 @@ public class LoggerProviderSpoolTests
 		finally { Delete(directory); }
 	}
 
+	// a spool that a channel setup makes in code, without the Spool settings, is as good as one from the settings
+	private sealed class SpoolInCode(string directory) : IChannelSetup
+	{
+		public void ConfigureChannel(IngestChannelOptionsBase<Elastic.Extensions.Logging.LogEvent> channelOptions)
+		{
+			channelOptions.BufferOptions.OutboundBufferMaxSize = 1;
+			channelOptions.BufferOptions.ExportBackoffPeriod = _ => TimeSpan.Zero;
+			channelOptions.BufferOptions.ExportMaxRetries = 1;
+			channelOptions.BufferOptions.Spool = new DiskSpool(new DiskSpoolOptions { Directory = directory });
+		}
+	}
+
+	[Test, Timeout(60_000)]
+	public async Task ASpoolThatAChannelSetupMakesInCodeIsTaken(CancellationToken cancellationToken)
+	{
+		var directory = TempDirectory();
+		try
+		{
+			var down = new SpoolCluster(503);
+			using (var provider = new ElasticsearchLoggerProvider(new RaisingOptionsMonitor(new ElasticsearchLoggerOptions { Transport = Transport(down) }), [new SpoolInCode(directory)]))
+			{
+				provider.CreateLogger("spool").LogInformation("spooled in code");
+				await down.FirstBulk();
+				await Task.Yield();
+			}
+
+			var up = new SpoolCluster(200);
+			using (new ElasticsearchLoggerProvider(new RaisingOptionsMonitor(new ElasticsearchLoggerOptions { Transport = Transport(up) }), [new SpoolInCode(directory)]))
+				(await up.BulkBodies(1)).Should().Contain("spooled in code");
+		}
+		finally { Delete(directory); }
+	}
+
 	[Test]
 	public void TheSpoolBindsFromTheLoggingSection()
 	{

@@ -26,6 +26,9 @@ Choose one of our data shipping loggers:
 
 * [`Elastic.Serilog.Sinks`](/reference/serilog-data-shipper.md)
 * [`Elastic.Extensions.Logging`](/reference/extensions-logging-data-shipper.md)
+* [`Elastic.NLog.Targets`](https://github.com/elastic/ecs-dotnet/tree/main/src/Elastic.NLog.Targets)
+
+A data shipper keeps the events it has not sent yet in memory. To keep them through a crash or an Elasticsearch outage, switch on the [disk spool](/reference/disk-spooling.md), or write the logs to a file with a formatter and ship the file as in step 3.
 
 
 ## Step 2: Enable APM log correlation (optional) [setup-step-2]

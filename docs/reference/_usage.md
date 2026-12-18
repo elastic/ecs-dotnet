@@ -88,11 +88,26 @@ var ecsDocument = new EcsDocument
 Additionally, ECS fields can be dynamically assigned through
 
 ```csharp
-ecsDocument.AssignProperty("orchestrator.cluster.id", "id");
+ecsDocument.AssignField("orchestrator.cluster.id", "id");
 ```
 
 This will assign `ecsDocument.Orchestrator.ClusterId` to `"id"` and automatically create a new `Orchestrator` instance if needed.
 
-Any `string` or `boolean` value that is not a known `ecs` field will be assigned to `labels.*` and everything else to `metatadata.*`
+Any `string` or `boolean` value that is not a known `ecs` field will be assigned to `labels.*` and everything else to `metadata.*`
+
+## Serializing an ECS document [_serializing]
+
+```csharp
+string json = ecsDocument.Serialize();
+byte[] utf8 = ecsDocument.SerializeToUtf8Bytes();
+ecsDocument.Serialize(textWriter);   // writes the JSON of the document to a TextWriter, without the intermediate string
+ecsDocument.Serialize(bufferWriter); // writes the UTF-8 bytes to an IBufferWriter<byte>
+await ecsDocument.SerializeAsync(stream);
+```
+
+All of them write the same JSON. The `TextWriter` overload writes only the document: no new line.
 
 
+## Documents made with defaults share some objects [_shared_defaults]
+
+`EcsDocument.CreateNewWithDefaults` gives every document the same `Host`, `Service`, `Container` and `Ecs` objects, because they come from a cache that is created once. `AssignField` copies them first when you set a field inside one of them (`host.os.family` for instance), so the other documents are not changed. Code that writes into the objects directly does not get that copy: `doc.Host.Name = "x"` changes the host of every document made from the same cache. Assign a new object (`doc.Host = new Host { Name = "x" }`) or use `AssignField("host.name", "x")` instead.

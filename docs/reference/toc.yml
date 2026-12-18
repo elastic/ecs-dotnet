@@ -15,6 +15,7 @@ toc:
     children:
       - file: _elasticsearch_security.md
       - file: ecs-ingest-channels.md
+      - file: disk-spooling.md
       - file: serilog-data-shipper.md
       - file: nlog-data-shipper.md
       - file: extensions-logging-data-shipper.md
