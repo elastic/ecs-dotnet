@@ -63,9 +63,11 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("level")]
     ConfidenceLevel Level { get; set; }
     [DataMember(Name = "lower")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonPropertyName("lower")]
     double Lower { get; set; }
     [DataMember(Name = "margin")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonPropertyName("margin")]
     double Margin { get; set; }
 
@@ -86,14 +88,17 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("confidence_interval")]
     BenchmarkConfidence ConfidenceInterval { get; }
     [DataMember(Name = "interquartile_range")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("interquartile_range")]
     double InterquartileRange { get; }
     [DataMember(Name = "kurtosis")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("kurtosis")]
     double Kurtosis { get; }
     [DataMember(Name = "lower_fence")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("lower_fence")]
     double LowerFence { get; }
@@ -102,14 +107,17 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("lower_outliers")]
     double[] LowerOutliers { get; }
     [DataMember(Name = "max")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("max")]
     double Max { get; }
     [DataMember(Name = "mean")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("mean")]
     double Mean { get; }
     [DataMember(Name = "median")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("median")]
     double Median { get; }
@@ -118,6 +126,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("memory")]
     BenchmarkGcStats Memory { get; }
     [DataMember(Name = "min")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("min")]
     double Min { get; }
@@ -130,22 +139,27 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("percentiles")]
     Percentiles Percentiles { get; }
     [DataMember(Name = "q1")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("q1")]
     double Q1 { get; }
     [DataMember(Name = "q3")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("q3")]
     double Q3 { get; }
     [DataMember(Name = "skewness")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("skewness")]
     double Skewness { get; }
     [DataMember(Name = "standard_deviation")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("standard_deviation")]
     double StandardDeviation { get; }
     [DataMember(Name = "standard_error")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("standard_error")]
     double StandardError { get; }
@@ -155,6 +169,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("success")]
     bool Success { get; }
     [DataMember(Name = "upper_fence")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("upper_fence")]
     double UpperFence { get; }
@@ -163,6 +178,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     [JsonPropertyName("upper_outliers")]
     double[] UpperOutliers { get; }
     [DataMember(Name = "variance")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("variance")]
     double Variance { get; }
@@ -402,38 +418,47 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
     Percentiles()
     Percentiles(PercentileValues values)
     [DataMember(Name = "p0")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p0")]
     double P0 { get; }
     [DataMember(Name = "p100")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p100")]
     double P100 { get; }
     [DataMember(Name = "p25")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p25")]
     double P25 { get; }
     [DataMember(Name = "p50")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p50")]
     double P50 { get; }
     [DataMember(Name = "p67")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p67")]
     double P67 { get; }
     [DataMember(Name = "p80")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p80")]
     double P80 { get; }
     [DataMember(Name = "p85")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p85")]
     double P85 { get; }
     [DataMember(Name = "p90")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p90")]
     double P90 { get; }
     [DataMember(Name = "p95")]
+    [JsonConverter(typeof(Elastic.CommonSchema.BenchmarkDotNetExporter.Domain.FiniteDoubleJsonConverter))]
     [JsonInclude]
     [JsonPropertyName("p95")]
     double P95 { get; }
