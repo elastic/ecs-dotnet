@@ -70,7 +70,13 @@ namespace Elastic.Serilog.Sinks
 			long? spoolMaxBytes = null,
 			SpoolDurability? spoolDurability = null,
 			SpoolFullMode? spoolFullMode = null,
-			TimeSpan? spoolMaxAge = null
+			TimeSpan? spoolMaxAge = null,
+			TimeSpan? spoolDrainWait = null,
+
+			string? indexFormat = null,
+			int? indexOffsetHours = null,
+			bool? indexIsWriteAlias = null,
+			WiredStreamIngestEndpoint? wiredStream = null
 		)
 		{
 			if (nodes.Count == 0)
@@ -94,7 +100,8 @@ namespace Elastic.Serilog.Sinks
 			);
 
 			SetBufferOptions(sinkOptions, maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
-			sinkOptions.Spool = Spool(spoolDirectory, spoolMaxBytes, spoolDurability, spoolFullMode, spoolMaxAge);
+			SetIndexOptions(sinkOptions, indexFormat, indexOffsetHours, indexIsWriteAlias, wiredStream);
+			sinkOptions.Spool = Spool(spoolDirectory, spoolMaxBytes, spoolDurability, spoolFullMode, spoolMaxAge, spoolDrainWait);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}
@@ -142,7 +149,13 @@ namespace Elastic.Serilog.Sinks
 			long? spoolMaxBytes = null,
 			SpoolDurability? spoolDurability = null,
 			SpoolFullMode? spoolFullMode = null,
-			TimeSpan? spoolMaxAge = null
+			TimeSpan? spoolMaxAge = null,
+			TimeSpan? spoolDrainWait = null,
+
+			string? indexFormat = null,
+			int? indexOffsetHours = null,
+			bool? indexIsWriteAlias = null,
+			WiredStreamIngestEndpoint? wiredStream = null
 		)
 		{
 			if (endpoint == null && string.IsNullOrEmpty(cloudId))
@@ -167,7 +180,8 @@ namespace Elastic.Serilog.Sinks
 			);
 
 			SetBufferOptions(sinkOptions, maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
-			sinkOptions.Spool = Spool(spoolDirectory, spoolMaxBytes, spoolDurability, spoolFullMode, spoolMaxAge);
+			SetIndexOptions(sinkOptions, indexFormat, indexOffsetHours, indexIsWriteAlias, wiredStream);
+			sinkOptions.Spool = Spool(spoolDirectory, spoolMaxBytes, spoolDurability, spoolFullMode, spoolMaxAge, spoolDrainWait);
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}
@@ -182,7 +196,7 @@ namespace Elastic.Serilog.Sinks
 		/// <c>Sniffing</c>, the timeouts, <c>Proxy</c>, <c>CertificateFingerprint</c> and the others, exactly one of <c>CloudId</c>, <c>Uri</c> and <c>Nodes</c>). The keys of the sink are
 		/// <c>BootstrapMethod</c>, <c>DataStream</c>, <c>IlmPolicy</c>, <c>IndexFormat</c>, <c>IndexOffsetHours</c>, <c>IndexIsWriteAlias</c>, <c>WiredStream</c>, <c>IncludeHost</c>,
 		/// <c>IncludeActivity</c>, <c>IncludeProcess</c>, <c>IncludeUser</c>, <c>FilterProperties</c>, <c>MaxRetries</c>, <c>MaxConcurrency</c>, <c>MaxInflight</c>, <c>MaxExportSize</c>,
-		/// <c>MaxLifeTime</c>, <c>FullMode</c> and the disk spool: <c>SpoolDirectory</c>, <c>SpoolMaxBytes</c>, <c>SpoolDurability</c>, <c>SpoolFullMode</c> and <c>SpoolMaxAge</c>.
+		/// <c>MaxLifeTime</c>, <c>FullMode</c> and the disk spool: <c>SpoolDirectory</c>, <c>SpoolMaxBytes</c>, <c>SpoolDurability</c>, <c>SpoolFullMode</c>, <c>SpoolMaxAge</c> and <c>SpoolDrainWait</c>.
 		/// </para>
 		/// <para>Unlike the overloads with an argument for each setting, a key that is not known is an error: it is not ignored.</para>
 		/// </summary>
@@ -206,16 +220,10 @@ namespace Elastic.Serilog.Sinks
 
 			SetBufferOptions(sinkOptions, Int(settings, "MaxRetries"), Int(settings, "MaxConcurrency"), Int(settings, "MaxInflight"), Int(settings, "MaxExportSize"),
 				Time(settings, "MaxLifeTime"), Enum<BoundedChannelFullMode>(settings, "FullMode"));
-			if (Text(settings, "IndexFormat") is { } indexFormat)
-			{
-				sinkOptions.IndexFormat = indexFormat;
-				sinkOptions.IndexIsWriteAlias = Bool(settings, "IndexIsWriteAlias") ?? false;
-				if (Int(settings, "IndexOffsetHours") is { } hours)
-					sinkOptions.IndexOffset = TimeSpan.FromHours(hours);
-			}
-			sinkOptions.WiredStream = Enum<WiredStreamIngestEndpoint>(settings, "WiredStream");
+			SetIndexOptions(sinkOptions, Text(settings, "IndexFormat"), Int(settings, "IndexOffsetHours"), Bool(settings, "IndexIsWriteAlias"),
+				Enum<WiredStreamIngestEndpoint>(settings, "WiredStream"));
 			sinkOptions.Spool = Spool(Text(settings, "SpoolDirectory"), Long(settings, "SpoolMaxBytes"), Enum<SpoolDurability>(settings, "SpoolDurability"),
-				Enum<SpoolFullMode>(settings, "SpoolFullMode"), Time(settings, "SpoolMaxAge"));
+				Enum<SpoolFullMode>(settings, "SpoolFullMode"), Time(settings, "SpoolMaxAge"), Time(settings, "SpoolDrainWait"));
 
 			return loggerConfiguration.Sink(new ElasticsearchSink(sinkOptions), restrictedToMinimumLevel, levelSwitch);
 		}
@@ -225,7 +233,7 @@ namespace Elastic.Serilog.Sinks
 			"BootstrapMethod", "DataStream", "IlmPolicy", "IndexFormat", "IndexOffsetHours", "IndexIsWriteAlias", "WiredStream",
 			"IncludeHost", "IncludeActivity", "IncludeProcess", "IncludeUser", "FilterProperties",
 			"MaxRetries", "MaxConcurrency", "MaxInflight", "MaxExportSize", "MaxLifeTime", "FullMode",
-			"SpoolDirectory", "SpoolMaxBytes", "SpoolDurability", "SpoolFullMode", "SpoolMaxAge"
+			"SpoolDirectory", "SpoolMaxBytes", "SpoolDurability", "SpoolFullMode", "SpoolMaxAge", "SpoolDrainWait"
 		];
 
 		private static InvalidOperationException Invalid(IConfigurationSection section, string key, string value, string expected) =>
@@ -243,10 +251,10 @@ namespace Elastic.Serilog.Sinks
 				? long.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : throw Invalid(section, key, value, "a whole number")
 				: null;
 
-		private static SpoolSettings? Spool(string? directory, long? maxBytes, SpoolDurability? durability, SpoolFullMode? fullMode, TimeSpan? maxAge) =>
+		private static SpoolSettings? Spool(string? directory, long? maxBytes, SpoolDurability? durability, SpoolFullMode? fullMode, TimeSpan? maxAge, TimeSpan? drainWait) =>
 			string.IsNullOrWhiteSpace(directory)
 				? null
-				: new SpoolSettings { Directory = directory, MaxBytes = maxBytes, Durability = durability, FullMode = fullMode, MaxAge = maxAge };
+				: new SpoolSettings { Directory = directory, MaxBytes = maxBytes, Durability = durability, FullMode = fullMode, MaxAge = maxAge, DrainWait = drainWait };
 
 		private static bool? Bool(IConfigurationSection section, string key) =>
 			Text(section, key) is { } value ? bool.TryParse(value, out var flag) ? flag : throw Invalid(section, key, value, "true or false") : null;
@@ -268,6 +276,21 @@ namespace Elastic.Serilog.Sinks
 		) =>
 			sinkOptions.ConfigureChannel = channelOpts =>
 				channelOpts.BufferOptions.Apply(maxRetries, maxConcurrency, maxInflight, maxExportSize, maxLifeTime, fullMode);
+
+		// the index, alias or wired stream to write to: a wired stream wins over an index format, which wins over the data stream (the sink decides)
+		private static void SetIndexOptions(ElasticsearchSinkOptions sinkOptions, string? indexFormat, int? indexOffsetHours, bool? indexIsWriteAlias,
+			WiredStreamIngestEndpoint? wiredStream
+		)
+		{
+			if (!string.IsNullOrEmpty(indexFormat))
+			{
+				sinkOptions.IndexFormat = indexFormat;
+				sinkOptions.IndexIsWriteAlias = indexIsWriteAlias ?? false;
+				if (indexOffsetHours is { } hours)
+					sinkOptions.IndexOffset = TimeSpan.FromHours(hours);
+			}
+			sinkOptions.WiredStream = wiredStream;
+		}
 
 		private static ElasticsearchSinkOptions CreateSinkOptions(
 			TransportConfigurationDescriptor transportConfig,

@@ -284,6 +284,8 @@ The arguments are the parameter names of the `Elasticsearch` and `ElasticCloud` 
 | `useSniffing` | `Elasticsearch` only: discover the other nodes of the cluster from the ones given. |
 | `apiKey`, `username` + `password` | Authentication. When both are set, the API key is used. |
 | `dataStream` | The data stream to write to, `type-dataset-namespace`, for instance `logs-dotnet-default`. |
+| `indexFormat`, `indexOffsetHours`, `indexIsWriteAlias` | Write to an index or a write alias instead of a data stream. `indexOffsetHours` is a whole number of hours; it and `indexIsWriteAlias` only count with `indexFormat`. |
+| `wiredStream` | `LogsEcs`, `LogsOtel` or `Logs`: write to a wired stream, a preview feature. It wins over `indexFormat`, which wins over `dataStream`. |
 | `ilmPolicy` | The ILM policy the bootstrap puts in the template. |
 | `includeHost`, `includeProcess`, `includeUser` | Whether the document has the `host`, `process` and `user` fields. All default to `true`. |
 | `includeActivity` | Whether the document has `trace.id`, `transaction.id` and `span.id` from `System.Diagnostics.Activity.Current`. Defaults to `true`. |
@@ -293,10 +295,10 @@ The arguments are the parameter names of the `Elasticsearch` and `ElasticCloud` 
 | `debugMode` | Keep the request and response of each call, to diagnose a problem. Do not leave it on. |
 | `maxRetries`, `maxConcurrency`, `maxInflight`, `maxExportSize`, `maxLifeTime`, `fullMode` | The buffer: how often a failed export is retried, how many exports run at once, how many events wait to be exported, how many go into one request, how long a partly filled request waits, and what to do when the buffer is full (`Wait`, `DropNewest`, `DropOldest`, `DropWrite`). |
 | `spoolDirectory` | The directory of the [disk spool](#serilog-disk-spool). The spool is off without it. |
-| `spoolMaxBytes`, `spoolDurability`, `spoolFullMode`, `spoolMaxAge` | The spool settings of the [disk spool](#serilog-disk-spool). There is no argument for `DrainWait`. |
+| `spoolMaxBytes`, `spoolDurability`, `spoolFullMode`, `spoolMaxAge`, `spoolDrainWait` | The spool settings of the [disk spool](#serilog-disk-spool). The time spans are strings such as `00:00:10`. |
 | `restrictedToMinimumLevel` | The minimum level of this sink. |
 
-The arguments have no `indexFormat`, `wiredStream` or transport timeouts. Use the section of settings below, or code, for those: an argument that the method does not have is ignored.
+The arguments have no transport timeouts. Use the section of settings below, or code, for those: an argument that the method does not have is ignored.
 
 ### One section of settings
 
@@ -351,7 +353,7 @@ The keys of the sink:
 | `WiredStream` | `LogsEcs`, `LogsOtel` or `Logs`, see [Wired streams](#serilog-wired-streams). |
 | `IncludeHost`, `IncludeActivity`, `IncludeProcess`, `IncludeUser`, `FilterProperties` | As the arguments. |
 | `MaxRetries`, `MaxConcurrency`, `MaxInflight`, `MaxExportSize`, `MaxLifeTime`, `FullMode` | As the arguments. |
-| `SpoolDirectory`, `SpoolMaxBytes`, `SpoolDurability`, `SpoolFullMode`, `SpoolMaxAge` | The [disk spool](#serilog-disk-spool). |
+| `SpoolDirectory`, `SpoolMaxBytes`, `SpoolDurability`, `SpoolFullMode`, `SpoolMaxAge`, `SpoolDrainWait` | The [disk spool](#serilog-disk-spool). |
 
 `restrictedToMinimumLevel` and `levelSwitch` stay arguments next to `settings`.
 
@@ -424,7 +426,7 @@ The same settings as arguments of the two long `Elasticsearch` and `ElasticCloud
 | `Durability` | `spoolDurability` | `SpoolDurability` | `FsyncInterval`. `OsBuffered` survives a crash of the process, `FsyncInterval` a crash of the machine except the last second, `FsyncPerBatch` a crash of the machine |
 | `FullMode` | `spoolFullMode` | `SpoolFullMode` | `Wait`. `DropNewest` sends the batch from memory without keeping it, `DropOldest` removes the oldest segments that are not being sent |
 | `MaxAge` | `spoolMaxAge` | `SpoolMaxAge` | None. A batch that waited longer is not sent |
-| `DrainWait` | None | None | 10 seconds. The longest a shutdown waits for what is in flight |
+| `DrainWait` | `spoolDrainWait` | `SpoolDrainWait` | 10 seconds. The longest a shutdown waits for what is in flight |
 
 In `appsettings.json` the arguments need `bootstrapMethod` next to them, as every other argument does, or they are ignored. The keys of the settings section do not.
 
