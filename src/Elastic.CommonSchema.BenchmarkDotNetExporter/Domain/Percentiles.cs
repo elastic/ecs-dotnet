@@ -16,31 +16,31 @@ public class Percentiles
 	public Percentiles() { }
 
 	/// <summary></summary>
-	[JsonPropertyName("p0"), DataMember(Name = "p0"), JsonInclude]
+	[JsonPropertyName("p0"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p0"), JsonInclude]
 	public double P0 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p25"), DataMember(Name = "p25"), JsonInclude]
+	[JsonPropertyName("p25"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p25"), JsonInclude]
 	public double P25 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p50"), DataMember(Name = "p50"), JsonInclude]
+	[JsonPropertyName("p50"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p50"), JsonInclude]
 	public double P50 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p67"), DataMember(Name = "p67"), JsonInclude]
+	[JsonPropertyName("p67"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p67"), JsonInclude]
 	public double P67 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p80"), DataMember(Name = "p80"), JsonInclude]
+	[JsonPropertyName("p80"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p80"), JsonInclude]
 	public double P80 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p85"), DataMember(Name = "p85"), JsonInclude]
+	[JsonPropertyName("p85"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p85"), JsonInclude]
 	public double P85 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p90"), DataMember(Name = "p90"), JsonInclude]
+	[JsonPropertyName("p90"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p90"), JsonInclude]
 	public double P90 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p95"), DataMember(Name = "p95"), JsonInclude]
+	[JsonPropertyName("p95"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p95"), JsonInclude]
 	public double P95 { get; internal set; }
 	/// <summary></summary>
-	[JsonPropertyName("p100"), DataMember(Name = "p100"), JsonInclude]
+	[JsonPropertyName("p100"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "p100"), JsonInclude]
 	public double P100 { get; internal set; }
 
 	/// <summary></summary>

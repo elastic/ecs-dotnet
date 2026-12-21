@@ -15,7 +15,7 @@ This `ITextFormatter` implementation formats a Serilog event into a JSON represe
 Add a reference to the [Elastic.CommonSchema.Serilog](http://nuget.org/packages/Elastic.CommonSchema.Serilog) package:
 
 ```xml
-<PackageReference Include="Elastic.CommonSchema.Serilog" Version="8.6.0" />
+<PackageReference Include="Elastic.CommonSchema.Serilog" Version="9.0.0" />
 ```
 
 

@@ -65,15 +65,15 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		public BenchmarkConfidence ConfidenceInterval { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("interquartile_range"), DataMember(Name = "interquartile_range"), JsonInclude]
+		[JsonPropertyName("interquartile_range"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "interquartile_range"), JsonInclude]
 		public double InterquartileRange { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("kurtosis"), DataMember(Name = "kurtosis"), JsonInclude]
+		[JsonPropertyName("kurtosis"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "kurtosis"), JsonInclude]
 		public double Kurtosis { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("lower_fence"), DataMember(Name = "lower_fence"), JsonInclude]
+		[JsonPropertyName("lower_fence"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "lower_fence"), JsonInclude]
 		public double LowerFence { get; internal set; }
 
 		/// <summary></summary>
@@ -81,15 +81,15 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		public double[] LowerOutliers { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("max"), DataMember(Name = "max"), JsonInclude]
+		[JsonPropertyName("max"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "max"), JsonInclude]
 		public double Max { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("mean"), DataMember(Name = "mean"), JsonInclude]
+		[JsonPropertyName("mean"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "mean"), JsonInclude]
 		public double Mean { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("median"), DataMember(Name = "median"), JsonInclude]
+		[JsonPropertyName("median"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "median"), JsonInclude]
 		public double Median { get; internal set; }
 
 		/// <summary></summary>
@@ -97,7 +97,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		public BenchmarkGcStats Memory { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("min"), DataMember(Name = "min"), JsonInclude]
+		[JsonPropertyName("min"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "min"), JsonInclude]
 		public double Min { get; internal set; }
 
 		/// <summary></summary>
@@ -109,27 +109,27 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		public Percentiles Percentiles { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("q1"), DataMember(Name = "q1"), JsonInclude]
+		[JsonPropertyName("q1"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "q1"), JsonInclude]
 		public double Q1 { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("q3"), DataMember(Name = "q3"), JsonInclude]
+		[JsonPropertyName("q3"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "q3"), JsonInclude]
 		public double Q3 { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("skewness"), DataMember(Name = "skewness"), JsonInclude]
+		[JsonPropertyName("skewness"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "skewness"), JsonInclude]
 		public double Skewness { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("standard_deviation"), DataMember(Name = "standard_deviation"), JsonInclude]
+		[JsonPropertyName("standard_deviation"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "standard_deviation"), JsonInclude]
 		public double StandardDeviation { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("standard_error"), DataMember(Name = "standard_error"), JsonInclude]
+		[JsonPropertyName("standard_error"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "standard_error"), JsonInclude]
 		public double StandardError { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("upper_fence"), DataMember(Name = "upper_fence"), JsonInclude]
+		[JsonPropertyName("upper_fence"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "upper_fence"), JsonInclude]
 		public double UpperFence { get; internal set; }
 
 		/// <summary></summary>
@@ -137,7 +137,7 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		public double[] UpperOutliers { get; internal set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("variance"), DataMember(Name = "variance"), JsonInclude]
+		[JsonPropertyName("variance"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "variance"), JsonInclude]
 		public double Variance { get; internal set; }
 	}
 }

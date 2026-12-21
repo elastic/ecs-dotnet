@@ -26,11 +26,11 @@ namespace Elastic.CommonSchema.BenchmarkDotNetExporter.Domain
 		public ConfidenceLevel Level { get; set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("lower"), DataMember(Name = "lower")]
+		[JsonPropertyName("lower"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "lower")]
 		public double Lower { get; set; }
 
 		/// <summary></summary>
-		[JsonPropertyName("margin"), DataMember(Name = "margin")]
+		[JsonPropertyName("margin"), JsonConverter(typeof(FiniteDoubleJsonConverter)), DataMember(Name = "margin")]
 		public double Margin { get; set; }
 
 	}

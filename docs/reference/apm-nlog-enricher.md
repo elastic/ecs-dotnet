@@ -24,7 +24,7 @@ Which will be replaced with the appropriate Elastic APM variables if available
 Add a reference to the [Elastic.Apm.NLog](http://nuget.org/packages/Elastic.Apm.NLog) package:
 
 ```xml
-<PackageReference Include="Elastic.Apm.NLog" Version="8.6.0" />
+<PackageReference Include="Elastic.Apm.NLog" Version="9.0.0" />
 ```
 
 

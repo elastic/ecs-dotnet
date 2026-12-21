@@ -61,7 +61,7 @@ By default the exporter writes to the data stream `benchmarks-dotnet-default`; `
 ### Limitations
 
 * The exporter has no [disk spool](https://github.com/elastic/ecs-dotnet/blob/main/docs/reference/disk-spooling.md). It sends the results once, when the run ends, and waits up to 20 seconds for them to be accepted. Where that can fail, write to a file.
-* A statistic that is `NaN` or infinite (the skewness or kurtosis of a benchmark whose iterations all took the same time, for instance) makes the export to Elasticsearch throw an `ArgumentException`, and none of the results of that run are sent ([#681](https://github.com/elastic/ecs-dotnet/issues/681)). The file output writes such a statistic as the string `"NaN"`.
+* A statistic that is `NaN` or infinite (the skewness or kurtosis of a benchmark whose iterations all took the same time, for instance) cannot be written as a JSON number. It is written as `null`, which Elasticsearch reads as no value, in the documents sent to Elasticsearch and in the file output alike; the rest of the document, and the other documents of the run, are unaffected. A query sees such a statistic as missing, and not as a number.
 
 Example _source from a search in Elasticsearch after a benchmark run. The index name in it is from an older release:
 

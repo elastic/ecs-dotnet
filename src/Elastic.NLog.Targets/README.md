@@ -126,7 +126,7 @@ By default the events wait in memory, and a crash, or an Elasticsearch that is d
 
 | Attribute | Default | Description |
 |---|---|---|
-| `SpoolDirectory` | None: no spool | The directory the spool keeps its files in. Use a literal path: this attribute is a plain string, and renderers such as `${basedir}` are not expanded in it |
+| `SpoolDirectory` | None: no spool | The directory the spool keeps its files in. A layout, rendered once when the target starts: `${basedir}/spool`, `${environment:HOME}/spool` and `${specialfolder:folder=LocalApplicationData}/spool` work, and a plain path stays as it is |
 | `SpoolMaxBytes` | 2 GiB | The most the directory holds, in bytes. At least twice the segment size of 64 MiB |
 | `SpoolDurability` | `FsyncInterval` | `OsBuffered` (a batch survives a crash of the process), `FsyncInterval` (a crash of the machine, except the last second) or `FsyncPerBatch` |
 | `SpoolFullMode` | `Wait` | What happens when the directory is full: `Wait` for room, `DropNewest` (the batch is sent from memory only) or `DropOldest` (the oldest batches that are not being sent are removed) |
