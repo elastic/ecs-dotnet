@@ -316,7 +316,7 @@ namespace Elastic.Serilog.Sinks
 			ItemExceedsBytesBudgetCallback = (_, bytes) =>
 				SelfLog.WriteLine("An event of {0} bytes is larger than the size budget of a bulk request to {1} and is dropped", bytes, Target(options));
 			ItemsAbandonedCallback = count =>
-				SelfLog.WriteLine("{0} events were abandoned: the sink was disposed before they were exported to {1}", count, options.DataStream);
+				SelfLog.WriteLine("{0} events were abandoned: the sink was disposed before they were exported to {1}", count, Target(options));
 			ExportExceptionCallback = e =>
 			{
 				SelfLog.WriteLine("Observed an exception while writing to {0}", Target(options));
