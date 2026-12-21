@@ -195,6 +195,8 @@ The arguments are the parameter names of the `Elasticsearch` and `ElasticCloud` 
 | `useSniffing` | Discover the other nodes of the cluster from the one given. |
 | `apiKey`, `username` + `password` | Authentication. When both are set, the API key is used. |
 | `dataStream` | The data stream to write to, `type-dataset-namespace`, for instance `logs-dotnet-default`. |
+| `indexFormat`, `indexOffsetHours`, `indexIsWriteAlias` | Write to an index or a write alias instead of a data stream. `indexOffsetHours` is a whole number of hours; it and `indexIsWriteAlias` only count with `indexFormat`. |
+| `wiredStream` | `LogsEcs`, `LogsOtel` or `Logs`: write to a wired stream, a preview feature. It wins over `indexFormat`, which wins over `dataStream`. |
 | `ilmPolicy` | The ILM policy for the data stream, when you do not want the default. |
 | `includeHost`, `includeProcess`, `includeUser` | Whether the document has the `host`, `process` and `user` fields. All default to `true`. |
 | `includeActivity` | Whether the document has `trace.id`, `transaction.id` and `span.id` from `System.Diagnostics.Activity.Current`. Defaults to `true`. |
@@ -203,10 +205,10 @@ The arguments are the parameter names of the `Elasticsearch` and `ElasticCloud` 
 | `fingerprint` | The SHA-256 fingerprint of the certificate of the cluster, when it is self-signed. |
 | `debugMode` | Keep the request and response of each call, to diagnose a problem. Do not leave it on. |
 | `maxRetries`, `maxConcurrency`, `maxInflight`, `maxExportSize`, `maxLifeTime`, `fullMode` | The buffer: how often a failed export is retried, how many exports run at once, how many events wait to be exported, how many go into one request, how long a partly filled request waits, and what to do when the buffer is full (`Wait`, `DropNewest`, `DropOldest`, `DropWrite`). |
-| `spoolDirectory`, `spoolMaxBytes`, `spoolDurability`, `spoolFullMode`, `spoolMaxAge` | The [disk spool](#disk-spool). There is no argument for `DrainWait`. |
+| `spoolDirectory`, `spoolMaxBytes`, `spoolDurability`, `spoolFullMode`, `spoolMaxAge`, `spoolDrainWait` | The [disk spool](#disk-spool). The time spans are strings such as `00:00:10`. |
 | `restrictedToMinimumLevel` | The minimum level of this sink. |
 
-The arguments have no `indexFormat`, `wiredStream` or transport timeouts: an argument that the method does not have is ignored. Use the section of settings below, or code, for those.
+The arguments have no transport timeouts: an argument that the method does not have is ignored. Use the section of settings below, or code, for those.
 
 #### One section of settings
 
@@ -252,7 +254,7 @@ With the `settings` argument the whole section is one object that the sink reads
 | `IndexFormat`, `IndexOffsetHours`, `IndexIsWriteAlias` | Write to an index or a write alias. `IndexOffsetHours` is a whole number of hours; it and `IndexIsWriteAlias` only count with `IndexFormat`. |
 | `WiredStream` | `LogsEcs`, `LogsOtel` or `Logs`. A preview feature, see `WiredStream` above. |
 | `IncludeHost`, `IncludeActivity`, `IncludeProcess`, `IncludeUser`, `FilterProperties`, `MaxRetries`, `MaxConcurrency`, `MaxInflight`, `MaxExportSize`, `MaxLifeTime`, `FullMode` | As the arguments. |
-| `SpoolDirectory`, `SpoolMaxBytes`, `SpoolDurability`, `SpoolFullMode`, `SpoolMaxAge` | The [disk spool](#disk-spool). |
+| `SpoolDirectory`, `SpoolMaxBytes`, `SpoolDurability`, `SpoolFullMode`, `SpoolMaxAge`, `SpoolDrainWait` | The [disk spool](#disk-spool). |
 
 #### Elastic Cloud appsettings configuration
 
@@ -345,7 +347,7 @@ With a spool, the sink writes each batch to a directory before it exports it, an
 | `Durability` | `spoolDurability` | `SpoolDurability` | `FsyncInterval`. `OsBuffered` survives a crash of the process, `FsyncInterval` a crash of the machine except the last second, `FsyncPerBatch` a crash of the machine |
 | `FullMode` | `spoolFullMode` | `SpoolFullMode` | `Wait`. `DropNewest` sends the batch from memory without keeping it, `DropOldest` removes the oldest segments that are not being sent |
 | `MaxAge` | `spoolMaxAge` | `SpoolMaxAge` | None. A batch that waited longer is not sent |
-| `DrainWait` | None | None | 10 seconds. The longest a shutdown waits for what is in flight |
+| `DrainWait` | `spoolDrainWait` | `SpoolDrainWait` | 10 seconds. The longest a shutdown waits for what is in flight |
 
 The arguments are on the two long `Elasticsearch` and `ElasticCloud` overloads, so in `appsettings.json` they need `bootstrapMethod` next to them, or they are ignored. The keys of the settings section do not.
 

@@ -72,7 +72,7 @@ With the section form of the sink, the keys are those of `SpoolSettings`, prefix
 }
 ```
 
-The two long overloads, `WriteTo.Elasticsearch(BootstrapMethod, nodes, ...)` and `WriteTo.ElasticCloud(BootstrapMethod, ...)`, take the same settings as the arguments `spoolDirectory`, `spoolMaxBytes`, `spoolDurability`, `spoolFullMode` and `spoolMaxAge`. In `Args` always give `bootstrapMethod` next to them: without it Serilog picks the overload that takes only `nodes`, which ignores the arguments it does not know, and the spool is silently off.
+The two long overloads, `WriteTo.Elasticsearch(BootstrapMethod, nodes, ...)` and `WriteTo.ElasticCloud(BootstrapMethod, ...)`, take the same settings as the arguments `spoolDirectory`, `spoolMaxBytes`, `spoolDurability`, `spoolFullMode`, `spoolMaxAge` and `spoolDrainWait`. In `Args` always give `bootstrapMethod` next to them: without it Serilog picks the overload that takes only `nodes`, which ignores the arguments it does not know, and the spool is silently off.
 :::
 
 :::{tab-item} NLog
@@ -118,7 +118,7 @@ In code it is `ElasticsearchLoggerOptions.Spool`, a `SpoolSettings`.
 | What a batch survives: `OsBuffered`, `FsyncInterval`, `FsyncPerBatch` | `FsyncInterval` | `Durability` | `SpoolDurability`, `spoolDurability` | `SpoolDurability` |
 | What happens when the directory is full: `Wait`, `DropNewest`, `DropOldest` | `Wait` | `FullMode` | `SpoolFullMode`, `spoolFullMode` | `SpoolFullMode` |
 | A batch that waited longer than this is not sent | none | `MaxAge` (a time span such as `06:00:00`) | `SpoolMaxAge`, `spoolMaxAge` (a time span) | `SpoolMaxAgeSeconds` (seconds) |
-| The longest a shutdown waits for the events in flight | 10 seconds | `DrainWait` (a time span) | none: set `SpoolSettings.DrainWait` in code | `SpoolDrainWaitSeconds` (seconds) |
+| The longest a shutdown waits for the events in flight | 10 seconds | `DrainWait` (a time span) | `SpoolDrainWait`, `spoolDrainWait` (a time span) | `SpoolDrainWaitSeconds` (seconds) |
 
 In an NLog attribute a number that is zero or negative means the default.
 
