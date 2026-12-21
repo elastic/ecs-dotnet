@@ -21,7 +21,7 @@ The provider registers no index templates unless you set `BootstrapMethod` (the 
 Add a reference to the `Elastic.Extensions.Logging` package:
 
 ```xml
-<PackageReference Include="Elastic.Extensions.Logging" Version="8.6.0" />
+<PackageReference Include="Elastic.Extensions.Logging" Version="9.0.0" />
 ```
 
 
