@@ -18,7 +18,7 @@ These types can be used either as-is or in conjunction with the [Official .NET c
 Add a reference to the Elastic.CommonSchema package:
 
 ```xml
-<PackageReference Include="Elastic.CommonSchema" Version="8.6.0" />
+<PackageReference Include="Elastic.CommonSchema" Version="9.0.0" />
 ```
 
 ::::{tip}
