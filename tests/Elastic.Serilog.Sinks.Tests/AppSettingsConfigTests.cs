@@ -272,7 +272,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		try
 		{
 			var json = Section("{ \"Nodes\": [ \"http://elastichost:9200\" ], \"SpoolDirectory\": " + System.Text.Json.JsonSerializer.Serialize(directory) +
-				", \"SpoolMaxBytes\": 314572800, \"SpoolDurability\": \"FsyncPerBatch\", \"SpoolFullMode\": \"DropOldest\", \"SpoolMaxAge\": \"06:00:00\" }");
+				", \"SpoolMaxBytes\": 314572800, \"SpoolDurability\": \"FsyncPerBatch\", \"SpoolFullMode\": \"DropOldest\", \"SpoolMaxAge\": \"06:00:00\", \"SpoolDrainWait\": \"00:00:03\" }");
 
 			GetBits(json, out var sink, out _, out var channel, out _);
 
@@ -282,6 +282,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 			spool.Durability.Should().Be(global::Elastic.Channels.DiskSpooling.SpoolDurability.FsyncPerBatch);
 			spool.FullMode.Should().Be(global::Elastic.Channels.DiskSpooling.SpoolFullMode.DropOldest);
 			spool.MaxAge.Should().Be(TimeSpan.FromHours(6));
+			spool.DrainWait.Should().Be(TimeSpan.FromSeconds(3));
 			channel.Options.BufferOptions.Spool.Should().BeOfType<global::Elastic.Channels.DiskSpooling.DiskSpool>();
 			sink.Dispose();
 		}
@@ -308,7 +309,7 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 		try
 		{
 			var json = CreateJson("Elasticsearch", "{ \"bootstrapMethod\": \"None\", \"nodes\": [ \"http://elastichost:9200\" ], \"spoolDirectory\": " + System.Text.Json.JsonSerializer.Serialize(directory) +
-				", \"spoolDurability\": \"OsBuffered\", \"spoolMaxAge\": \"00:30:00\" }");
+				", \"spoolDurability\": \"OsBuffered\", \"spoolMaxAge\": \"00:30:00\", \"spoolDrainWait\": \"00:00:04\" }");
 
 			GetBits(json, out var sink, out _, out var channel, out _);
 
@@ -316,8 +317,68 @@ public class AppSettingsConfigTests : JsonConfigTestBase
 			spool.Directory.Should().Be(directory);
 			spool.Durability.Should().Be(global::Elastic.Channels.DiskSpooling.SpoolDurability.OsBuffered);
 			spool.MaxAge.Should().Be(TimeSpan.FromMinutes(30));
+			spool.DrainWait.Should().Be(TimeSpan.FromSeconds(4));
 			spool.MaxBytes.Should().BeNull("what is not set keeps the default of the spool");
 			channel.Options.BufferOptions.Spool.Should().BeOfType<global::Elastic.Channels.DiskSpooling.DiskSpool>();
+			sink.Dispose();
+		}
+		finally
+		{
+			if (Directory.Exists(directory))
+				Directory.Delete(directory, true);
+		}
+	}
+
+	// ---- the arguments of the long overloads: the index, the alias and the wired stream
+
+	[Test]
+	public void TheArgumentsOfTheSinkBindAnIndexTheOffsetAndTheAlias()
+	{
+		var index = GetChannel(CreateJson("Elasticsearch", """{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexFormat": "app-{0:yyyy.MM.dd}", "indexOffsetHours": 2 }"""))
+			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Which.Options.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Subject;
+		index.IsWriteAlias.Should().BeFalse();
+		index.IndexOffset.Should().Be(TimeSpan.FromHours(2));
+
+		var alias = GetChannel(CreateJson("Elasticsearch", """{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexFormat": "app-write", "indexIsWriteAlias": true }"""))
+			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>().Which.Options.Should().BeOfType<EcsIndexChannelOptions<LogEventEcsDocument>>().Subject;
+		alias.IsWriteAlias.Should().BeTrue();
+	}
+
+	[Test]
+	public void TheArgumentsOfTheSinkBindAWiredStreamThatWinsOverTheIndex()
+	{
+		var json = CreateJson("Elasticsearch", """{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "wiredStream": "LogsOtel", "indexFormat": "ignored" }""");
+
+		GetChannel(json).Should().BeOfType<EcsWiredStreamChannel<LogEventEcsDocument>>().Which.Options
+			.Should().BeOfType<EcsWiredStreamChannelOptions<LogEventEcsDocument>>().Which.Endpoint.Should().Be(WiredStreamIngestEndpoint.LogsOtel);
+	}
+
+	[Test]
+	public void TheArgumentsOfTheCloudSinkBindAnIndexAndAWiredStream()
+	{
+		GetChannel(CreateJson("ElasticCloud", """{ "bootstrapMethod": "None", "endpoint": "http://elastichost:9200", "apiKey": "k", "indexFormat": "app" }"""))
+			.Should().BeOfType<EcsIndexChannel<LogEventEcsDocument>>();
+		GetChannel(CreateJson("ElasticCloud", """{ "bootstrapMethod": "None", "endpoint": "http://elastichost:9200", "apiKey": "k", "wiredStream": "LogsEcs" }"""))
+			.Should().BeOfType<EcsWiredStreamChannel<LogEventEcsDocument>>();
+	}
+
+	[Test]
+	public void WithoutAnIndexTheArgumentsOfTheSinkWriteToADataStream()
+	{
+		GetChannel(CreateJson("Elasticsearch", """{ "bootstrapMethod": "None", "nodes": [ "http://elastichost:9200" ], "indexIsWriteAlias": true, "indexOffsetHours": 2 }"""))
+			.Should().BeOfType<EcsDataStreamChannel<LogEventEcsDocument>>();
+	}
+
+	[Test]
+	public void ASettingsSectionBindsTheDrainWaitOfTheSpoolAndItIsAKnownKey()
+	{
+		var directory = SpoolDirectory();
+		try
+		{
+			GetBits(Section("{ \"Nodes\": [ \"http://elastichost:9200\" ], \"SpoolDirectory\": " + System.Text.Json.JsonSerializer.Serialize(directory) + ", \"SpoolDrainWait\": \"00:00:30\" }"),
+				out var sink, out _, out _, out _);
+
+			((ElasticsearchSinkOptions<LogEventEcsDocument>)sink.Options).Spool!.DrainWait.Should().Be(TimeSpan.FromSeconds(30));
 			sink.Dispose();
 		}
 		finally

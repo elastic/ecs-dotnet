@@ -15,7 +15,7 @@ This Layout implementation formats a log4net event into a JSON representation th
 Add a reference to the [Elastic.CommonSchema.Log4net](http://nuget.org/packages/Elastic.CommonSchema.Log4net) package:
 
 ```xml
-<PackageReference Include="Elastic.CommonSchema.Log4net" Version="8.6.0" />
+<PackageReference Include="Elastic.CommonSchema.Log4net" Version="9.0.0" />
 ```
 
 

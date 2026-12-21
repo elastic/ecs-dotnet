@@ -13,7 +13,7 @@ The target uses the [`EcsLayout`](nlog-formatter.md) of `Elastic.CommonSchema.NL
 ## Installation [_installation_nlog_target]
 
 ```xml
-<PackageReference Include="Elastic.NLog.Targets" Version="8.6.0" />
+<PackageReference Include="Elastic.NLog.Targets" Version="9.0.0" />
 ```
 
 ## Usage [_usage_nlog_target]

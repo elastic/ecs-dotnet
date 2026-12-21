@@ -19,7 +19,7 @@ Use Elasticsearch 8.15 or later. The ECS 9 templates this package registers use 
 Add a reference to the `Elastic.Ingest.Elasticsearch.CommonSchema` package:
 
 ```xml
-<PackageReference Include="Elastic.Ingest.Elasticsearch.CommonSchema" Version="8.6.0" />
+<PackageReference Include="Elastic.Ingest.Elasticsearch.CommonSchema" Version="9.0.0" />
 ```
 
 
