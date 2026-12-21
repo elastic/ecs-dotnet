@@ -45,7 +45,7 @@ namespace NLog.Targets
     Layout? ProxyUrl { get; set; }
     Layout? ProxyUsername { get; set; }
     IRequestInvoker? RequestInvoker { get; set; }
-    string? SpoolDirectory { get; set; }
+    Layout? SpoolDirectory { get; set; }
     int SpoolDrainWaitSeconds { get; set; }
     SpoolDurability? SpoolDurability { get; set; }
     SpoolFullMode? SpoolFullMode { get; set; }

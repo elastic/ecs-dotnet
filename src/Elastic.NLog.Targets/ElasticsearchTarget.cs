@@ -151,9 +151,10 @@ namespace NLog.Targets
 		/// <summary>
 		/// The directory of a durable disk spool: a batch is written there before it is sent, and sent again after a crash or an Elasticsearch outage that
 		/// outlasts the retries, instead of being lost. The spool is off until this is set. It delivers at least once, so a crash can send some events twice.
-		/// One directory belongs to one target.
+		/// One directory belongs to one target. A layout, rendered once when the target starts: <c>${basedir}/spool</c>, <c>${environment:HOME}/spool</c> and
+		/// <c>${specialfolder:folder=LocalApplicationData}/spool</c> work, and a plain path stays as it is.
 		/// </summary>
-		public string? SpoolDirectory { get; set; }
+		public Layout? SpoolDirectory { get; set; }
 
 		/// <summary> The most the spool directory holds, in bytes. Not positive: the default of the spool, 2 GiB </summary>
 		public long SpoolMaxBytes { get; set; }
@@ -299,7 +300,7 @@ namespace NLog.Targets
 
 		private SpoolSettings BuildSpoolSettings() => new()
 		{
-			Directory = SpoolDirectory,
+			Directory = SpoolDirectory?.Render(LogEventInfo.CreateNullEvent()) is { Length: > 0 } spoolDirectory ? spoolDirectory : null,
 			MaxBytes = SpoolMaxBytes > 0 ? SpoolMaxBytes : null,
 			Durability = SpoolDurability,
 			FullMode = SpoolFullMode,
