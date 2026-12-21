@@ -120,7 +120,7 @@ In code it is `ElasticsearchLoggerOptions.Spool`, a `SpoolSettings`.
 | A batch that waited longer than this is not sent | none | `MaxAge` (a time span such as `06:00:00`) | `SpoolMaxAge`, `spoolMaxAge` (a time span) | `SpoolMaxAgeSeconds` (seconds) |
 | The longest a shutdown waits for the events in flight | 10 seconds | `DrainWait` (a time span) | none: set `SpoolSettings.DrainWait` in code | `SpoolDrainWaitSeconds` (seconds) |
 
-In an NLog attribute a number that is zero or negative means the default.
+In an NLog attribute a number that is zero or negative means the default. The NLog `SpoolDirectory` is a layout, rendered once when the target starts, so `${basedir}/spool` and `${environment:HOME}/spool` work.
 
 ## What it guarantees
 
