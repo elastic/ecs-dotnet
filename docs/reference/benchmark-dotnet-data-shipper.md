@@ -15,7 +15,7 @@ An exporter for [BenchmarkDotnet](https://github.com/dotnet/BenchmarkDotNet) tha
 Add a reference to the [Elastic.CommonSchema.BenchmarkDotNetExporter](http://nuget.org/packages/Elastic.CommonSchema.BenchmarkDotNetExporter) package:
 
 ```xml
-<PackageReference Include="Elastic.CommonSchema.BenchmarkDotNetExporter" Version="8.6.0" />
+<PackageReference Include="Elastic.CommonSchema.BenchmarkDotNetExporter" Version="9.0.0" />
 ```
 
 

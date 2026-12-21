@@ -17,7 +17,7 @@ To send the events straight to Elasticsearch instead of writing them to a file o
 Add a reference to the Elastic.CommonSchema.NLog package:
 
 ```xml
-<PackageReference Include="Elastic.CommonSchema.NLog" Version="8.6.0" />
+<PackageReference Include="Elastic.CommonSchema.NLog" Version="9.0.0" />
 ```
 
 

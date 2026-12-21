@@ -17,7 +17,7 @@ Coming from the community package `Serilog.Sinks.Elasticsearch`? See [Migrating 
 Add a reference to the `Elastic.Serilog.Sinks` package:
 
 ```xml
-<PackageReference Include="Elastic.Serilog.Sinks" Version="8.6.0" />
+<PackageReference Include="Elastic.Serilog.Sinks" Version="9.0.0" />
 ```
 
 The sink writes through `Elastic.Ingest.Elasticsearch.CommonSchema`, so the types used on this page come from a few namespaces: `Elastic.Serilog.Sinks`, `Elastic.CommonSchema`, `Elastic.CommonSchema.Serilog`, `Elastic.Ingest.Elasticsearch` (`BootstrapMethod`), `Elastic.Ingest.Elasticsearch.DataStreams` (`DataStreamName`), `Elastic.Ingest.Elasticsearch.CommonSchema` (`SpoolSettings`), `Elastic.Channels` (`BufferOptions`), `Elastic.Channels.DiskSpooling` and `Elastic.Mapping` (`WiredStreamIngestEndpoint`).
