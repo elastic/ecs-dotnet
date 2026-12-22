@@ -45,6 +45,10 @@
       <Pack>True</Pack>
       <PackagePath>license.txt</PackagePath>
     </None>
+    <None Include="../../NOTICE.txt" CopyToOutputDirectory="PreserveNewest">
+      <Pack>True</Pack>
+      <PackagePath>NOTICE.txt</PackagePath>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,27 @@
+Elastic Common Schema (ECS) .NET
+Copyright Elasticsearch B.V. and contributors
+
+This product includes software developed at Elasticsearch B.V.
+(https://www.elastic.co/), licensed under the Apache License, Version 2.0
+(see license.txt).
+
+The NuGet packages depend on other libraries, which NuGet restores from nuget.org
+under their own licenses. They are not bundled in the packages, except as listed below.
+
+--------------------------------------------------------------------------------
+Bundled in Elastic.Serilog.Enrichers.Web
+--------------------------------------------------------------------------------
+
+UAParser (src/Elastic.Serilog.Enrichers.Web/Lib/UAParser.cs)
+  https://github.com/ua-parser/uap-csharp
+  Copyright 2014 Atif Aziz
+  Portions Copyright 2012 Søren Enemærke
+  Apache License, Version 2.0
+
+uap-core regexes (src/Elastic.Serilog.Enrichers.Web/Lib/UAParser.regexes.yaml)
+  https://github.com/ua-parser/uap-core
+  Copyright 2009 Google Inc.
+  Apache License, Version 2.0
+
+Both are licensed under the Apache License, Version 2.0, a copy of which is in
+license.txt and at http://www.apache.org/licenses/LICENSE-2.0
