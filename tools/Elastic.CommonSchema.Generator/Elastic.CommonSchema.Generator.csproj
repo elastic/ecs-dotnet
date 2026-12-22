@@ -13,7 +13,6 @@
   <ItemGroup>
     <PackageReference Include="Octokit" />
     <PackageReference Include="RazorLight" />
-    <PackageReference Include="CsQuery.Core" />
     <PackageReference Include="ShellProgressBar" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
