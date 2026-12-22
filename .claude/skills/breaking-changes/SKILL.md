@@ -32,4 +32,4 @@ A `breaking` PR states what a consumer must change, in a **Breaking** line (see 
 
 ## Labels
 
-`scripts/sync-labels.sh` makes the repository's labels match `.github/labels.tsv`.
+`.github/release-drafter.yml` says which labels sort a pull request into which release; it is the source of truth for them.
