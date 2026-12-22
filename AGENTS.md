@@ -53,8 +53,8 @@ project, run `mise run wrappers` to regenerate `.runna/`. To run one test projec
   before and after, and break the code on purpose to see the tests fail.
 - **Every pull request carries a release label** (`pr-labels` checks it). `release-drafter` keeps a draft release from the
   labels of merged pull requests: `breaking` is a major release, `feature` and `enhancement` a minor one, anything else a
-  patch. `.claude/skills/breaking-changes` says what is breaking. `scripts/sync-labels.sh` makes the repository's labels
-  match `.github/labels.tsv`.
+  patch. `.claude/skills/breaking-changes` says what is breaking. `.github/release-drafter.yml` is the source of truth
+  for the labels.
 - **Nothing is released from a pull request.** Publishing the draft releases: it creates the tag, and `release.yml` pushes
   the packages to nuget.org. `.claude/skills/releasing` says how: publish the latest draft with `gh`, and only when the
   user asks. Do not create tags or releases by hand.
