@@ -1,0 +1,5 @@
+[
+  { "Id": "RazorLight", "Version": "2.3.0", "License": "Apache-2.0" },
+  { "Id": "YamlDotNet", "Version": "6.0.0", "License": "MIT" },
+  { "Id": "NETStandard.Library", "Version": "2.0.3", "License": "MIT" }
+]

@@ -1,4 +1,4 @@
-name: License headers
+name: License
 
 on: [pull_request]
 
@@ -17,3 +17,23 @@ jobs:
 
       - name: Check the license headers
         run: ./scripts/check-license-headers.sh
+
+  dependencies:
+    # The licenses of the NuGet packages the solution resolves, against the green list of Elastic's open source policy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: dotnet
+          cache: false
+        env:
+          MISE_JOBS: "1" # parallel dotnet installs share one DOTNET_ROOT
+
+      - name: Check the licenses of the dependencies
+        run: mise exec -- ./scripts/check-licenses.sh
