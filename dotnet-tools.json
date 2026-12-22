@@ -29,6 +29,13 @@
         "curb"
       ],
       "rollForward": false
+    },
+    "nuget-license": {
+      "version": "4.0.21",
+      "commands": [
+        "nuget-license"
+      ],
+      "rollForward": false
     }
   }
 }
